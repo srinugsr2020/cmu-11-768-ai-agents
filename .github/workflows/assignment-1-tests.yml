@@ -1,0 +1,25 @@
+name: assignment-1 offline tests
+
+on:
+  push:
+    paths: ["assignment-1/**", ".github/workflows/assignment-1-tests.yml"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: make -C assignment-1 setup
+      - name: Offline tests (free, no Modal, no LLM)
+        run: make -C assignment-1 test

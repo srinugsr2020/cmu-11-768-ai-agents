@@ -1,0 +1,44 @@
+name: assignment-1 live agent run (billable)
+
+# Manual only. Needs secrets in the `agent-runs` environment:
+#   OPENAI_BASE_URL, OPENAI_API_KEY, OPENAI_MODEL, MODAL_TOKEN_ID, MODAL_TOKEN_SECRET
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: "Makefile target in assignment-1/upstream"
+        required: true
+        default: run-code-agent
+        type: choice
+        options: [doctor, run-code-agent, run-swebench-agent, run-chess-agent]
+
+permissions:
+  contents: read
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    environment: agent-runs
+    timeout-minutes: 90
+    env:
+      OPENAI_BASE_URL: ${{ secrets.OPENAI_BASE_URL }}
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+      OPENAI_MODEL: ${{ secrets.OPENAI_MODEL }}
+      OPENAI_MAX_RETRIES: "5"
+      MODAL_TOKEN_ID: ${{ secrets.MODAL_TOKEN_ID }}
+      MODAL_TOKEN_SECRET: ${{ secrets.MODAL_TOKEN_SECRET }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+      - run: make -C assignment-1 setup apply
+      - run: make -C assignment-1/upstream ${{ inputs.target }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: artifacts-${{ inputs.target }}
+          path: assignment-1/upstream/artifacts/
+          if-no-files-found: ignore

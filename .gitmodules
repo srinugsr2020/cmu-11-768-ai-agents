@@ -1,0 +1,3 @@
+[submodule "assignment-1/upstream"]
+	path = assignment-1/upstream
+	url = https://github.com/cmu-agents/assignment-1
