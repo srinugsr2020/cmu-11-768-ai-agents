@@ -11,6 +11,10 @@ on:
         default: run-code-agent
         type: choice
         options: [doctor, run-code-agent, run-swebench-agent, run-chess-agent]
+      compact_threshold:
+        description: "Part 2 only: COMPACT_THRESHOLD (6000 = compaction run, 0 = full-context baseline)"
+        required: false
+        default: "6000"
 
 permissions:
   contents: read
@@ -35,7 +39,19 @@ jobs:
         with:
           python-version: "3.12"
       - run: make -C assignment-1 setup apply
-      - run: make -C assignment-1/upstream ${{ inputs.target }}
+      - name: Run the agent
+        env:
+          COMPACT_THRESHOLD: ${{ inputs.compact_threshold }}
+          # Keep the baseline run's files separate from the compaction run's.
+          SWEBENCH_PATCH: ${{ inputs.compact_threshold == '0' && 'artifacts/django__django-15368-baseline.patch' || 'artifacts/django__django-15368.patch' }}
+          SWEBENCH_TRAJECTORY: ${{ inputs.compact_threshold == '0' && 'artifacts/django__django-15368-baseline-trajectory.json' || 'artifacts/django__django-15368-trajectory.json' }}
+        run: make -C assignment-1/upstream ${{ inputs.target }}
+      # Grade the patch the agent produced (Part 1: chess-app repair, Part 2: Django fix).
+      - name: Check the agent's patch
+        if: inputs.target == 'run-code-agent' || inputs.target == 'run-swebench-agent'
+        env:
+          SWEBENCH_PATCH: ${{ inputs.compact_threshold == '0' && 'artifacts/django__django-15368-baseline.patch' || 'artifacts/django__django-15368.patch' }}
+        run: make -C assignment-1/upstream ${{ inputs.target == 'run-code-agent' && 'check-part1' || 'check-swebench' }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:

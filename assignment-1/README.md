@@ -30,7 +30,16 @@ make bonus     # live run of the bonus DSA task (needs an LLM endpoint)
 - **My edge-case tests** ([`tests/`](tests)): 28 more. They cover malformed or duplicate skills, parallel and unknown tool calls, transport errors, a compaction that keeps multi-call actions intact, strict schemas, and `run_python` running the real sandbox runner against a live local chess server.
 - **Bonus:** an end-to-end local run (see below).
 
-**Not done:** the live, billable runs (`make run-code-agent`, the SWE-bench compaction run and the chess games) need Modal plus an LLM key. Add those as secrets in the `agent-runs` environment and run the **assignment-1 live agent run** workflow. The `artifacts/*` files required for submission come from those runs.
+**Not done: the agent's own task results.** The code above is the harness. The bug fixes themselves must be produced by the agent during a live run; the rules forbid hand-writing the intended fix. These runs need Modal plus an LLM key, so none have run yet:
+
+| Part | What the agent must produce | Workflow target | Graded by |
+|---|---|---|---|
+| 1 | Chess-app repair: `artifacts/fix.patch` + trajectory | `run-code-agent` | `check-part1` (runs automatically) |
+| 2 | Django `django__django-15368` fix with compaction: patch + trajectory | `run-swebench-agent`, `compact_threshold=6000` | `check-swebench` (runs automatically) |
+| 2 | Full-context baseline for the token-usage comparison | `run-swebench-agent`, `compact_threshold=0` | then write `artifacts/token-usage-analysis.md` |
+| 3 | Games, observation A/B experiment, `run_python` skill run | `run-chess-agent` | game results + `artifacts/observation-experiment.md` |
+
+To run them, add `OPENAI_BASE_URL`, `OPENAI_API_KEY`, `OPENAI_MODEL`, `MODAL_TOKEN_ID` and `MODAL_TOKEN_SECRET` as secrets in the `agent-runs` environment, then start **assignment-1 live agent run** from the Actions tab. Each run uploads its `artifacts/` files.
 
 ## Bonus: a DSA practice repair agent
 
