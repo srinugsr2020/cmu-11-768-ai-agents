@@ -105,6 +105,35 @@ details.refs ul { columns:2 16rem; margin:8px 0 }
 }
 @media (max-width:480px) { .topin { padding:8px 14px; gap:8px }.top .btn { font-size:.8rem } }
 @media (prefers-reduced-motion:reduce) { *, *::before, *::after { animation:none !important; transition:none !important } }
+.masks { display:flex; flex-wrap:wrap; gap:18px }
+.mask { display:grid; justify-items:center; gap:2px; width:128px }
+.mask svg { width:100% }
+.mask .on { fill:var(--red) }
+.mask .off { fill:var(--hover); stroke:var(--line) }
+.mask .future { fill:none; stroke:var(--line); stroke-dasharray:2 2 }
+.beyond { border:1px solid var(--line); background:var(--hover); padding:8px 12px; border-radius:8px; margin:12px 0 }
+.beyond > strong:first-child { color:var(--purple) }
+.lecture-note { border:1px solid var(--line); background:var(--blue-soft); padding:8px 12px; border-radius:8px; margin:12px 0 }
+.lecture-note > strong:first-child { color:var(--blue) }
+.formula { display:block; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:.9rem; background:var(--bg); border:1px solid var(--line); border-radius:8px; padding:8px 10px; margin:6px 0 10px; overflow-x:auto; white-space:pre }
+.sub { border:1px solid var(--line); border-radius:12px; padding:12px 16px; margin:12px 0 }
+.sub h3 { display:flex; flex-wrap:wrap; justify-content:space-between; gap:6px; align-items:center }
+.tokens { display:flex; flex-wrap:wrap; gap:3px; margin:10px 0 }
+.tok { width:20px; height:20px; border-radius:4px; border:1px solid var(--line); background:var(--card); font-size:10px; display:grid; place-items:center }
+.tok.reach { background:var(--red-soft); border-color:var(--red) }
+.tok.query { background:var(--red); color:#fff; border-color:var(--red) }
+.track { position:relative; height:26px; background:var(--hover); border:1px solid var(--line); border-radius:6px; margin:10px 0 }
+.track .pin { position:absolute; top:-3px; width:6px; height:30px; background:var(--green); border-radius:3px; transform:translateX(-50%) }
+.track .ask { position:absolute; right:-1px; top:-1px; height:26px; padding:0 6px; background:var(--purple); color:#fff; font-size:.75rem; line-height:26px; border-radius:0 6px 6px 0 }
+.state { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; max-width:420px; margin:8px 0 }
+.state div { border:1px solid var(--line); border-radius:8px; padding:6px; text-align:center; background:var(--card) }
+.state b { display:block; font-size:1.25rem }
+.checks { padding-left:0 }
+.checks li { list-style:none; margin:2px 0 }
+.ctrl-label { font-weight:600; font-size:.88rem; margin-right:4px }
+.table-wrap { overflow-x:auto }
+details.refs summary { cursor:pointer; font-weight:600 }
+details.refs ul { columns:2 16rem; margin:8px 0 }
 </style>
 </head>
 <body>
@@ -131,186 +160,348 @@ details.refs ul { columns:2 16rem; margin:8px 0 }
 <script>
 const VID = 'AiwCCvFW1uE';
 const SLIDES = 'https://www.cmu-agents.com/slides/lecture-03-long-context.pdf';
-const KEY = 'cmu11768-l3';
+const KEY = 'cmu11768-l3-v2';
 const $ = id => document.getElementById(id);
+const fmt = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+const watch = s => `<button class="watch" type="button" data-time="${s}">&#9654; Watch ${fmt(s)}</button>`;
+const slide = (n, label) => `<a href="${SLIDES}#page=${n}">${label || `slide ${n}`}</a>`;
 const flow = (items, caption) => `<figure class="visual"><p class="flow">${items.map(text => `<b>${text}</b>`).join('<span aria-hidden="true">&rarr;</span>')}</p><figcaption>${caption}</figcaption></figure>`;
 const grid = (items, caption) => `<figure class="visual"><div class="grid">${items.map(([title, text]) => `<div><strong>${title}</strong>${text}</div>`).join('')}</div><figcaption>${caption}</figcaption></figure>`;
+const beyond = html => `<div class="beyond"><strong>Beyond the lecture.</strong> ${html}</div>`;
+const said = html => `<div class="lecture-note"><strong>Said in the lecture, not on the slides.</strong> ${html}</div>`;
+const choiceRow = (label, attr, values) => `<div class="choices"><span class="ctrl-label">${label}</span>${values.map(([v, text]) => `<button class="btn" type="button" ${attr}="${v}" aria-pressed="false">${text}</button>`).join('')}</div>`;
+
 function maskSVG(label, visible, n = 8) {
   let cells = '';
+  let count = 0;
   for (let q = 0; q < n; q++) for (let k = 0; k < n; k++) {
-    const cls = k > q ? 'future' : visible(q, k) ? 'on' : 'off';
+    const on = k <= q && visible(q, k);
+    if (on) count += 1;
+    const cls = k > q ? 'future' : on ? 'on' : 'off';
     cells += `<rect class="${cls}" x="${k * 14 + 1}" y="${q * 14 + 1}" width="12" height="12" rx="2"/>`;
   }
-  const count = Array.from({length:n}, (_, q) => Array.from({length:q + 1}, (_, k) => visible(q, k)).filter(Boolean).length).reduce((a, b) => a + b, 0);
-  return `<div class="mask"><svg viewBox="0 0 ${n * 14 + 2} ${n * 14 + 2}" role="img" aria-label="${label} causal attention mask: ${count} scored query-key pairs out of ${n * (n + 1) / 2} visible pairs">${cells}</svg><strong>${label}</strong><span class="meta">${count} scored pairs</span></div>`;
+  return `<div class="mask"><svg viewBox="0 0 ${n * 14 + 2} ${n * 14 + 2}" role="img" aria-label="${label}: ${count} scored query-key pairs out of ${n * (n + 1) / 2} causal pairs">${cells}</svg><strong>${label}</strong><span class="meta">${count} pairs</span></div>`;
 }
+const DENSE = () => true;
+const WINDOW3 = (q, k) => q - k < 3;
+const FIXED_SPARSE = (q, k) => q - k < 2 || k === 0;
+const PICKS = [[0], [0, 1], [0, 2], [1, 3], [0, 2, 4], [3, 5], [1, 4, 6], [0, 5, 7]];
+const TOPK = (q, k) => PICKS[q].includes(k);
 
 const cards = [
   {
     part:'Start', title:'Roadmap', heading:'Lecture 3: Context Management for Long-Context Agents', time:0, pages:[1],
-    text:`<p class="meta">CMU 11-768 AI Agents &middot; Graham Neubig &middot; Sep 1, 2026 &middot; about 75 min</p>
-      <p>An agent sends its model a growing record of instructions, decisions, and tool results. This lecture traces what that costs and what the model, server, and harness can each do about it.</p>
-      <h3>After this lecture you can:</h3><ul><li>Explain why a long run can get expensive before it hits a context limit.</li><li>Compare how architectures and training make long inputs usable.</li><li>Decide when to reuse a prefix and when to compact history.</li></ul>`,
-    idea:'Capacity asks whether the model can use the evidence. Efficiency asks how much it costs to process it.',
-    visual:flow(['Growing prompts','Model and training','Cache reuse','Compaction'],'Follow the lecture in order or jump to a topic from Contents. Use Back and Next or the arrow keys.')
+    text:`<p class="meta">CMU 11-768 AI Agents &middot; Graham Neubig &middot; Sep 1, 2026 &middot; recording about 75 min</p>
+      <p>Each tool result an agent reads becomes part of every later request. This lecture follows that growing history through the model, the server and the harness, and asks what each layer can do about it.</p>
+      <h3>After this lecture you can:</h3><ul>
+      <li>Tell whether a struggling long-running agent needs more <em>usable</em> context, faster serving, or a smaller working state.</li>
+      <li>Explain what dense, local, recurrent, sparse and compressed attention each trade away.</li>
+      <li>Decide when to protect a cached prefix and what must survive compaction.</li></ul>
+      <p class="meta">Boxes marked <strong>Beyond the lecture</strong> are added context or toy examples. Boxes marked <strong>Said in the lecture</strong> come from the recording but not the slides.</p>`,
+    idea:'Two questions run through the lecture. Capacity: can the model use the evidence? Efficiency: can the system afford to serve it?',
+    visual:flow(['Context growth','Inference','Architecture','Training','Caching','Compaction'],'The lecture order. Use Contents to jump, Back/Next or the arrow keys to step.')
   },
   {
-    part:'1 · Context growth', title:'Growing prompt costs', heading:'A little new history per turn adds up', time:70, pages:[2,5],
-    text:`<p>Each call can resend instructions, tool schemas, model actions, and tool results. If the agent appends about the same number of tokens per turn and resends the full history, the input per call grows linearly, but the sum across calls grows quadratically.</p>
-      <p><strong>From the lecture:</strong> the slide example sends prompts of 6K, 11K, 16K, 21K, and 26K tokens, so five calls add up to 80K input tokens. A second slide breaks down 1,500 OpenHands sessions (mean 77,922 tokens per session); tool results were the largest share at 37%. That mix is one sample, so your agent’s mix may differ.</p>`,
-    idea:'Count all the input sent over a run, not just the size of its last prompt.',
-    visual:`<div class="visual" id="growth"><h3>Prompt growth simulator</h3><p class="example">Beyond the lecture: toy counts with no reuse. Start at 2k tokens and add 1k between calls.</p>
-      <div class="choices"><button class="btn" id="add-call" type="button">Add a call</button><button class="btn" id="reset-calls" type="button">Reset</button></div>
-      <p id="growth-result" class="widget-result" role="status"></p><table><thead><tr><th scope="col">Call</th><th scope="col">This prompt</th><th scope="col">Total sent</th></tr></thead><tbody id="growth-rows"></tbody></table></div>`,
-    quiz:['If you double a long run under these assumptions, what happens to the cumulative input from growing history?', ['It roughly quadruples.','It roughly doubles.','It stays about the same.'], 0, 'The history term adds up like 1 + 2 + 3 + … + n. The fixed prefix contributes only a linear term.']
+    part:'1 · Context growth', title:'Growing prompt costs', heading:'Linear history growth means quadratic total input', time:72, pages:[2,5],
+    text:`<p>An agent call usually resends the system prompt, tool schemas, every earlier action and every earlier observation. If each step adds roughly the same amount, one prompt grows linearly with the step number, and the tokens processed across the whole run grow with its square.</p>
+      <p>The slide's example starts with a 1K prefix and adds 5K per call: prompts of 6K, 11K, 16K, 21K and 26K, which sum to 80K tokens over five calls. A second slide breaks down 1,500 OpenHands sessions (mean 77,922 tokens per session): tool results were the largest share at 37%, then system prompt plus tools at 23%. That is one sample, not a general workload average.</p>
+      <p class="formula">input(t) = p + a&middot;t        total(n) = n&middot;p + a&middot;n(n+1)/2
+p = 1K, a = 5K, n = 5  &rarr;  5K + 75K = 80K</p>`,
+    idea:'Budget by the total sent over a run, not the size of the last prompt.',
+    visual:`<div class="visual" id="growth"><h3>Figure 1 &middot; Prompt growth</h3><p class="example">Uses the slide's numbers (1K prefix, +5K per call), with no caching and no compaction.</p>
+      <div class="choices"><button class="btn" id="add-call" type="button">Next call</button><button class="btn" id="reset-calls" type="button">Reset</button></div>
+      <p id="growth-result" class="widget-result" role="status"></p>
+      <div class="table-wrap"><table><thead><tr><th scope="col">Call</th><th scope="col">This prompt</th><th scope="col">Total sent</th></tr></thead><tbody id="growth-rows"></tbody></table></div></div>`,
+    quizzes:[
+      ['Before you click: with the slide\u2019s numbers, how many input tokens has the agent sent after call 10?', ['285K','280K','10 \u00d7 51K = 510K'], 0, 'total(10) = 10\u00b71K + 5K\u00b710\u00b711/2 = 10K + 275K = 285K. The last prompt is 51K, but earlier calls were smaller, so the total is about n\u00b2/2 times the step size, not n times the final prompt.'],
+      ['Under the same assumptions, a run twice as long sends roughly how much more input?', ['About twice as much.','About the same, because only the latest prompt counts.','About four times as much.'], 2, 'The history term grows with n(n+1)/2, so doubling n roughly quadruples it. The fixed-prefix term only doubles.']
+    ]
   },
   {
-    part:'2 · Inference', title:'Prefill and decode', heading:'Prefill processes the prompt; decode extends it', time:428, pages:[7,10],
-    text:'<p>After scheduling a request, the server processes the prompt in parallel during prefill and builds a key/value (KV) cache. During decode, generation proceeds one token at a time; the model reuses the preceding keys and values as it computes the next token. A serving system can batch requests, so one user’s latency and the system’s throughput measure different things.</p>',
-
-    idea:'Time to first token (TTFT) includes waiting and prompt work. Time per output token measures the pace after the first token.',
-    visual:flow(['Request and queue','Prefill → first token','Decode → later tokens'],'TTFT ends at the first token. Throughput describes work completed per unit of time across the system.'),
-    quiz:['The first token is slow to arrive, but the rest stream quickly. Which metric directly captures the wait?', ['Time per output token','Time to first token','System throughput'], 1, 'TTFT includes queuing and prefill. It tells you where the wait appears, not which part caused it.']
+    part:'2 · Inference', title:'Prefill and decode', heading:'Prefill reads the prompt in parallel; decode writes one token at a time', time:425, pages:[6,10],
+    text:`<p>A request first waits in the scheduler's queue and may be batched with others. In <strong>prefill</strong>, the model processes every prompt position in one parallel pass and writes a key and a value per position, per layer, into the <strong>KV cache</strong>. In <strong>decode</strong>, it generates one output token per step, reads the cached keys and values, and appends a new pair.</p>
+      <p>The slides attribute different bottlenecks to the two phases (citing DistServe). Prefill is compute-heavy, and its latency grows with prompt length. Decode is sequential and limited by memory bandwidth, because every step rereads the cache.</p>
+      <ul><li><strong>TTFT</strong> (time to first token): from arrival to the first output token, including queueing and prefill.</li>
+      <li><strong>TPOT</strong> (time per output token): the gap between later tokens.</li>
+      <li><strong>Throughput</strong>: completed tokens or requests per unit of wall-clock time across the system.</li>
+      <li><strong>Cost</strong>: input, cached input and output tokens are billed separately.</li></ul>
+      <p>How large the cache gets per token depends on the attention design. Card 11 has a calculator.</p>`,
+    idea:'A long prompt hurts twice: more prefill before the first token, then a bigger cache to reread on every decode step.',
+    visual:flow(['Queue + batch','Prefill: all prompt positions \u2192 KV cache','Decode: 1 token per step, read + append KV'],'TTFT ends when prefill produces the first token. TPOT measures the decode steps after that.'),
+    quizzes:[['Users report that answers start late but then stream quickly. Which metric captures the problem, and which phase do you check first?', ['TPOT; decode','TTFT; queueing and prefill','Throughput; output token pricing'], 1, 'A slow start with normal streaming points at time to first token. That covers queueing plus prefill, which grows with prompt length.']]
   },
   {
-    part:'2 · Inference', title:'Effective context', heading:'Fitting a prompt is different from finding its evidence', time:719, pages:[11],
-    text:'<p>A context limit tells you how much input the model can accept, not how reliably it will find a useful detail. A needle-in-a-haystack test puts an answer-bearing fact into a long input and varies its placement and the input length. Success on that test does not prove the model can reason across many distant passages.</p>',
-
-    idea:'Test evidence at different lengths and positions, using the kind of work your agent actually does.',
-    visual:grid([['Beginning','Evidence near the first tokens'],['Middle','Same evidence deeper in the prompt'],['End','Same evidence near the question']],'Change placement independently of length. These are test conditions, not measured scores.'),
-    quiz:['What does a model’s advertised one-million-token window establish?', ['It can recover every detail.','It handles evidence equally well at every depth.','It can accept input at that scale, subject to its token budget.'], 2, 'The limit describes capacity for tokens, not consistent performance on tasks that use those tokens.']
+    part:'2 · Inference', title:'Effective context', heading:'Fitting in the window is not the same as being used', time:719, pages:[11],
+    text:`<p>A model or server that accepts a million tokens does not necessarily use a million tokens well. The slide shows Greg Kamradt's 2023 <em>needle in a haystack</em> test on GPT-4. It places one fact at a chosen depth in documents of different lengths and asks the model to retrieve it.</p>
+      <p>In that heatmap, every cell up to 64K tokens retrieved the fact. Misses appeared at 73K and longer, mostly when the fact sat in the top half of the document; the slide's callout points to 10\u201350% depth. This is a single-fact lookup on one 2023 model, so it does not tell you how today's models reason across many passages.</p>
+      ${said('The instructor tied this to agents. A user\u2019s instruction given in the middle of a long session (\u201cdo not delete this\u201d) can be forgotten later, because users give instructions incrementally (around 14:06).')}`,
+    idea:'Test retrieval at the lengths and positions your agent will actually see. Vary one factor at a time.',
+    visual:`<div class="visual" id="needle"><h3>Figure 2 &middot; Where is the needle?</h3>
+      ${choiceRow('Length','data-len',[[16,'16K'],[64,'64K'],[100,'100K'],[128,'128K']])}
+      ${choiceRow('Depth','data-depth',[[0,'0%'],[25,'25%'],[50,'50%'],[75,'75%'],[100,'100%']])}
+      <div class="track" aria-hidden="true"><span class="pin" id="needle-pin"></span><span class="ask">question</span></div>
+      <p id="needle-result" class="widget-result" role="status"></p>
+      <p class="example">The positions are computed; the outcome line is a coarse reading of the slide's 2023 GPT-4 heatmap. It is not a prediction for other models.</p></div>`,
+    quizzes:[['A vendor advertises a 1M-token window. What has that established?', ['The model can accept input at that scale.','The model retrieves a fact equally well at every depth.','The model can combine evidence spread across the whole input.'], 0, 'A window size is a capacity limit. Effective context has to be measured per task, length and position.']]
   },
   {
-    part:'3 · Architecture', title:'Dense, local and hybrid', heading:'A sliding window trades direct reach for fewer comparisons', time:876, pages:[12,18],
-    text:'<p>In causal dense attention, each query compares with keys up to its own position, so pairwise work across <code>n</code> tokens grows as <code>O(n²)</code>. A window of width <code>w</code> bounds the number of keys per query and reduces that work to <code>O(nw)</code>. A hybrid can insert global layers among local or recurrent layers so some layers still reach far back. The lecture’s table of recent open models shows hybrids with about three to five local or recurrent layers per global layer.</p>',
-
-    idea:'Check what a single layer sees directly. Earlier layers can pass information along, but they do not restore a missing direct lookup.',
-    visual:`<figure class="visual"><div class="masks">${maskSVG('Dense', () => true)}${maskSVG('Window (w = 3)', (q, k) => q - k < 3)}</div><figcaption>Rows are queries and columns are keys. A filled cell means the query scores that key; the upper triangle is masked because it is the future. Dense work grows with the triangle’s area, and windowed work grows with its fixed-width band. A hybrid stacks several band layers under an occasional full-triangle layer.</figcaption></figure>`,
-    quiz:['Why might a hybrid include a global layer?', ['To give the model a direct path to distant evidence.','To prevent every layer from seeing earlier tokens.','To guarantee perfect retrieval.'], 0, 'Global attention makes distant keys directly accessible in that layer. The model still has to select and use them.']
+    part:'3 · Architecture', title:'Dense vs local cost', heading:'Dense attention compares every pair; local attention caps comparisons per token', time:877, pages:[12,14],
+    text:`<p>Standard causal attention lets each query compare itself with every earlier key, so pairwise work grows as <code>O(n\u00b2)</code>. At a million tokens that is on the order of 10\u00b9\u00b2 comparisons per sequence (the lecture's in-class arithmetic), each one a vector dot product.</p>
+      <p>Almost every fix in this part puts a constant cap <code>w</code> on how many comparisons a token makes, turning <code>O(n\u00b2)</code> into <code>O(wn)</code>. The cap need not be a window; it is just a budget. <strong>Local</strong> layers apply the cap to nearby tokens. <strong>Global</strong> layers can pass information from anywhere in the sequence, with or without a cap.</p>`,
+    idea:'Ask two questions about any layer: how many pairs does it score, and which earlier tokens can it reach directly?',
+    visual:`<div class="visual" id="maskfig"><h3>What each layer type can see</h3>
+      ${choiceRow('Show','data-mask',[['dense','Dense'],['window','Sliding window'],['hybrid','Hybrid stack']])}
+      <div class="masks" id="mask-view"></div>
+      <p id="mask-result" class="widget-result" role="status"></p>
+      <p class="example">Rows are queries and columns are keys for 8 tokens. Filled cells are scored pairs; dashed cells are the masked future. Window width is 3, counting the token itself.</p></div>`,
+    quizzes:[['A layer scores at most 4,096 earlier keys per token. How does its pairwise work grow with sequence length n?', ['Quadratically, because every token still exists.','Linearly in n, with a constant factor of about 4,096.','It stays constant regardless of n.'], 1, 'A fixed cap w gives about w comparisons for each of n tokens: O(wn). The cap does not need to be a contiguous window for that to hold.']]
   },
   {
-    part:'3 · Architecture', title:'Linear attention and DeltaNet', heading:'A recurrent state can stand in for a growing list of keys', time:1214, pages:[19,23],
-    text:'<p>Softmax attention scores individual stored keys. Linear attention can instead combine key/value contributions into a fixed-size state and read that state with a query. DeltaNet changes the write: it compares the current lookup with the desired value and updates in the direction of the error. Gated DeltaNet adds learned decay, and Kimi Delta Attention lets each channel of the state decay at its own rate.</p>',
-
-    idea:'A fixed-size state is cheap to carry forward, but it can lose distinctions between old entries.',
-    visual:flow(['Previous state + incoming key/value','Update state','Read with a query'],'The state carries information forward without keeping a separately addressable entry for every token.'),
-    quiz:['What is the main tradeoff of replacing token-by-token retrieval with a fixed-size state?', ['Position information becomes unnecessary.','State memory no longer grows with sequence length, but exact retrieval can suffer.','Each query must revisit the full history.'], 1, 'The state compresses history. Separate past entries can interfere with one another in that representation.']
+    part:'3 · Architecture', title:'Hybrids in open models', heading:'Most current long-context models mix many cheap layers with a few global ones', time:1003, pages:[15,17],
+    text:`<p>The lecture's pattern: run <em>N</em> cheap local or state-updating layers, then one global layer that can retrieve from the full history, and repeat. Cheap layers keep cost and memory near linear. The periodic global layer restores a direct path to distant evidence. The global layer can be dense or sparse.</p>
+      <div class="table-wrap"><table><caption class="meta">Layer mix as listed on ${slide(16)} (local : global)</caption>
+      <thead><tr><th scope="col">Model</th><th scope="col">Local / stateful layer</th><th scope="col">Global layer</th><th scope="col">Ratio</th></tr></thead><tbody>
+      <tr><th scope="row"><a href="https://qwen.ai/blog?id=qwen3.8-flash-next">Qwen3.8-Flash-Next</a></th><td>Gated DeltaNet</td><td>QSA sparse retrieval</td><td>36 : 12 \u2248 3:1</td></tr>
+      <tr><th scope="row"><a href="https://huggingface.co/zai-org/GLM-5.3-Flash">GLM-5.3-Flash</a></th><td>Kimi Delta Attention</td><td>DSA + IndexPool</td><td>34 : 11 \u2248 3:1</td></tr>
+      <tr><th scope="row"><a href="https://arxiv.org/abs/2607.24653">Kimi K3</a></th><td>Kimi Delta Attention</td><td>dense gated MLA</td><td>69 : 24 \u2248 3:1</td></tr>
+      <tr><th scope="row"><a href="https://research.nvidia.com/labs/nemotron/files/NVIDIA-Nemotron-3-Ultra-Technical-Report.pdf">Nemotron 3 Ultra</a></th><td>Mamba-2</td><td>dense GQA</td><td>48 : 12 = 4:1</td></tr>
+      <tr><th scope="row"><a href="https://thinkingmachines.ai/news/introducing-inkling/">Inkling-Small</a></th><td>512-token window</td><td>dense GQA</td><td>35 : 7 = 5:1</td></tr>
+      <tr><th scope="row"><a href="https://arxiv.org/abs/2606.19348">DeepSeek-V4-Pro-0813</a></th><td>128-token window branch</td><td>compressed sparse / dense</td><td>interleaved branches</td></tr>
+      </tbody></table></div>
+      <p>The next cards cover the four recurring mechanisms on ${slide(17)}: sliding windows, linear or recurrent state, sparse attention and KV compression. Mamba-2 was named but skipped in the lecture as similar in spirit and more involved mathematically.</p>`,
+    idea:'The global layers are what let the model look up a specific distant detail; the cheap layers are what make a million tokens affordable.',
+    visual:flow(['Local','Local','Local','Global','Local','Local','Local','Global'],'A 3:1 stack, the most common ratio in the table. Every fourth layer can reach the whole history directly.'),
+    quizzes:[
+      ['Why do these hybrids keep some global layers instead of making every layer local or recurrent?', ['Global layers are cheaper than local ones.','Without them, no layer could directly retrieve a specific token far outside the local reach or compressed state.','Global layers remove the need for a KV cache.'], 1, 'Local windows cannot see distant tokens directly, and a fixed-size state blurs individual entries. A periodic global layer restores a direct lookup path at the cost of its own KV memory and compute.'],
+      ['Which statement does the slide\u2019s table support?', ['All listed models use dense global attention.','All listed models use a 3:1 ratio.','The listed ratios range from about 3:1 to 5:1, with global layers either dense or sparse.'], 2, 'Qwen, GLM and Kimi are about 3:1, Nemotron 4:1 and Inkling-Small 5:1. Qwen and GLM use sparse global layers; Kimi, Nemotron and Inkling use dense ones.']
+    ]
   },
   {
-    part:'3 · Architecture', title:'Sparse attention', heading:'Sparse attention scores only a subset of positions', time:1874, pages:[24],
-    text:'<p>A fixed sparse pattern decides in advance which positions a query may attend to. An input-dependent pattern uses a cheaper selection step to choose candidate positions and applies fuller attention to those candidates. Either approach can miss a needed token if it never makes the shortlist.</p>',
-
-    idea:'Selection gives queries a way to reach distant evidence without scoring every position with full attention.',
-    visual:grid([['Fixed pattern','Look at positions the architecture preselects.'],['Input-dependent','Rank candidates from the input, then attend to the selected keys.']],'Longformer illustrates structured sparsity; DeepSeek Sparse Attention illustrates selection that depends on the input.'),
-    quiz:['What distinguishes input-dependent sparse attention from a fixed pattern?', ['It stores no keys.','It scores all keys with full attention.','The shortlist can change with the query or input.'], 2, 'A fixed pattern depends on position or structure. An input-dependent selector can choose a different distant key for a different query.']
+    part:'3 · Architecture', title:'Sliding windows', heading:'A window keeps attention exact but local; stacking layers widens the reach', time:1140, pages:[18],
+    text:`<p>Sliding-window attention uses the same attention equation with a different mask: query <em>i</em> may score key <em>j</em> only when <code>0 \u2264 i \u2212 j &lt; w</code>. Work drops from <code>O(n\u00b2)</code> to <code>O(nw)</code>, and the layer only needs the last <em>w</em> keys and values. The slide's warning: a local layer <strong>cannot directly retrieve distant tokens</strong>.</p>
+      <p>In the lecture's chunked description, a token attends to its own chunk (say 512 tokens) and a fixed number of earlier chunks. Because those earlier tokens already mixed in information from <em>their</em> neighbors in the layer below, the effective window grows with depth.</p>
+      <p class="formula">M\u1d62\u2c7c = 0 if 0 \u2264 i \u2212 j &lt; w, else \u2212\u221e      (slide 18, citing Longformer)</p>`,
+    idea:'Reach grows with depth, but only as a relay. A detail must survive every hop to arrive, and nothing jumps straight to it.',
+    visual:`<div class="visual" id="reachfig"><h3>Receptive field across layers</h3>
+      <div class="choices"><button class="btn" id="reach-add" type="button">Add a local layer</button><button class="btn" id="reach-reset" type="button">Reset</button></div>
+      <div class="tokens" id="reach-tokens" aria-hidden="true"></div>
+      <p id="reach-result" class="widget-result" role="status"></p></div>
+      ${beyond('Toy arithmetic: with window w (counting the token itself), each layer reaches w \u2212 1 more positions back, so L stacked layers can relay information from at most L(w \u2212 1) tokens earlier. Like the lecture\u2019s 512-token chunks, this is an upper bound on the relay, not a guarantee that the detail survives.')}`,
+    quizzes:[['A 4-layer stack uses only windows of 512 tokens. A needed fact is 100K tokens back. What can you conclude?', ['It can reach the fact directly in the last layer.','No relay path through these layers can carry the fact to the current token; it is far outside the roughly 2K-token reach.','It will reach the fact, just with lower accuracy.'], 1, 'Four hops of about 511 positions each reach roughly 2K tokens back. The fact must come from elsewhere: a global layer, a recurrent state, or the harness putting it back in context.']]
   },
   {
-    part:'3 · Architecture', title:'KV compression', heading:'A smaller KV cache can still represent the same positions', time:2021, pages:[25],
-    text:'<p>Standard multi-head attention has separate keys and values for each head. Grouped-query attention (GQA) lets several query heads share a KV head. Multi-head latent attention (MLA) uses a compact cached representation from which head-specific key and value information can be derived.</p>',
-
-    idea:'KV compression shrinks what the model stores per token. Sparse attention changes which positions a query consults.',
-    visual:grid([['Multi-head','Separate KV for each query head'],['GQA','Multiple query heads share a KV head'],['MLA','Compact latent carries information for several heads']],'These mechanisms reduce cache storage in different ways; neither eliminates the token positions on its own.'),
-    quiz:['Which change directly reduces bytes stored per token while keeping several query heads?', ['Group query heads so they share KV heads.','Move a tool result later in the prompt.','Drop the oldest tool results.'], 0, 'GQA reduces the number of KV heads to cache. Dropping results removes input tokens instead.']
+    part:'3 · Architecture', title:'Softmax \u2192 linear', heading:'Linear attention trades the softmax for a fixed-size state', time:1214, pages:[19,20],
+    text:`<div class="sub"><h3><span>1 &middot; Softmax attention: keep every key</span>${watch(1214)}</h3>
+      <p>The past is a <strong>growing KV cache</strong>. Each new query compares with every stored key, so a decode step does <code>O(t)</code> comparisons, and the softmax normalizes the scores so the query can concentrate on a few relevant tokens.</p>
+      <p class="formula">a\u209c\u1d62 = exp(q\u209c\u1d40k\u1d62/\u221ad\u2096) / \u03a3\u2c7c\u2264\u209c exp(q\u209c\u1d40k\u2c7c/\u221ad\u2096)      o\u209c = \u03a3\u1d62\u2264\u209c a\u209c\u1d62 v\u1d62</p></div>
+      <div class="sub"><h3><span>2 &middot; Linear attention: fold keys into a matrix</span>${watch(1255)}</h3>
+      <p><strong>Update rule in words:</strong> drop the softmax and score with the raw dot product q\u1d40k. The sum can then be regrouped, by associativity, into one matrix <code>S</code> that maps a query to a value. Each new token <em>adds</em> its key\u2013value outer product to <code>S</code>.</p>
+      <p class="formula">o\u209c = \u03a3\u1d62 (q\u209c\u1d40k\u1d62) v\u1d62 = (\u03a3\u1d62 k\u1d62v\u1d62\u1d40)\u1d40 q\u209c = S\u209c\u1d40 q\u209c
+S\u209c = S\u209c\u208b\u2081 + k\u209c v\u209c\u1d40        S\u209c \u2208 \u211d^(d\u2096\u00d7d\u1d65)</p>
+      <p><strong>Fixes:</strong> each update takes constant time, so the layer becomes a recurrent network. Total work is <code>O(n)</code>, with no <em>w</em> term at all, and memory stays fixed however long the sequence gets.</p>
+      <p><strong>Gives up:</strong> expressiveness. Without the softmax, the layer cannot sharpen its focus onto a few relevant tokens or make relative comparisons. Writes only add, so interference between keys is never explicitly erased (slide 20).</p></div>`,
+    idea:'Softmax attention stores the past and searches it. Linear attention summarizes the past into a fixed matrix and reads the summary.',
+    visual:grid([['Softmax','Memory grows with t \u00b7 exact token access \u00b7 O(t) per decode step'],['Linear','Fixed d\u2096\u00d7d\u1d65 state \u00b7 O(1) per step \u00b7 additive writes blur together']],'The lecture\u2019s framing: later variants are attempts to make the fixed state a better predictor of what full attention would return.'),
+    quizzes:[['What exactly makes the regrouping into a single state matrix possible?', ['Removing the softmax, so the score is a plain bilinear q\u1d40k that can be reassociated.','Using a sliding window so old keys drop out.','Compressing keys into a smaller latent vector.'], 0, 'The softmax normalizes over all keys, which blocks reordering the sum. With plain dot products, \u03a3(q\u1d40k\u1d62)v\u1d62 = (\u03a3k\u1d62v\u1d62\u1d40)\u1d40q, and that bracket is S.']]
   },
   {
-    part:'4 · Training', title:'Training and position', heading:'Accepting longer inputs takes training as well as architecture', time:2182, pages:[26,33],
-    text:'<p>The lecture describes training on shorter, more abundant sequences first, then continuing with longer sequences. The slide’s sample curriculum goes from 4K–8K pretraining to 32K–128K continued training and then 128K+ adaptation on task traces. Absolute encodings add positional information to token embeddings. RoPE rotates queries and keys so their positional contribution to the score depends on relative displacement. NoPE omits explicit position vectors; a causal mask and the growing visible prefix can still provide order cues.</p>',
-
-    idea:'A position scheme that works inside training lengths does not guarantee reliable extrapolation beyond them.',
-    visual:grid([['Absolute','Add a position vector at input.'],['RoPE','Rotate query and key vectors by position.'],['NoPE','Use no explicit positional embedding.']],'Position interpolation scales positions back into a familiar RoPE phase range. YaRN adjusts different frequency bands differently and changes attention scaling.'),
-    quiz:['What does uniform position interpolation do when extending a RoPE model?', ['It increases the frequency of every band.','It maps positions from a longer range into the familiar range.','It removes position information altogether.'], 1, 'Dividing positions by the extension factor compresses the effective positional scale. The technique does not supply long-range training examples by itself.']
+    part:'3 · Architecture', title:'DeltaNet \u2192 Gated \u2192 KDA', heading:'Better writes: correct the error, then learn what to forget', time:1502, pages:[21,23],
+    text:`<div class="sub"><h3><span>3 &middot; DeltaNet: write only the error</span>${watch(1502)}</h3>
+      <p><strong>Update rule in words:</strong> read what the state currently predicts for the incoming key, compare it with the true value, and nudge the state along that key by the error. \u03b2\u209c works like a learning rate.</p>
+      <p class="formula">v\u0302\u209c = S\u209c\u208b\u2081\u1d40 k\u209c      e\u209c = v\u209c \u2212 v\u0302\u209c
+S\u209c = S\u209c\u208b\u2081 + \u03b2\u209c k\u209c e\u209c\u1d40      o\u209c = S\u209c\u1d40 q\u209c      \u03b2\u209c \u2208 [0,1]</p>
+      <p><strong>Fixes:</strong> repeated writes to a similar key now replace the old association instead of piling on top of it, and memory unrelated to k\u209c persists. <strong>Gives up:</strong> nothing ever fades. A strange key from long ago can keep influencing later predictions.</p></div>
+      <div class="sub"><h3><span>4 &middot; Gated DeltaNet: decay everything a little</span>${watch(1741)}</h3>
+      <p><strong>Update rule in words:</strong> multiply the whole state by a learned scalar \u03b1\u209c before applying the same delta correction. Stronger decay makes the layer more local.</p>
+      <p class="formula">S\u0303\u209c\u208b\u2081 = \u03b1\u209c S\u209c\u208b\u2081
+S\u209c = S\u0303\u209c\u208b\u2081 + \u03b2\u209c k\u209c (v\u209c \u2212 S\u0303\u209c\u208b\u2081\u1d40 k\u209c)\u1d40      \u03b1\u209c = 1 recovers DeltaNet</p>
+      <p><strong>Fixes:</strong> far-past context is discounted. <strong>Gives up:</strong> one knob for all memories, so useful long-lived associations fade at the same rate as noise. Used in the Qwen models.</p></div>
+      <div class="sub"><h3><span>5 &middot; Kimi Delta Attention (KDA): a decay rate per channel</span>${watch(1790)}</h3>
+      <p><strong>Update rule in words:</strong> replace the scalar gate with a vector, so each key-space channel keeps its own memory lifetime, then apply the same targeted correction.</p>
+      <p class="formula">D\u209c = Diag(\u03b1\u209c),  \u03b1\u209c \u2208 [0,1]^d\u2096
+S\u209c = (I \u2212 \u03b2\u209c k\u209c k\u209c\u1d40) D\u209c S\u209c\u208b\u2081 + \u03b2\u209c k\u209c v\u209c\u1d40      equal \u03b1 in every channel recovers Gated DeltaNet</p>
+      <p><strong>Fixes:</strong> some channels carry information over long spans while others turn over quickly. <strong>Gives up:</strong> more gate parameters, and it is still a fixed-size summary. Used by GLM-5.3-Flash and Kimi K3 (${slide(16, 'slide 16')}).</p></div>`,
+    idea:'Every step keeps the fixed-size state and makes the write smarter: replace stale associations, then decide how long each kind of memory should live.',
+    visual:`<div class="visual" id="deltafig"><h3>Figure &middot; Writing to a fixed-size state</h3>
+      ${choiceRow('Rule','data-rule',[['linear','Linear'],['delta','DeltaNet'],['gated','Gated (\u03b1 = 0.8)'],['kda','KDA (\u03b1 = 0.5, 1, 1)']])}
+      <div class="choices widget-result"><button class="btn" id="delta-next" type="button">Next write</button><button class="btn" id="delta-reset" type="button">Reset</button></div>
+      <p id="delta-step" class="meta" role="status"></p>
+      <div class="state" id="delta-state" aria-hidden="true"></div>
+      <p id="delta-read" class="widget-result" role="status"></p></div>
+      ${beyond('Toy model with three one-hot keys (A, B, C), scalar values and \u03b2 = 1. Writes: A\u21925, then B\u21923, then A\u21922 (an update). With orthogonal keys nothing collides. Real states hold far more tokens than they have dimensions, so keys overlap and interference is the normal case. That is why erasing and forgetting matter.')}`,
+    quizzes:[
+      ['Your agent overwrites a variable value many times, and a pure linear-attention layer seems to return a blend of old and new values. Which change targets that symptom most directly?', ['Add a sliding window to the global layers.','Use a delta-rule write, which subtracts the state\u2019s current prediction before writing.','Shrink the KV cache with GQA.'], 1, 'Additive writes pile up associations for the same key. The delta rule writes only the prediction error, so a new value replaces the old one along that key.'],
+      ['In Gated DeltaNet, what happens when the learned \u03b1\u209c is close to 0 on a step?', ['The state is almost entirely wiped before the new write, so the layer behaves very locally.','The layer stops writing new values.','Nothing; \u03b1 only affects the output scale.'], 0, 'The whole state is multiplied by \u03b1\u209c before the correction. Near 0, little of the past survives. Near 1, it behaves like DeltaNet.']
+    ]
+  },
+  {
+    part:'3 · Architecture', title:'Sparse attention', heading:'Sparse attention scores a chosen subset of keys exactly', time:1874, pages:[24],
+    text:`<p>Instead of compressing the past, sparse attention keeps the full KV cache and lets each query attend to only some keys, renormalizing over that subset (<code>K</code> keys).</p>
+      <ul><li><strong>Fixed pattern</strong> (input-independent): for example, a local window plus a set of global positions <em>G</em>. Cost is predictable, but the pattern cannot adapt to the query. The lecture recalled an older OpenAI sparse-attention approach with a fixed stride of around 512 tokens: still quadratic, just about 512\u00d7 fewer comparisons.</li>
+      <li><strong>Content-dependent</strong> (query-specific): a cheap selector <em>g</em> scores earlier tokens. The lecture's example uses very small down-projected vectors. The selector keeps the top K, and full attention then runs only over those. Retrieval adapts to the query, but <strong>a selector miss excludes a relevant key</strong>. This is the DeepSeek approach.</li></ul>
+      <p class="formula">S\u1d62(fixed) = { j \u2264 i : i \u2212 j &lt; w } \u222a (G \u2229 [1, i])
+S\u1d62(dyn) = TopK\u2c7c\u2264\u1d62 g(q\u1d62, k\u2c7c)
+A\u1d62\u2c7c = softmax\u2c7c\u2208S\u1d62(q\u1d62\u1d40k\u2c7c/\u221ad\u2096)      o\u1d62 = \u03a3\u2c7c\u2208S\u1d62 A\u1d62\u2c7c v\u2c7c</p>
+      <p>The lecture's practical comparison: a fixed pattern is easy to write a fast kernel for. Top-K selection needs two passes but can be more accurate.</p>`,
+    idea:'Sparse attention changes which positions a query scores. Unlike KV compression, it does not shrink what is stored per token.',
+    visual:`<figure class="visual"><div class="masks">${maskSVG('Fixed: window 2 + token 1', FIXED_SPARSE)}${maskSVG('Top-K (K \u2264 3) selected', TOPK)}${maskSVG('Dense reference', DENSE)}</div><figcaption>The top-K picks are illustrative. A real selector chooses per query and per layer from learned scores.</figcaption></figure>
+      ${beyond('DeepSeek-V3.2\u2019s paper calls the selector a <em>lightning indexer</em>. It is trained first to imitate the dense attention distribution, and then the model trains with 2,048 selected key-value tokens per query (<a href="https://arxiv.org/abs/2512.02556">DeepSeek Sparse Attention</a>).')}`,
+    quizzes:[['An agent fails only when the needed line in a huge log looks unremarkable to a cheap scorer. Which design is most exposed to that failure?', ['Dense attention','A fixed local-plus-global pattern','Content-dependent top-K selection'], 2, 'A learned selector decides what full attention gets to see. If it ranks the needed key outside the top K, the main attention never scores it.']]
+  },
+  {
+    part:'3 · Architecture', title:'KV compression', heading:'Store fewer or smaller keys and values per token', time:2021, pages:[25],
+    text:`<p>Every global-attention layer still keeps keys and values for every token. KV compression reduces the <em>bytes per token</em>, which decides how many long sequences fit on one GPU.</p>
+      <ul><li><strong>MHA</strong>: each of <em>h</em> heads has its own keys and values.</li>
+      <li><strong>GQA</strong>: groups of query heads share one KV head. The lecture says it is usually <em>h</em> divided by a power of two, often cutting the cache by about 4\u00d7 or 8\u00d7. Only K and V are cached, not Q, so fewer KV heads means less memory.</li>
+      <li><strong>MQA</strong>: GQA with a single shared KV head.</li>
+      <li><strong>MLA</strong>: keep the heads but cache a small latent vector per token, and reconstruct head-specific keys and values from it. In the lecture's words, it makes each head smaller rather than reducing the number of heads.</li></ul>
+      <p class="formula">c\u209c\u1d37\u2c7d = W_D\u1d37\u2c7d z\u209c      k\u209c\u207d\u02b0\u207e = W_UK\u207d\u02b0\u207e c\u209c\u1d37\u2c7d      v\u209c\u207d\u02b0\u207e = W_UV\u207d\u02b0\u207e c\u209c\u1d37\u2c7d</p>
+      <p>The two can be combined, for example grouped KV heads that are also smaller.</p>`,
+    idea:'GQA and MLA shrink what each token costs to remember. Sparse attention and windows change which tokens are looked at.',
+    visual:`<div class="visual" id="kvcalc"><h3>Figure 3 &middot; KV cache size</h3>
+      ${choiceRow('Attention','data-kv',[['mha','MHA'],['gqa','GQA (8 KV heads)'],['mqa','MQA'],['mla','MLA']])}
+      ${choiceRow('Context','data-ctx',[[8192,'8K'],[131072,'128K'],[1048576,'1M']])}
+      <p id="kv-formula" class="formula"></p>
+      <p id="kv-result" class="widget-result" role="status"></p>
+      <div class="table-wrap"><table><thead><tr><th scope="col">Design</th><th scope="col">Cached elements per token</th><th scope="col">Toy bytes per token</th></tr></thead><tbody id="kv-table"></tbody></table></div></div>
+      ${beyond('Toy model: 32 layers, 32 query heads, head dimension 128, BF16 (2 bytes per value), with every layer using global attention. Element counts follow the DeepSeek-V2 paper\u2019s Table 1. MLA uses DeepSeek-V2\u2019s sizes, a latent of 4 \u00d7 128 = 512 plus a 64-wide decoupled RoPE key, which the paper says matches GQA with about 2.25 groups (<a href="https://arxiv.org/abs/2405.04434">DeepSeek-V2</a>, <a href="https://arxiv.org/abs/2305.13245">GQA</a>). Real systems add allocation overhead, may quantize the cache, and shard it across GPUs. Hybrid models only pay this for their global layers.')}`,
+    quizzes:[
+      ['A serving team must fit more concurrent 128K-token sessions on one GPU without changing which tokens each query can see. Which change fits?', ['Switch global layers to top-K sparse attention.','Replace the global layers with 512-token windows.','Move from MHA to GQA or MLA.'], 2, 'GQA and MLA cut cached bytes per token while keeping every position addressable. Sparse attention changes which keys are scored, and windows remove direct access to distant tokens.'],
+      ['Which architecture change gives the agent harness the least relief from the quadratic total-input growth in Card 2?', ['None of them change how many tokens the harness resends; that needs caching or compaction.','GQA, because fewer heads means fewer tokens.','Linear attention, because it removes old messages.'], 0, 'Architecture lowers the cost per token processed or stored. The harness still resends the whole history unless a cached prefix is reused or the history is compacted.']
+    ]
+  },
+  {
+    part:'4 · Training', title:'Training and position', heading:'Long inputs also need long training and a position scheme that stretches', time:2182, pages:[26,33],
+    text:`<p>Coherent 128K-token documents are scarce on the internet; that is longer than most Wikipedia articles, closer to a book. The slide's sample curriculum: short pretraining on abundant 4K\u20138K data, continued training at 32K\u2013128K on long and packed documents, then long adaptation (128K+) on task traces and synthetic curricula.</p>
+      <ul><li><strong>Absolute encodings</strong> add a position vector to each token state.</li>
+      <li><strong>RoPE</strong> rotates queries and keys by position, so the score depends on relative offset.</li>
+      <li><strong>NoPE</strong> adds no explicit position signal. Order is inferred from the causal computation or recurrent dynamics, so there is nothing to extrapolate, but long-range behavior still has to be trained.</li>
+      <li><strong>Position interpolation</strong> evaluates position <em>t</em> at the familiar phase <em>t/s</em>, stretching every RoPE dimension by the same factor. <strong>YaRN</strong> interpolates long-wavelength dimensions fully and keeps short-wavelength ones local, and adds an attention-temperature correction.</li></ul>
+      <p>The slide 33 table shows that current models differ: some use partial RoPE with YaRN, others use NoPE in the main attention, and Nemotron relies on order implicit in its Mamba layers.</p>`,
+    idea:'A model will not reliably use positions it never practiced. Length curricula and position schemes decide how far training stretches.',
+    visual:grid([['Absolute','Position vector added at input'],['RoPE','Rotate q and k by position'],['NoPE','No explicit position; order from causal or recurrent computation'],['Interpolation / YaRN','Rescale positions or bands to stretch RoPE']],'Position methods on slides 28\u201332.'),
+    quizzes:[['What does uniform position interpolation do when extending a RoPE model?', ['It maps a longer range of positions into the range seen in training.','It removes position information.','It supplies long training documents.'], 0, 'It rescales positions (t \u2192 t/s) so long inputs land in familiar phase ranges. It does not create long-range training data.']]
   },
   {
     part:'4 · Training', title:'Long data and parallelism', heading:'Long examples teach distant dependencies; parallelism makes them fit', time:2793, pages:[34,36],
-    text:'<p>Books, repositories, and agent traces provide long inputs with structure. Packing short examples fills a sequence efficiently, but separate examples do not automatically teach a dependency across the full span; boundaries must also prevent unintended cross-example attention. Context parallelism splits the tokens across devices and exchanges the needed KV blocks, reducing memory per device without making exact attention sparse.</p>',
-
-    idea:'Long training data determines what the model practices. Context parallelism determines how the work is distributed.',
-    visual:flow(['Token block A · device 1','Exchange KV blocks','Token block B · device 2'],'Ring Attention circulates KV blocks so each device can accumulate attention for its own queries. Total dense pairwise work remains quadratic.'),
-    quiz:['What benefit does context parallelism provide for exact dense attention?', ['It removes the need to train with long examples.','It eliminates the quadratic number of token pairs.','It distributes the sequence and reduces memory per device.'], 2, 'Each device keeps a shard and receives other KV blocks as needed. Communication replaces some local storage, not the pairwise computation.']
+    text:`<p>Data sources on the slides: long documents (books, code repositories), packed examples, agent trajectories, and synthetic tasks with evidence placed deliberately. Packing many short documents into one long sequence teaches the model to process text near the end of the window. It does not teach it to connect evidence across the whole window, and boundaries between examples have to be handled.</p>
+      <p>The shared recipe on ${slide(35)}: coherent long sources, tasks whose answer depends on distant evidence, and progressive length growth.</p>
+      <p><strong>Context parallelism</strong> (Ring Attention, Megatron) splits the token axis across <em>P</em> devices and passes KV blocks around while attention runs. Memory per device drops to about <code>O(n d\u2096 / P)</code>, but total work stays <code>O(n\u00b2 d\u2096)</code>: the attention is exact, not sparse.</p>`,
+    idea:'Data decides what the model learns to connect; parallelism only decides how the computation is split.',
+    visual:flow(['Tokens 1\u2013n/P on GPU 1','Pass KV blocks around the ring','Each GPU accumulates attention for its own queries'],'Communication overlaps with block attention (slide 36).'),
+    quizzes:[['A model trained only on packed short documents handles text near the end of its window but misses links between the beginning and end. Why?', ['Packing breaks RoPE.','Packed examples rarely contain dependencies that span the full window.','Context parallelism was not used.'], 1, 'Separate documents packed together have no reason to refer to each other. Teaching long-range use needs data whose answers depend on distant evidence.']]
   },
   {
-    part:'5 · Caching', title:'Reuse across calls', heading:'An unchanged prefix can skip repeated prefill', time:3131, pages:[37,40],
-    text:`<p>Within one generation, decode reuses the keys and values already built for that request. Across calls, a server can also reuse warm KV state for a matching prefix, then prefill the new suffix. The old tokens are still visible to the model; a cache hit saves work and may be priced at a lower rate, depending on the provider.</p>
-      <p><strong>From the lecture:</strong> in the slide’s API price table (checked Aug. 30, 2026), cached input usually cost about a tenth of regular input. The listed ratios ran from about 3% to about 19%. Cache creation can be billed separately.</p>`,
-    idea:'The first changed token ends the exact shared prefix. A later stretch of unchanged text does not restart it.',
-    visual:`<div class="visual" id="prefix"><h3>Prefix-match simulator</h3><p class="example">Beyond the lecture: each block stands for one token. Assume the old prompt is already cached; real systems can have minimum lengths, block boundaries, and eviction.</p>
-      <div class="flow"><strong>Cached:</strong><span class="pill">Rules</span><span class="pill">Tools</span><span class="pill">Task</span><span class="pill">Result</span></div>
-      <div class="choices widget-result"><button class="btn" type="button" data-prefix="append">Append a result</button><button class="btn" type="button" data-prefix="edit">Edit the task</button><button class="btn" type="button" data-prefix="prepend">Prepend a timestamp</button></div>
-      <p id="prefix-result" class="widget-result" role="status"></p></div>`,
-    quiz:['If a timestamp changes at the start of every prompt, what happens to reuse of the old prefix?', ['A first-token change prevents a hit on that old prefix.','The unchanged suffix is automatically reused.','Everything after the timestamp is removed from context.'], 0, 'The cached KV for later tokens depends on the earlier sequence. Changing the first token leaves no exact shared prefix in this example.']
+    part:'5 · Caching', title:'Reuse across calls', heading:'An unchanged prefix can skip prefill on the next call', time:3131, pages:[37,40],
+    text:`<p>Within one call, decode already reuses the KV cache. Across agent calls, the tool result comes back as new input. After it is prefilled, it joins a prefix the server can reuse on the next call, so the reusable part keeps growing (${slide(38)}).</p>
+      <p>A cache hit skips recomputing the stored part, including the expensive feed-forward layers. It does <strong>not</strong> remove those tokens from the model's view. ${slide(39)} cites Prompt Cache and \u201cCan I Buy Your KV Cache?\u201d, and adds that measured physical cost and an API's price are different quantities.</p>
+      <p>On the slide's price table (checked Aug. 30, 2026), cached input usually cost about a tenth of regular input; the ratios ranged from about 3% to about 19%. Cache creation may be billed separately.</p>`,
+    idea:'The first changed token ends the reusable prefix. Text after it is recomputed even if it is identical.',
+    visual:`<div class="visual" id="prefix"><h3>Figure 4 &middot; Prefix match and cost</h3>
+      <div class="flow"><strong>Cached last call:</strong><span class="pill">Rules</span><span class="pill">Tools</span><span class="pill">Task</span><span class="pill">Result 1</span></div>
+      <div class="choices widget-result"><button class="btn" type="button" data-prefix="append" aria-pressed="false">Append result 2</button><button class="btn" type="button" data-prefix="edit" aria-pressed="false">Edit the task</button><button class="btn" type="button" data-prefix="prepend" aria-pressed="false">Prepend a timestamp</button></div>
+      <p id="prefix-result" class="widget-result" role="status"></p>
+      <p id="prefix-cost" class="meta"></p></div>
+      ${beyond('Toy arithmetic: each block is 20K tokens, and input is priced at Kimi K3\u2019s rates from slide 40 ($0.30 per 1M cached, $3.00 per 1M regular). Output tokens and cache-write charges are excluded, and a real hit also needs the cache to still be warm on the same worker.')}`,
+    quizzes:[['A harness puts the current time at the very start of the system prompt on every call. What happens to prefix reuse?', ['Only the timestamp is recomputed.','Nothing after the first changed token can come from the old prefix, so the whole prompt is prefilled again.','The server automatically skips the timestamp when matching.'], 1, 'Cached keys and values for later tokens depend on every token before them. A change at position 1 leaves no shared prefix.']]
   },
   {
-    part:'5 · Caching', title:'Cache machinery', heading:'Servers allocate, share, and route KV state', time:3417, pages:[41,43],
-    text:'<p>PagedAttention lets a sequence occupy blocks that need not sit next to each other in memory. RadixAttention indexes common prefixes in a tree so requests can share cached state until their prompts diverge. A cache-aware router may send a request to a worker with a useful prefix if the saved work is worth any extra queue time.</p>',
-
-    idea:'Block allocation, prefix lookup, and worker selection solve different problems.',
-    visual:grid([['Paged allocation','Where can we store these blocks?'],['Radix tree','Which part of this prompt is already cached?'],['Routing','Which worker can answer soonest with the state it has?']],'A prefix in one worker’s cache does not imply a hit on another worker.'),
-    quiz:['A worker has the longest prefix hit but a large queue. What should a cache-aware router consider?', ['Always pick the longest prefix.','Balance the reused work against the likely wait.','Always ignore cached state.'], 1, 'A prefix hit can reduce prefill, but a long queue can cancel the latency benefit.']
+    part:'5 · Caching', title:'Cache machinery', heading:'Servers allocate, share and route KV state', time:3422, pages:[41,43],
+    text:`<p><strong>PagedAttention</strong> (vLLM) stores a sequence's cache in fixed-size blocks that need not be contiguous, using a block table much like virtual memory. <strong>RadixAttention</strong> (SGLang) keeps cached prefixes in a radix tree. Requests reuse the longest matching prefix and append their suffix, nodes split where prompts diverge, and least-recently-used leaves are evicted.</p>
+      <p>A <strong>cache-aware router</strong> sends a request to the worker that already holds its prefix, but weighs that against queue length. The slide's example compares a worker with an 18K match and two requests queued to one with a 2K match and an empty queue. Its scoring rule is reusable prefix minus a queue penalty.</p>`,
+    idea:'Allocation, prefix lookup and routing are separate problems. A prefix cached on one worker is not a hit on another.',
+    visual:grid([['Paged allocation','Where can these blocks live?'],['Radix tree','Which part of this prompt is already cached?'],['Router','Which worker answers soonest given its cache and queue?']],'Slides 41\u201343.'),
+    quizzes:[['Worker 1 has an 18K prefix match but a queue; worker 2 has a 2K match and no queue. What should a cache-aware router do?', ['Always choose worker 1.','Always choose worker 2.','Score both: reusable prefix minus a queue penalty.'], 2, 'Saving prefill only helps if it is not eaten by waiting. The slide frames routing as that trade-off.']]
   },
   {
-    part:'5 · Caching', title:'Prompt layout', heading:'Put stable text first and changing state last', time:3864, pages:[44],
-    text:'<p>Keep instructions, tools, and examples stable where the application can. Append new user turns and observations instead of changing a timestamp, reordering tools, or rewriting old messages near the front. Measure cache hits and first-token latency rather than assuming reuse: routing, expiration, model changes, and provider policy can all affect it.</p>',
-
-    idea:'A stable prefix gives the server a chance to reuse work. It does not make a cache hit certain.',
-    visual:flow(['Stable instructions','Stable tool schemas','Task history','New observations'],'Put request-specific fields as late as their intended use allows.'),
-    quiz:['Which prompt change is least likely to break reuse of the previous full prompt?', ['Reorder the tool schemas.','Insert today’s time at the front.','Append the next tool result at the end.'], 2, 'Appending preserves the earlier tokens. The server still needs that prefix in a usable cache.']
+    part:'5 · Caching', title:'Prompt layout', heading:'Stable text first, changing state last', time:3864, pages:[44],
+    text:`<p>The slide's checklist: stabilize the prefix (instructions, tools, examples); append changing state (new user turns, observations); avoid needless churn (timestamps, reordered schemas); and measure reuse (cached tokens, TTFT, eviction).</p>
+      ${said('Changing the system message on every step means essentially no caching. Appending the current date and time to the system message looks logical, but it breaks the cache. Put such information later, where it is needed (around 64:24).')}`,
+    idea:'The harness controls cache hits more than the model does. Treat the prompt prefix as an interface you do not casually edit.',
+    visual:flow(['Stable instructions','Stable tool schemas','Task history','New observations'],'Request-specific fields go as late as their use allows.'),
+    quizzes:[['Which harness change is safest for cache reuse?', ['Sort tool schemas by recent usage on every call.','Append the new tool result at the end.','Rewrite the system prompt with the current plan each step.'], 1, 'Appending preserves every earlier token, so the previous prompt remains a valid prefix.']]
   },
   {
-    part:'6 · Compaction', title:'A smaller working state', heading:'Compaction trades visible history for room to keep working', time:3988, pages:[45,47],
-    text:'<p>A compactor takes a long history and builds a smaller working context that should support the next decision. Think of it as estimating what the agent needs to know now: a shorter checkpoint replaces older messages, while selected evidence can stay verbatim or be retrieved later. Dropping the wrong detail can change what the agent does after the boundary.</p>',
-
-    idea:'Caching preserves a transcript while skipping work. Compaction changes what the model receives.',
-    visual:flow(['Long action and observation history','Select and condense','Checkpoint + recent evidence'],'Compaction keeps the next prompt bounded at the cost of some immediate access to old details.'),
-    quiz:['What can compaction do that prefix caching alone does not?', ['Free space in the model-visible context.','Ensure the first token has zero latency.','Recover a missing detail without storing it anywhere.'], 0, 'Compaction removes or replaces prompt content. Prefix caching can avoid computing some of that content again, but it remains in context.']
+    part:'6 · Compaction', title:'A smaller working state', heading:'Compaction replaces history so the agent can keep acting the same way', time:3988, pages:[45,47],
+    text:`<p>When the history no longer fits, or costs too much, a compactor <em>C</em> turns history <em>H\u209c</em> into a working state <em>\u015d\u209c</em> under a token budget <em>B</em>. The goal on ${slide(47)} is that future actions given \u015d\u209c look like future actions given the full history.</p>
+      <p class="formula">\u015d\u209c = C(H\u209c; B),  |\u015d\u209c| \u2264 B      p(A_future | H\u209c) \u2248 p(A_future | \u015d\u209c)</p>
+      <p>The slide's goals: behavioral fidelity, bounded size and recoverability. Its CI example compresses five observation and action turns into a goal, a cause, a verified fix, an evidence pointer and the next action.</p>`,
+    idea:'Caching keeps the transcript and skips recomputation. Compaction changes what the model sees, so it can change what the agent does.',
+    visual:`<div class="visual" id="compactfig"><h3>Figure 5 &middot; Compare compaction strategies</h3>
+      <p class="example">Beyond the lecture: an invented session. History, in order: \u2460 user: \u201cExport as CSV, not XLSX.\u201d \u2461 first attempt failed on a date bug. \u2462 fixed; PR #12 opened. \u2463 user: \u201cAlso use UTC timestamps.\u201d \u2464 tests rerun, full log at logs/test.txt. \u2465 one test still failing.</p>
+      ${choiceRow('Strategy','data-compact',[['summary','Short free-text summary'],['tail','Keep only the last 3 turns'],['structured','Anchors + checkpoint + tail + pointer']])}
+      <p id="compact-kept" class="widget-result"></p>
+      <ul class="checks" id="compact-checks"></ul>
+      <p class="meta">Each check asks whether the fact reaches the next prompt. It does not simulate model accuracy.</p></div>`,
+    quizzes:[['What can compaction do that prefix caching cannot?', ['Make a cache hit guaranteed.','Shrink the context the model actually reads.','Recover details that were never stored anywhere.'], 1, 'Caching avoids recomputing tokens but keeps them visible. Compaction replaces them with something smaller.']]
   },
   {
-    part:'6 · Compaction', title:'What to keep', heading:'Keep exact constraints and give the agent a way back to evidence', time:4112, pages:[48,49],
-    text:'<p>Keep the user’s goal and hard constraints as anchors, and retain a recent suffix for immediate continuity. A checkpoint records decisions, progress, and open work. Bulky history can live outside the prompt if the agent has a reliable pointer and a way to retrieve it. Choose a trigger that leaves enough room for the next response.</p>',
-
-    idea:'Decide when to compact, what must survive verbatim, and how to recover what leaves the prompt.',
-    visual:`<div class="visual"><h3>Sort the working state</h3><p class="example">Beyond the lecture: a toy report-writing task. Choose where each item belongs under a tight token budget.</p><div class="sorter" id="sort-state"></div></div>`,
-    quiz:['Which detail should a checkpoint avoid replacing with a loose paraphrase?', ['The full contents of a retrievable verbose log.','The exact user constraint “Deliver in CSV, not XLSX.”','A superseded brainstorm that has no bearing on the current task.'], 1, 'A hard format constraint affects later actions. Preserve the exact requirement as an anchor.']
+    part:'6 · Compaction', title:'What to keep', heading:'Keep anchors and the recent tail exact; checkpoint the middle; store evidence outside', time:4112, pages:[48,49],
+    text:`<p>${slide(48)}: <strong>anchors</strong> (goal, constraints) kept exact; a <strong>checkpoint</strong> encoding decisions, progress and IDs; the <strong>recent tail</strong> kept exact; bulky evidence <strong>externalized</strong> (a 24K-line log becomes three failures, a command and a file path); duplicates and superseded attempts discarded.</p>
+      <p>${slide(49)} lists the policy choices. <em>Trigger</em>: a token threshold, a provider overflow, or a manual request, leaving room for the next output. <em>Select</em>: protect the beginning, compact the older region, keep the tail, and cut at a valid turn or tool boundary. <em>Replace</em>: a readable summary, a structured checkpoint, an opaque provider item, or a fresh context. <em>Recover</em>: decide what happens when compaction fails.</p>
+      ${said('When agents forget the very beginning of a session, that may be a design bug in the harness; good harnesses intentionally protect it. A CLI coding agent usually saves the full history on disk, so you can ask it to reread what it lost. The instructor gave a 200K-token threshold and a /compact command as examples, and noted that one provider (possibly only OpenAI) compacts into an encrypted item you cannot read (around 68:32\u201371:40).')}`,
+    idea:'Decide when to compact, what survives verbatim, and how the agent can get back what left the prompt.',
+    visual:`<div class="visual"><h3>Sort the working state</h3><p class="example">Beyond the lecture: items from Figure 5's session.</p><div class="sorter" id="sort-state"></div></div>`,
+    quizzes:[['Which item should never be replaced by a loose paraphrase?', ['A superseded brainstorm.','The exact user constraint \u201cExport as CSV, not XLSX.\u201d','The full text of a log that is saved to disk.'], 1, 'Hard constraints drive later actions. Paraphrases drift (the next card shows how), so anchors stay verbatim.']]
   },
   {
-    part:'6 · Compaction', title:'Drift and evaluation', heading:'Judge a compactor by what the agent does next', time:4326, pages:[50,51],
-    text:`<p>Repeated compaction can turn a precise constraint into an approximate one. A readable summary may still omit a decision the next step depends on. To evaluate a policy, plant constraints, decisions, and artifact references in the history, compact it, and see whether the agent can act on them later. Compare across realistic histories and repeated compactions.</p>
-      <p><strong>From the lecture:</strong> the slide shows “Use CUDA 12.4” becoming “12.x”, then “recent CUDA”, and then disappearing over three summaries. In the talk, the instructor also described a compaction method that scored well on single-request tests. In real use it dropped later user messages, and the agent opened a new pull request after each compaction. Benchmarks need multi-turn cases, and testing in real use still matters.</p>`,
-    idea:'Evaluate continuation behavior, not just the summary in isolation.',
-    visual:flow(['Plant facts and decisions','Compact once or repeatedly','Continue the task','Check later actions'],'A useful test checks behavior that depends on the preserved facts.'),
-    quiz:['Which test would best expose repeated compaction drift?', ['Check whether the last checkpoint has clean grammar.','Compare the lengths of two checkpoints.','Verify that later actions obey an exact constraint after several compactions.'], 2, 'Later behavior shows whether the checkpoint retained the details the agent needed, even when the summary reads well.']
+    part:'6 · Compaction', title:'Drift and evaluation', heading:'Judge a compactor by what the agent does next', time:4323, pages:[50,51],
+    text:`<p>${slide(50)} shows drift. Each summary is built from the previous one, so \u201cUse CUDA 12.4\u201d becomes \u201c12.x\u201d, then \u201crecent CUDA\u201d, then disappears. The fixes: copy anchors exactly, keep the recent tail, and retrieve the source evidence. The slide cites ReSum.</p>
+      <p>${slide(51)}: plant constraints, decisions and artifacts in a history; apply the production compaction policy; continue the task; and measure later decisions. Track state recall, task success, efficiency (tokens, latency, cost) and stability across repeated compactions.</p>
+      ${said('An early OpenHands compactor kept its score on a widely used coding-agent benchmark while saving many tokens. In real use, it forgot it had already sent a pull request and opened another after compactions, up to five for the same change. It also dropped instructions users gave mid-conversation, because it had only been tested on single-message tasks. The lesson: benchmarks need multi-turn cases, and you still have to test in real use (around 72:42\u201374:00).')}`,
+    idea:'Evaluate continuation behavior, not the summary\u2019s prose.',
+    visual:flow(['Plant facts and decisions','Compact (repeatedly)','Continue the task','Check later actions'],'Slide 51\u2019s continuation-based evaluation.'),
+    quizzes:[
+      ['Which test would catch the duplicate-PR failure from the lecture\u2019s story?', ['Score the summary\u2019s readability.','Run a multi-step task that opens a PR before a compaction, continue it, and check that no second PR is opened.','Measure token savings on single-message benchmarks.'], 1, 'The bug only appears when a completed action must be remembered across a compaction boundary. Single-message benchmarks have no such boundary.'],
+      ['After three compactions, the agent uses \u201csome recent CUDA\u201d instead of 12.4. Which policy change addresses the cause?', ['Copy the constraint verbatim as an anchor in every checkpoint.','Compact more often so summaries stay short.','Raise the token threshold so compaction triggers later, and change nothing else.'], 0, 'Drift comes from re-summarizing summaries. Anchors copied verbatim are not rewritten, so they cannot drift.']
+    ]
   },
   {
-    part:'Wrap-up', title:'Recap, glossary & highlight', heading:'The lecture in six sentences', time:4443, pages:[52,54],
+    part:'Wrap-up', title:'Recap, cheat sheet & glossary', heading:'The lecture in five lines', time:4443, pages:[52,54],
     text:`<ol>
-      <li>Resending a linearly growing history can make cumulative input grow quadratically.</li>
-      <li>Prefill, decoding, and KV storage create different serving bottlenecks.</li>
-      <li>Local, recurrent, sparse, and compressed mechanisms trade off direct access, compute, and memory.</li>
-      <li>Position methods and training data shape how well the model uses long inputs.</li>
-      <li>A cached prefix avoids repeated prefill without removing its tokens from view.</li>
-      <li>Compaction frees context by changing the visible history, so test whether the agent can continue.</li>
-    </ol>`,
-    idea:'Use a cache to avoid redoing work on unchanged text. Compact when the visible history itself needs to shrink.',
+      <li><strong>Growth:</strong> agent loops repeatedly ingest instructions, actions and observations, so total input grows quadratically.</li>
+      <li><strong>Inference:</strong> prefill, decode, dense attention and KV memory create different bottlenecks.</li>
+      <li><strong>Architecture:</strong> local, recurrent, sparse and compressed mechanisms decide which history stays directly accessible.</li>
+      <li><strong>Caching:</strong> a stable prefix avoids repeated prefill but does not shrink visible history.</li>
+      <li><strong>Compaction:</strong> preserve intent, exact task state, recent work and recovery paths, then evaluate continuation.</li></ol>
+      <h3>Cheat sheet: symptom \u2192 what to inspect</h3>
+      <div class="table-wrap"><table><tbody>
+      <tr><th scope="row">Hitting the window or the budget</th><td>Total input per run (Card 2); compaction trigger and reserve (Card 18)</td></tr>
+      <tr><th scope="row">Evidence is in context but missed</th><td>Length, position and task type (Card 4); does any layer reach it directly? (Cards 5\u201311)</td></tr>
+      <tr><th scope="row">Slow first token</th><td>Queue and prefill; prefix churn (Cards 3, 14, 16)</td></tr>
+      <tr><th scope="row">Slow streaming or out of memory</th><td>Active length times KV bytes per token (Card 11)</td></tr>
+      <tr><th scope="row">Wrong or repeated action after compaction</th><td>Anchors, checkpoint IDs, recent tail, recovery path (Cards 17\u201319)</td></tr>
+      </tbody></table></div>
+      <p class="meta">Out of scope: asked about sub-agents as a context tool, the instructor said yes but deferred them to a later lecture (around 74:44).</p>`,
+    idea:'Cache to avoid redoing work on unchanged text. Compact when the visible history itself must shrink, then test what the agent does next.',
     visual:`<div class="visual"><h3>Glossary</h3><dl>
-      <dt>Effective context</dt><dd>How much of the input a model can use reliably for a given task.</dd>
-      <dt>Prefill / decode</dt><dd>Process the input / generate successive output tokens.</dd>
-      <dt>KV cache</dt><dd>Stored attention keys and values, or their compressed representation.</dd>
-      <dt>TTFT</dt><dd>Time from request to the first output token.</dd>
-      <dt>Anchor / checkpoint</dt><dd>An exact detail kept in context / a compact record of working state.</dd>
+      <dt>Effective context</dt><dd>How much of the input a model uses reliably for a given task, as opposed to how much it accepts.</dd>
+      <dt>Prefill / decode</dt><dd>Parallel pass over the prompt that builds the KV cache / one-token-at-a-time generation that reads and extends it.</dd>
+      <dt>TTFT / TPOT</dt><dd>Arrival to first output token / gap between later output tokens.</dd>
+      <dt>KV cache</dt><dd>Per-layer keys and values (or a compressed latent) for earlier positions.</dd>
+      <dt>Hybrid model</dt><dd>A stack mixing cheap local or recurrent layers with periodic global layers.</dd>
+      <dt>Linear attention / delta rule</dt><dd>Attention read from a fixed-size state matrix / a write that adds only the prediction error.</dd>
+      <dt>Sparse attention</dt><dd>Exact attention over a fixed or selected subset of keys.</dd>
+      <dt>GQA / MLA</dt><dd>Query heads share KV heads / cache a small per-token latent and reconstruct K and V.</dd>
+      <dt>RoPE / NoPE</dt><dd>Rotate q and k by position / use no explicit position encoding.</dd>
+      <dt>Anchor / checkpoint / recent tail</dt><dd>Verbatim goal or constraint / encoded decisions, progress and IDs / latest turns kept exact.</dd>
+      <dt>Drift</dt><dd>Gradual loss of detail when summaries are built from earlier summaries.</dd>
     </dl></div>
     <h3>Readings and references</h3>
-    <p>The <a href="https://www.cmu-agents.com/">official schedule</a> lists no separate required readings for this lecture. It does list 42 references, shown below in lecture order. Good first picks: Needle in a Haystack, Gated Delta Networks, YaRN, Prompt Cache, SGLang / RadixAttention, and ReSum.</p>
-    <details class="refs"><summary>All 42 official Lecture 3 references</summary><ul><li><a href="https://arxiv.org/abs/2401.09670">DistServe</a></li><li><a href="https://github.com/gkamradt/LLMTest_NeedleInAHaystack">Needle in a Haystack</a></li><li><a href="https://arxiv.org/abs/1706.03762">Attention Is All You Need</a></li><li><a href="https://arxiv.org/abs/2004.05150">Longformer</a></li><li><a href="https://arxiv.org/abs/2006.16236">Transformers are RNNs</a></li><li><a href="https://arxiv.org/abs/2102.11174">Linear Transformers Are Secretly Fast Weight Programmers</a></li><li><a href="https://arxiv.org/abs/2412.06464">Gated Delta Networks</a></li><li><a href="https://arxiv.org/abs/2510.26692">Kimi Linear</a></li><li><a href="https://arxiv.org/abs/2512.02556">DeepSeek Sparse Attention</a></li><li><a href="https://arxiv.org/abs/2305.13245">Grouped-Query Attention</a></li><li><a href="https://arxiv.org/abs/2405.04434">DeepSeek-V2</a></li><li><a href="https://arxiv.org/abs/2104.09864">RoFormer</a></li><li><a href="https://arxiv.org/abs/2305.19466">NoPE Length Generalization</a></li><li><a href="https://arxiv.org/abs/2306.15595">Position Interpolation</a></li><li><a href="https://arxiv.org/abs/2309.00071">YaRN</a></li><li><a href="https://qwen.ai/blog?id=qwen3.8-flash-next">Qwen3.8-Flash-Next</a></li><li><a href="https://arxiv.org/abs/2602.15763">GLM-5</a></li><li><a href="https://huggingface.co/zai-org/GLM-5.3-Flash">GLM-5.3-Flash</a></li><li><a href="https://arxiv.org/abs/2607.24653">Kimi K3</a></li><li><a href="https://research.nvidia.com/labs/nemotron/files/NVIDIA-Nemotron-3-Ultra-Technical-Report.pdf">Nemotron 3 Ultra</a></li><li><a href="https://thinkingmachines.ai/news/introducing-inkling/">Inkling</a></li><li><a href="https://arxiv.org/abs/2606.19348">DeepSeek V4</a></li><li><a href="https://arxiv.org/abs/2310.01889">Ring Attention</a></li><li><a href="https://docs.nvidia.com/megatron-core/developer-guide/latest/user-guide/features/context_parallel.html">Megatron Context Parallelism</a></li><li><a href="https://arxiv.org/abs/2311.04934">Prompt Cache</a></li><li><a href="https://arxiv.org/abs/2606.13361">Can I Buy Your KV Cache?</a></li><li><a href="https://api-docs.deepseek.com/quick_start/pricing/">DeepSeek API Pricing</a></li><li><a href="https://docs.z.ai/guides/overview/pricing">Z.AI API Pricing</a></li><li><a href="https://www.kimi.ai/resources/kimi-k3-pricing">Kimi K3 Pricing</a></li><li><a href="https://developers.openai.com/api/docs/models/compare">OpenAI Model Pricing</a></li><li><a href="https://platform.claude.com/docs/en/build-with-claude/prompt-caching">Anthropic Prompt Caching</a></li><li><a href="https://arxiv.org/abs/2309.06180">PagedAttention / vLLM</a></li><li><a href="https://arxiv.org/abs/2312.07104">SGLang / RadixAttention</a></li><li><a href="https://lmsys.org/blog/2024-12-04-sglang-v0-4/">SGLang Cache-Aware Load Balancing</a></li><li><a href="https://arxiv.org/abs/2310.08560">MemGPT</a></li><li><a href="https://aclanthology.org/2024.acl-long.91/">LongLLMLingua</a></li><li><a href="https://github.com/openai/codex">Codex</a></li><li><a href="https://github.com/anomalyco/opencode">OpenCode</a></li><li><a href="https://github.com/badlogic/pi-mono">Pi</a></li><li><a href="https://github.com/NousResearch/hermes-agent">Hermes Agent</a></li><li><a href="https://github.com/All-Hands-AI/OpenHands">OpenHands</a></li><li><a href="https://arxiv.org/abs/2509.13313">ReSum</a></li></ul></details>
-    <p class="sources"><a href="${SLIDES}">Official slides (PDF)</a><a href="https://www.youtube.com/watch?v=AiwCCvFW1uE">Official recording</a></p>
+    <div id="refs"></div>
     <h3><label for="highlight">Your highlight</label></h3>
-    <p id="highlight-help" class="meta">Write one thing you would change in an agent harness. This stays in this browser.</p>
+    <p id="highlight-help" class="meta">Write one thing you would change in an agent harness after this lecture. It stays in this browser.</p>
     <textarea id="highlight" aria-describedby="highlight-help"></textarea>
     <p id="storage-status" class="meta" role="status"></p>`
   }
 ];
 
-const fmt = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+const REFS = [
+  ['DistServe','https://arxiv.org/abs/2401.09670'],['Needle in a Haystack','https://github.com/gkamradt/LLMTest_NeedleInAHaystack'],['Attention Is All You Need','https://arxiv.org/abs/1706.03762'],['Longformer','https://arxiv.org/abs/2004.05150'],['Transformers are RNNs','https://arxiv.org/abs/2006.16236'],['Linear Transformers Are Secretly Fast Weight Programmers','https://arxiv.org/abs/2102.11174'],['Gated Delta Networks','https://arxiv.org/abs/2412.06464'],['Kimi Linear','https://arxiv.org/abs/2510.26692'],['DeepSeek Sparse Attention','https://arxiv.org/abs/2512.02556'],['Grouped-Query Attention','https://arxiv.org/abs/2305.13245'],['DeepSeek-V2','https://arxiv.org/abs/2405.04434'],['RoFormer','https://arxiv.org/abs/2104.09864'],['NoPE Length Generalization','https://arxiv.org/abs/2305.19466'],['Position Interpolation','https://arxiv.org/abs/2306.15595'],['YaRN','https://arxiv.org/abs/2309.00071'],['Qwen3.8-Flash-Next','https://qwen.ai/blog?id=qwen3.8-flash-next'],['GLM-5','https://arxiv.org/abs/2602.15763'],['GLM-5.3-Flash','https://huggingface.co/zai-org/GLM-5.3-Flash'],['Kimi K3','https://arxiv.org/abs/2607.24653'],['Nemotron 3 Ultra','https://research.nvidia.com/labs/nemotron/files/NVIDIA-Nemotron-3-Ultra-Technical-Report.pdf'],['Inkling','https://thinkingmachines.ai/news/introducing-inkling/'],['DeepSeek V4','https://arxiv.org/abs/2606.19348'],['Ring Attention','https://arxiv.org/abs/2310.01889'],['Megatron Context Parallelism','https://docs.nvidia.com/megatron-core/developer-guide/latest/user-guide/features/context_parallel.html'],['Prompt Cache','https://arxiv.org/abs/2311.04934'],['Can I Buy Your KV Cache?','https://arxiv.org/abs/2606.13361'],['DeepSeek API Pricing','https://api-docs.deepseek.com/quick_start/pricing/'],['Z.AI API Pricing','https://docs.z.ai/guides/overview/pricing'],['Kimi K3 Pricing','https://www.kimi.ai/resources/kimi-k3-pricing'],['OpenAI Model Pricing','https://developers.openai.com/api/docs/models/compare'],['Anthropic Prompt Caching','https://platform.claude.com/docs/en/build-with-claude/prompt-caching'],['PagedAttention / vLLM','https://arxiv.org/abs/2309.06180'],['SGLang / RadixAttention','https://arxiv.org/abs/2312.07104'],['SGLang Cache-Aware Load Balancing','https://lmsys.org/blog/2024-12-04-sglang-v0-4/'],['MemGPT','https://arxiv.org/abs/2310.08560'],['LongLLMLingua','https://aclanthology.org/2024.acl-long.91/'],['Codex','https://github.com/openai/codex'],['OpenCode','https://github.com/anomalyco/opencode'],['Pi','https://github.com/badlogic/pi-mono'],['Hermes Agent','https://github.com/NousResearch/hermes-agent'],['OpenHands','https://github.com/All-Hands-AI/OpenHands'],['ReSum','https://arxiv.org/abs/2509.13313']
+];
+
 const watchUrl = s => `https://www.youtube.com/watch?v=${VID}&t=${s}s`;
-const quizHTML = ([question, choices]) => `<div class="quiz"><div class="kicker">Quick check</div>
+const quizHTML = ([question, choices], k) => `<div class="quiz" data-q="${k}"><div class="kicker">Quick check</div>
   <p class="q">${question}</p>${choices.map(choice => `<button type="button" class="opt">${choice}</button>`).join('')}<p class="why" role="status"></p></div>`;
 $('cards').innerHTML = cards.map((card, i) => {
   const [first, last] = card.pages;
@@ -320,10 +511,12 @@ $('cards').innerHTML = cards.map((card, i) => {
     <div class="kicker">${card.part} &middot; Card ${i + 1}</div>
     <${level} id="heading-${i}" tabindex="-1">${card.heading}</${level}>
     ${card.text}<p class="big-idea">${card.idea}</p>${card.visual}
-    <div class="sources"><button class="watch" type="button" data-time="${card.time}">&#9654; Watch ${fmt(card.time)}</button>
-      <a class="meta" href="${SLIDES}#page=${first}">${pageLabel}</a></div>
-    ${card.quiz ? quizHTML(card.quiz) : ''}</section>`;
+    <div class="sources">${watch(card.time)}<a class="meta" href="${SLIDES}#page=${first}">${pageLabel}</a></div>
+    ${(card.quizzes || []).map(quizHTML).join('')}</section>`;
 }).join('');
+$('refs').innerHTML = `<p>The <a href="https://www.cmu-agents.com/">official schedule</a> lists no separate required readings for this lecture, only the ${REFS.length} references below, in lecture order. Good first picks: Needle in a Haystack, Gated Delta Networks, DeepSeek-V2 (MLA), Prompt Cache, SGLang / RadixAttention and ReSum.</p>
+  <details class="refs"><summary>All ${REFS.length} official Lecture 3 references</summary><ul>${REFS.map(([label, url]) => `<li><a href="${url}">${label}</a></li>`).join('')}</ul></details>
+  <p class="sources"><a href="${SLIDES}">Official slides (PDF)</a><a href="https://www.youtube.com/watch?v=${VID}">Official recording</a></p>`;
 
 const steps = [...document.querySelectorAll('.step')];
 const visited = new Set();
@@ -397,7 +590,7 @@ $('prev').onclick = () => go(state.i - 1, true);
 $('next').onclick = () => go(state.i + 1, true);
 document.addEventListener('keydown', event => {
   if (event.key === 'Escape' && !$('dock').hidden) closeDock();
-  if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.target.closest('button,a,input,textarea,select,[contenteditable]')) return;
+  if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.target.closest('button,a,input,textarea,select,summary,[contenteditable]')) return;
   if (event.key === 'ArrowRight' && state.i < steps.length - 1) go(state.i + 1, true);
   if (event.key === 'ArrowLeft' && state.i > 0) go(state.i - 1, true);
 });
@@ -426,55 +619,192 @@ $('close').onclick = closeDock;
 document.querySelectorAll('.watch').forEach(button => { button.onclick = () => playAt(Number(button.dataset.time), button); });
 
 steps.forEach((step, i) => {
-  if (!cards[i].quiz) return;
-  const [, , answer, why] = cards[i].quiz;
-  const options = [...step.querySelectorAll('.opt')];
-  function mark(choice) {
+  (cards[i].quizzes || []).forEach(([, , answer, why], k) => {
+    const box = step.querySelector(`.quiz[data-q="${k}"]`);
+    const options = [...box.querySelectorAll('.opt')];
+    const id = `${i}.${k}`;
+    function mark(choice) {
+      options.forEach((button, j) => {
+        button.classList.toggle('right', answer === j);
+        button.classList.toggle('wrong', choice === j && answer !== j);
+        button.setAttribute('aria-pressed', String(choice === j));
+      });
+      box.querySelector('.why').textContent = `${choice === answer ? 'Correct.' : 'Not quite.'} ${why}`;
+    }
     options.forEach((button, j) => {
-      button.classList.toggle('right', answer === j);
-      button.classList.toggle('wrong', choice === j && answer !== j);
-      button.setAttribute('aria-pressed', String(choice === j));
+      button.setAttribute('aria-pressed', 'false');
+      button.onclick = () => { state.quiz[id] = j; save(); mark(j); };
     });
-    step.querySelector('.why').textContent = `${choice === answer ? 'Correct.' : 'Not quite.'} ${why}`;
-  }
-  options.forEach((button, j) => {
-    button.setAttribute('aria-pressed', 'false');
-    button.onclick = () => { state.quiz[i] = j; save(); mark(j); };
+    if (Number.isInteger(state.quiz[id]) && options[state.quiz[id]]) mark(state.quiz[id]);
   });
-  if (Number.isInteger(state.quiz[i]) && options[state.quiz[i]]) mark(state.quiz[i]);
 });
 
+function pressGroup(attr, value) {
+  document.querySelectorAll(`[${attr}]`).forEach(button => button.setAttribute('aria-pressed', String(button.getAttribute(attr) === String(value))));
+}
+function bindGroup(attr, handler) {
+  document.querySelectorAll(`[${attr}]`).forEach(button => { button.onclick = () => handler(button.getAttribute(attr)); });
+}
+
+// Figure 1
+const P = 1, A = 5;
 let calls = 1;
 function drawGrowth() {
   let total = 0;
   $('growth-rows').innerHTML = Array.from({length:calls}, (_, i) => {
-    const prompt = 2 + i;
+    const prompt = P + A * (i + 1);
     total += prompt;
-    return `<tr><th scope="row">${i + 1}</th><td>${prompt}k</td><td>${total}k</td></tr>`;
+    return `<tr><th scope="row">${i + 1}</th><td>${prompt}K</td><td>${total}K</td></tr>`;
   }).join('');
-  $('growth-result').textContent = `Call ${calls}: ${calls + 1}k tokens in this prompt, ${total}k sent so far.`;
-  $('add-call').disabled = calls === 8;
+  $('growth-result').textContent = `After call ${calls}: this prompt is ${P + A * calls}K tokens; ${total}K sent in total (${calls}·${P}K + ${A}K·${calls}·${calls + 1}/2).`;
+  $('add-call').disabled = calls === 12;
 }
 $('add-call').onclick = () => { calls += 1; drawGrowth(); };
 $('reset-calls').onclick = () => { calls = 1; drawGrowth(); };
 drawGrowth();
 
-const basePrefix = ['Rules','Tools','Task','Result'];
-const variants = {
-  append:[...basePrefix,'New result'],
-  edit:['Rules','Tools','New task','Result'],
-  prepend:['Timestamp',...basePrefix]
+// Figure 2
+const needle = { len:128, depth:25 };
+function drawNeedle() {
+  pressGroup('data-len', needle.len);
+  pressGroup('data-depth', needle.depth);
+  $('needle-pin').style.left = `${Math.min(97, Math.max(1, needle.depth * 0.9 + 1))}%`;
+  const at = Math.round(needle.len * needle.depth / 100);
+  let outcome;
+  if (needle.len <= 64) outcome = 'In the slide\u2019s 2023 GPT-4 heatmap, every depth was retrieved at this length.';
+  else if (needle.depth <= 50) outcome = 'In the slide\u2019s 2023 GPT-4 heatmap, this region (long input, top half) is where most misses were.';
+  else outcome = 'In the slide\u2019s 2023 GPT-4 heatmap, the lower half was mostly retrieved at this length, with a few misses near 118K\u2013128K.';
+  $('needle-result').textContent = `Fact at about token ${at}K of ${needle.len}K; about ${needle.len - at}K tokens sit between it and the question. ${outcome}`;
+}
+bindGroup('data-len', v => { needle.len = Number(v); drawNeedle(); });
+bindGroup('data-depth', v => { needle.depth = Number(v); drawNeedle(); });
+drawNeedle();
+
+// Dense / window / hybrid masks
+const MASKS = {
+  dense:{ html:() => maskSVG('Dense layer', DENSE), text:'Dense: 36 of 36 causal pairs scored. Every token is directly reachable; per-layer work grows as n\u00b2.' },
+  window:{ html:() => maskSVG('Window w = 3', WINDOW3), text:'Sliding window: 21 of 36 pairs. Work grows as n\u00b7w, but the last token cannot see token 1 directly.' },
+  hybrid:{ html:() => ['Local 1','Local 2','Local 3'].map(l => maskSVG(l, WINDOW3)).join('') + maskSVG('Global', DENSE), text:'Hybrid 3:1 stack: 3 \u00d7 21 + 36 = 99 pairs versus 4 \u00d7 36 = 144 if all four layers were dense, and the global layer still sees everything. At long lengths the gap is much larger, because local layers grow linearly.' }
 };
-const prefixBtns = [...document.querySelectorAll('[data-prefix]')];
+function drawMask(mode) {
+  pressGroup('data-mask', mode);
+  $('mask-view').innerHTML = MASKS[mode].html();
+  $('mask-result').textContent = MASKS[mode].text;
+}
+bindGroup('data-mask', drawMask);
+drawMask('dense');
+
+// Receptive field
+const W = 4, NTOK = 25;
+let layers = 1;
+function drawReach() {
+  const reach = layers * (W - 1);
+  $('reach-tokens').innerHTML = Array.from({length:NTOK}, (_, j) => {
+    const back = NTOK - 1 - j;
+    const cls = back === 0 ? 'tok query' : back <= reach ? 'tok reach' : 'tok';
+    return `<span class="${cls}">${j + 1}</span>`;
+  }).join('');
+  $('reach-result').textContent = `${layers} local layer${layers > 1 ? 's' : ''} with w = ${W}: token ${NTOK} can receive information from at most ${Math.min(reach, NTOK - 1)} tokens back (tokens ${Math.max(1, NTOK - reach)}\u2013${NTOK}). Each layer adds ${W - 1}.`;
+  $('reach-add').disabled = reach >= NTOK - 1;
+}
+$('reach-add').onclick = () => { layers += 1; drawReach(); };
+$('reach-reset').onclick = () => { layers = 1; drawReach(); };
+drawReach();
+
+// Delta-rule state
+const WRITES = [[0, 5, 'Write A \u2192 5'], [1, 3, 'Write B \u2192 3'], [0, 2, 'Write A \u2192 2 (update)']];
+const DECAY = { linear:[1, 1, 1], delta:[1, 1, 1], gated:[0.8, 0.8, 0.8], kda:[0.5, 1, 1] };
+const delta = { rule:'linear', step:0 };
+function runDelta() {
+  const S = [0, 0, 0];
+  for (let s = 0; s < delta.step; s++) {
+    const [slot, value] = WRITES[s];
+    DECAY[delta.rule].forEach((a, c) => { S[c] *= a; });
+    if (delta.rule === 'linear') S[slot] += value;
+    else S[slot] += value - S[slot];
+  }
+  return S.map(x => Math.round(x * 100) / 100);
+}
+function drawDelta() {
+  pressGroup('data-rule', delta.rule);
+  const S = runDelta();
+  $('delta-state').innerHTML = S.map((x, c) => `<div>key ${'ABC'[c]}<b>${x}</b></div>`).join('');
+  $('delta-step').textContent = delta.step === 0 ? 'Empty state. Press Next write.' : `After step ${delta.step}: ${WRITES[delta.step - 1][2]}.`;
+  $('delta-next').disabled = delta.step === WRITES.length;
+  if (delta.step < WRITES.length) { $('delta-read').textContent = ''; return; }
+  const ok = (x, want) => (x === want ? '\u2713' : '\u2717');
+  $('delta-read').textContent = `Read with query A: ${S[0]} (want 2 ${ok(S[0], 2)}). Read with query B: ${S[1]} (want 3 ${ok(S[1], 3)}). ` + {
+    linear:'Additive writes stacked both values of A: 5 + 2 = 7.',
+    delta:'The error write replaced A\u2019s old value, and B was untouched. Nothing ever fades, though.',
+    gated:'A is correct, but the global decay also faded B from 3 to 2.4.',
+    kda:'Channel A forgets fast and channel B keeps its value, so both reads are right.'
+  }[delta.rule];
+}
+bindGroup('data-rule', v => { delta.rule = v; drawDelta(); });
+$('delta-next').onclick = () => { delta.step += 1; drawDelta(); };
+$('delta-reset').onclick = () => { delta.step = 0; drawDelta(); };
+drawDelta();
+
+// Figure 3
+const L = 32, H = 32, DH = 128, BYTES = 2;
+const KV = {
+  mha:{ name:'MHA', formula:'2 \u00b7 n_h \u00b7 d_h \u00b7 l', elems:2 * H * DH * L },
+  gqa:{ name:'GQA, 8 KV heads', formula:'2 \u00b7 n_g \u00b7 d_h \u00b7 l', elems:2 * 8 * DH * L },
+  mqa:{ name:'MQA', formula:'2 \u00b7 d_h \u00b7 l', elems:2 * DH * L },
+  mla:{ name:'MLA (DeepSeek-V2 sizes)', formula:'(d_c + d_h\u1d3f) \u00b7 l', elems:(4 * DH + DH / 2) * L }
+};
+const kv = { mode:'mha', ctx:131072 };
+const human = b => b >= 2 ** 30 ? `${(b / 2 ** 30).toFixed(b >= 10 * 2 ** 30 ? 0 : 1)} GiB` : `${(b / 2 ** 20).toFixed(1)} MiB`;
+$('kv-table').innerHTML = Object.values(KV).map(d => `<tr><th scope="row">${d.name}</th><td>${d.formula}</td><td>${(d.elems * BYTES / 1024).toLocaleString()} KiB</td></tr>`).join('');
+function drawKV() {
+  pressGroup('data-kv', kv.mode);
+  pressGroup('data-ctx', kv.ctx);
+  const d = KV[kv.mode];
+  const per = d.elems * BYTES;
+  $('kv-formula').textContent = `${d.formula} = ${d.elems.toLocaleString()} values \u00d7 ${BYTES} bytes = ${per.toLocaleString()} bytes per token`;
+  $('kv-result').textContent = `${d.name}: ${(per / 1024).toLocaleString()} KiB per token \u00d7 ${kv.ctx.toLocaleString()} tokens \u2248 ${human(per * kv.ctx)} for one sequence${kv.mode === 'mha' ? ' (the baseline)' : ` (${(KV.mha.elems / d.elems).toFixed(1)}\u00d7 smaller than MHA)`}.`;
+}
+bindGroup('data-kv', v => { kv.mode = v; drawKV(); });
+bindGroup('data-ctx', v => { kv.ctx = Number(v); drawKV(); });
+drawKV();
+
+// Figure 4
+const basePrefix = ['Rules','Tools','Task','Result 1'];
+const variants = {
+  append:[...basePrefix,'Result 2'],
+  edit:['Rules','Tools','Task (edited)','Result 1','Result 2'],
+  prepend:['Timestamp',...basePrefix,'Result 2']
+};
 function comparePrefix(mode) {
   const prompt = variants[mode];
   let shared = 0;
   while (shared < basePrefix.length && basePrefix[shared] === prompt[shared]) shared += 1;
-  prefixBtns.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.prefix === mode)));
-  $('prefix-result').textContent = `New prompt: ${prompt.join(' → ')}. Reuse ${shared} of ${prompt.length} blocks; prefill ${prompt.length - shared}.`;
+  pressGroup('data-prefix', mode);
+  const fresh = prompt.length - shared;
+  $('prefix-result').textContent = `New prompt: ${prompt.join(' \u2192 ')}. Reused: ${shared} of ${prompt.length} blocks; prefilled again: ${fresh}.`;
+  const BLOCK = 0.02;
+  const cost = shared * BLOCK * 0.30 + fresh * BLOCK * 3.00;
+  const none = prompt.length * BLOCK * 3.00;
+  $('prefix-cost').textContent = `Toy input cost: ${shared} \u00d7 20K cached at $0.30/M + ${fresh} \u00d7 20K at $3.00/M = $${cost.toFixed(3)}, versus $${none.toFixed(3)} with no reuse.`;
 }
-prefixBtns.forEach(button => { button.onclick = () => comparePrefix(button.dataset.prefix); });
+bindGroup('data-prefix', comparePrefix);
 comparePrefix('append');
+
+// Figure 5
+const COMPACT = {
+  summary:{ kept:'Kept: \u201cWorking on the export fix; tests mostly pass.\u201d', checks:[false, false, false, false] },
+  tail:{ kept:'Kept: turns \u2463\u2013\u2465 verbatim; turns \u2460\u2013\u2462 dropped.', checks:[false, true, false, true] },
+  structured:{ kept:'Kept: anchor \u2460 verbatim; checkpoint \u201cdate bug fixed, PR #12 open\u201d; tail \u2463\u2013\u2465 verbatim; pointer logs/test.txt.', checks:[true, true, true, true] }
+};
+const CHECK_NAMES = ['Honors the original hard constraint (CSV, not XLSX)','Honors the mid-session correction (UTC)','Knows PR #12 already exists, so it will not open a duplicate','Can find the full test log'];
+function drawCompact(mode) {
+  pressGroup('data-compact', mode);
+  const c = COMPACT[mode];
+  $('compact-kept').textContent = c.kept;
+  $('compact-checks').innerHTML = c.checks.map((ok, j) => `<li>${ok ? '\u2705' : '\u274c'} ${CHECK_NAMES[j]} <span class="meta">(${ok ? 'in the next prompt' : 'missing'})</span></li>`).join('');
+}
+bindGroup('data-compact', drawCompact);
+drawCompact('summary');
 
 function sorter(id, categories, items) {
   items.forEach(([item, answer, explanation]) => {
@@ -491,10 +821,11 @@ function sorter(id, categories, items) {
     $(id).append(row);
   });
 }
-sorter('sort-state', ['Anchor','Checkpoint','Archive'], [
-  ['User requires UTC dates', 'Anchor', 'Keep a hard constraint in its exact form.'],
-  ['Draft approved; export still pending', 'Checkpoint', 'Record the decision and the next action.'],
-  ['Raw import log saved at logs/import.txt', 'Archive', 'Keep a pointer in working context and retrieve the full log if needed.']
+sorter('sort-state', ['Anchor (exact)','Checkpoint','Evidence store','Discard'], [
+  ['\u201cExport as CSV, not XLSX.\u201d', 'Anchor (exact)', 'A hard user constraint stays verbatim.'],
+  ['PR #12 opened after fixing the date bug', 'Checkpoint', 'A decision, progress and an ID the next step depends on.'],
+  ['Full rerun output (thousands of lines)', 'Evidence store', 'Keep a pointer (logs/test.txt) and reread it when needed.'],
+  ['The failed first attempt\u2019s stack trace, now fixed', 'Discard', 'Superseded attempts can go; the checkpoint records the outcome.']
 ]);
 
 $('highlight').value = state.highlight;
