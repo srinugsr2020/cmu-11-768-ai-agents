@@ -1,0 +1,1791 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lecture 3 term guide: long-context agents | CMU 11-768</title>
+<meta name="description" content="Every Lecture 3 term explained with intuition, mechanics, diagrams, worked examples, lecture timestamps and check questions.">
+<style>
+/* ===================================================================
+   SHARED TERM-GUIDE STYLES (reusable for other lectures; no edits needed)
+   =================================================================== */
+:root {
+  color-scheme: light;
+  --red:#a7142c; --red-soft:#fbe9ec; --ink:#14181f; --muted:#5a636e; --line:#d3d9e0; --line-strong:#a9b3bf;
+  --bg:#f7f6f3; --paper:#fffefb; --blue:#0b5cad; --blue-soft:#e3f0fc; --green:#1a6b35; --green-soft:#e2f5e7;
+  --purple:#6a3fb0; --purple-soft:#f0e9fb; --amber:#8a5a00; --amber-soft:#fdf3dc; --hover:#efede8;
+  --serif: "Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Charter,Georgia,serif;
+  --sans: system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono: ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --fs--1:.84rem; --fs-0:1rem; --fs-1:1.18rem; --fs-2:1.42rem; --fs-3:1.85rem; --fs-4:2.5rem; --fs-5:3.3rem;
+  --measure:70ch; --radius:12px;
+}
+:root[data-theme=dark] {
+  color-scheme: dark;
+  --red:#ff8fa0; --red-soft:#3d1a23; --ink:#ecf0f4; --muted:#aab4bf; --line:#39424d; --line-strong:#5a6673;
+  --bg:#0f1318; --paper:#161b22; --blue:#8cc4ff; --blue-soft:#14304a; --green:#8be0a2; --green-soft:#173a25;
+  --purple:#cfb3ff; --purple-soft:#2c2140; --amber:#ffd07a; --amber-soft:#3a2d12; --hover:#212833;
+}
+* { box-sizing:border-box }
+html { scroll-padding-top:76px }
+body { margin:0; background:var(--bg); color:var(--ink); font:var(--fs-0)/1.6 var(--sans); -webkit-text-size-adjust:100% }
+a { color:var(--blue); text-underline-offset:2px }
+button, input, select { font:inherit; color:inherit }
+button { cursor:pointer }
+:focus-visible { outline:3px solid var(--blue); outline-offset:2px; border-radius:4px }
+.skip { position:absolute; left:-999px; top:8px; background:var(--paper); padding:8px 12px; z-index:100 }
+.skip:focus { left:8px }
+code, .mono { font-family:var(--mono); font-size:.9em }
+/* top bar */
+.top { position:sticky; top:0; z-index:30; background:color-mix(in srgb, var(--paper) 92%, transparent); backdrop-filter:blur(8px); border-bottom:1px solid var(--line) }
+.top-in { max-width:1240px; margin:auto; padding:10px 20px; display:flex; align-items:center; gap:10px 16px; flex-wrap:wrap }
+.brand { font-weight:700; white-space:nowrap } .brand span { color:var(--red) }
+.meter { flex:1; min-width:60px; height:6px; background:var(--hover); border-radius:9px; overflow:hidden }
+.meter i { display:block; height:100%; width:0; background:var(--red); transition:width .3s }
+.meter-label { color:var(--muted); font-size:var(--fs--1); white-space:nowrap }
+.tbtn { border:1px solid var(--line); background:var(--paper); padding:6px 11px; border-radius:8px; text-decoration:none; color:var(--ink); font-size:var(--fs--1); white-space:nowrap }
+.tbtn:hover { border-color:var(--red) }
+/* hero */
+.hero { max-width:1240px; margin:auto; padding:44px 20px 18px }
+.eyebrow, .label { font-size:.72rem; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:var(--red) }
+.hero h1 { font-family:var(--serif); font-weight:600; font-size:clamp(2rem,5vw,var(--fs-5)); line-height:1.08; margin:.25em 0 .3em; max-width:22ch; letter-spacing:-.01em }
+.hero p { font-size:var(--fs-1); max-width:var(--measure); color:var(--muted) }
+.legend { display:flex; flex-wrap:wrap; gap:8px 18px; margin-top:16px; font-size:var(--fs--1); color:var(--muted) }
+.legend span::before { content:""; display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:6px; vertical-align:-1px }
+.legend .l-lec::before { background:var(--blue) } .legend .l-said::before { background:var(--amber) } .legend .l-beyond::before { background:var(--purple) }
+/* layout */
+.layout { max-width:1240px; margin:auto; padding:8px 20px 80px; display:grid; grid-template-columns:250px minmax(0,1fr); gap:40px }
+.index { position:sticky; top:72px; align-self:start; max-height:calc(100vh - 88px); overflow:auto; padding:4px 4px 12px }
+.index label { display:block; font-size:var(--fs--1); font-weight:600; margin-bottom:4px }
+.index input { width:100%; padding:7px 10px; border:1px solid var(--line); border-radius:8px; background:var(--paper) }
+.index ol { list-style:none; padding:0; margin:12px 0 0 }
+.index li a { display:flex; gap:10px; align-items:baseline; padding:6px 8px; border-radius:8px; text-decoration:none; color:var(--ink); font-size:.92rem; line-height:1.3 }
+.index li a:hover { background:var(--hover) }
+.index li a[aria-current=true] { background:var(--red-soft); color:var(--red); font-weight:600 }
+.index .n { font-family:var(--serif); color:var(--muted); min-width:1.6em; font-variant-numeric:tabular-nums }
+.index li.done .n { color:var(--green) } .index li.done .n::after { content:" ✓" }
+.index .empty { color:var(--muted); font-size:var(--fs--1); padding:6px 8px }
+.index-toggle { display:none }
+/* term article */
+.term { border-top:1px solid var(--line-strong); padding:44px 0 36px }
+.term:first-of-type { border-top:0; padding-top:8px }
+.term-head { display:grid; grid-template-columns:auto 1fr; gap:0 18px; align-items:start }
+.term-num { font-family:var(--serif); font-size:var(--fs-5); line-height:.9; color:var(--red); margin:0; font-variant-numeric:lining-nums }
+.term h2 { font-family:var(--serif); font-weight:600; font-size:clamp(1.6rem,3.2vw,var(--fs-4)); line-height:1.12; margin:0 0 .2em; letter-spacing:-.005em }
+.dek { font-size:var(--fs-1); color:var(--muted); margin:0 0 12px; max-width:var(--measure) }
+.term-meta { grid-column:1 / -1; display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:8px 0 4px }
+.chip { display:inline-flex; align-items:center; gap:6px; border:1px solid var(--line); background:var(--paper); border-radius:99px; padding:4px 11px; font-size:var(--fs--1); text-decoration:none; color:var(--ink) }
+.chip:hover { border-color:var(--red) }
+.chip.card { border-color:var(--blue); color:var(--blue) }
+.term-part { max-width:var(--measure); margin:26px 0 0 }
+.term-part > h3, .check > h3, .insight > h3 { font-size:.74rem; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); margin:0 0 8px; font-weight:700 }
+.term-part p, .term-part li { margin:0 0 10px }
+.lead { font-family:var(--serif); font-size:var(--fs-2); line-height:1.4; margin:0 }
+.defs { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr)); gap:10px; margin:12px 0 }
+.defs div { border:1px solid var(--line); border-radius:10px; padding:10px 14px; background:var(--paper) }
+.defs dt { font-weight:700 } .defs dd { margin:2px 0 0; color:var(--muted) }
+/* figures */
+.fig { margin:26px 0 0; padding:18px; background:var(--paper); border:1px solid var(--line); border-radius:var(--radius) }
+.fig h4 { margin:0 0 10px; font-size:var(--fs-0) }
+.fig svg { display:block; max-width:100%; height:auto }
+.fig figcaption { margin-top:12px; color:var(--muted); font-size:var(--fs--1); max-width:var(--measure) }
+.fig figcaption b { color:var(--ink) }
+.svg-text { fill:var(--ink); font:12px var(--sans) } .svg-muted { fill:var(--muted); font:11px var(--sans) }
+.s-red { fill:var(--red) } .s-red-soft { fill:var(--red-soft); stroke:var(--red) } .s-blue-soft { fill:var(--blue-soft); stroke:var(--blue) }
+.s-green-soft { fill:var(--green-soft); stroke:var(--green) } .s-purple-soft { fill:var(--purple-soft); stroke:var(--purple) }
+.s-amber-soft { fill:var(--amber-soft); stroke:var(--amber) } .s-line { stroke:var(--line-strong); fill:none } .s-box { fill:var(--paper); stroke:var(--line-strong) }
+.controls { display:flex; flex-wrap:wrap; gap:8px 14px; align-items:center; margin:0 0 12px }
+.seg { display:inline-flex; flex-wrap:wrap; border:1px solid var(--line); border-radius:9px; overflow:hidden }
+.seg button { border:0; border-right:1px solid var(--line); background:var(--paper); padding:6px 11px; font-size:var(--fs--1) }
+.seg button:last-child { border-right:0 }
+.seg button[aria-pressed=true] { background:var(--red-soft); color:var(--red); font-weight:700 }
+.btn { border:1px solid var(--line); background:var(--paper); padding:6px 12px; border-radius:9px; font-size:var(--fs--1) }
+.btn:hover:not(:disabled) { border-color:var(--red) } .btn:disabled { opacity:.45; cursor:default }
+.field { display:inline-flex; flex-direction:column; gap:2px; font-size:var(--fs--1); color:var(--muted) }
+.field input, .field select { width:8.5em; padding:5px 8px; border:1px solid var(--line); border-radius:7px; background:var(--paper); color:var(--ink) }
+.readout { font-size:var(--fs-0); margin:10px 0 0 } .readout strong { font-variant-numeric:tabular-nums }
+.big-num { font-family:var(--serif); font-size:var(--fs-3); line-height:1.1; color:var(--red); font-variant-numeric:tabular-nums }
+/* tables */
+.tbl { overflow-x:auto; margin:14px 0 0 }
+table { border-collapse:collapse; width:100%; font-size:.92rem }
+caption { text-align:left; color:var(--muted); font-size:var(--fs--1); padding-bottom:6px }
+th, td { border-bottom:1px solid var(--line); padding:7px 8px; text-align:left; vertical-align:top }
+thead th { font-size:.78rem; letter-spacing:.04em; text-transform:uppercase; color:var(--muted); border-bottom:2px solid var(--line-strong) }
+td.num, th.num { text-align:right; font-variant-numeric:tabular-nums }
+/* worked example, quotes, labels */
+.worked { background:var(--paper); border:1px solid var(--line); border-radius:var(--radius); padding:16px 18px; max-width:var(--measure) }
+.steps { counter-reset:s; list-style:none; padding:0; margin:0 }
+.steps li { counter-increment:s; padding-left:2.1em; position:relative; margin:0 0 8px }
+.steps li::before { content:counter(s); position:absolute; left:0; top:.05em; width:1.5em; height:1.5em; border-radius:50%; background:var(--red-soft); color:var(--red); font-size:.8rem; font-weight:700; display:grid; place-items:center }
+.formula { display:block; font-family:var(--mono); font-size:.88rem; background:var(--bg); border:1px solid var(--line); border-radius:8px; padding:9px 12px; margin:8px 0 12px; overflow-x:auto; white-space:pre }
+.quote { margin:12px 0; padding:2px 0 2px 16px; border-left:2px solid var(--line-strong); max-width:var(--measure) }
+.quote p { font-family:var(--serif); font-size:var(--fs-1); margin:0 0 4px; font-style:italic }
+.quote footer { display:flex; flex-wrap:wrap; gap:8px; align-items:center; font-size:var(--fs--1); color:var(--muted) }
+.play { display:inline-flex; align-items:center; gap:5px; border:1px solid var(--line); background:var(--paper); border-radius:99px; padding:3px 10px; font-size:var(--fs--1); font-variant-numeric:tabular-nums }
+.play:hover { border-color:var(--red); color:var(--red) }
+.tag { display:inline-block; font-size:.68rem; font-weight:700; letter-spacing:.08em; text-transform:uppercase; padding:2px 7px; border-radius:5px; vertical-align:2px; margin-right:6px }
+.tag.beyond { background:var(--purple-soft); color:var(--purple) } .tag.said { background:var(--amber-soft); color:var(--amber) } .tag.slide { background:var(--blue-soft); color:var(--blue) }
+.note { max-width:var(--measure); margin:14px 0 0; padding:10px 14px; border-radius:10px; border:1px solid var(--line); background:var(--paper) }
+.insight { margin:28px 0 0; max-width:var(--measure); padding:16px 18px; border-radius:var(--radius); background:var(--amber-soft); border:1px solid color-mix(in srgb, var(--amber) 35%, transparent) }
+.insight > h3 { color:var(--amber) } .insight ul { margin:0; padding-left:1.2em } .insight li { margin:0 0 6px }
+.check { margin:28px 0 0; max-width:var(--measure); padding:16px 18px; border-radius:var(--radius); border:2px dashed var(--line-strong) }
+.check > h3 { color:var(--purple) }
+.check .q { font-weight:600; margin:0 0 10px }
+.check details { border-top:1px solid var(--line); padding-top:10px }
+.check summary { cursor:pointer; font-weight:600; color:var(--purple) }
+.check details[open] summary { margin-bottom:8px }
+.check .fix { background:var(--red-soft); border-radius:8px; padding:8px 12px; margin:8px 0 }
+.term-foot { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin:22px 0 0 }
+.understood[aria-pressed=true] { background:var(--green-soft); border-color:var(--green); color:var(--green); font-weight:700 }
+.understood[aria-pressed=true]::before { content:"✓ " }
+/* video dock */
+#dock { position:fixed; right:18px; bottom:18px; width:min(400px,calc(100% - 36px)); background:#000; border-radius:14px; overflow:hidden; box-shadow:0 10px 30px #0006; z-index:50 }
+#dock .bar { display:flex; justify-content:space-between; gap:8px; align-items:center; background:#161b22; color:#fff; font-size:.85rem; padding:6px 10px }
+#dock a { color:#9ecbff } #dock button { background:none; border:1px solid #8994a0; color:#fff; border-radius:6px; padding:2px 7px }
+#dock iframe { display:block; width:100%; aspect-ratio:16/9; border:0 }
+.site-foot { max-width:1240px; margin:auto; padding:0 20px 60px; color:var(--muted); font-size:var(--fs--1) }
+@media (max-width:860px) {
+  .layout { display:block; padding-top:0 }
+  .index { position:sticky; top:52px; z-index:20; max-height:none; background:var(--bg); padding:8px 0; border-bottom:1px solid var(--line) }
+  .index-toggle { display:inline-block }
+  .index:not(.open) .index-body { display:none }
+  .index-body { max-height:60vh; overflow:auto; padding-top:8px }
+  .term-num { font-size:var(--fs-4) }
+  .hero { padding-top:28px }
+}
+@media (max-width:640px) { .top-in { flex-wrap:nowrap; gap:8px } .meter, .tbtn.home { display:none } .brand { font-size:.9rem; flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis } .tbtn { padding:5px 8px } html { scroll-padding-top:104px } }
+@media (max-width:480px) { .top-in { padding:8px 12px } .meter-label { display:none } .term-head { grid-template-columns:1fr } .term-num { font-size:var(--fs-3) } .fig { padding:12px } }
+@media (prefers-reduced-motion:reduce) { *, *::before, *::after { transition:none !important; animation:none !important; scroll-behavior:auto !important } }
+@media print { .top, .index, #dock, .term-foot, .controls { display:none !important } .layout { display:block } .check details { display:block } }
+/* ===================== END SHARED TERM-GUIDE STYLES ===================== */
+
+/* ---- Lecture 3 widget styles ---- */
+.masks { display:flex; flex-wrap:wrap; gap:16px }
+.mask { display:grid; justify-items:center; gap:2px; width:124px } .mask svg { width:100% }
+.mask .on { fill:var(--red) } .mask .off { fill:var(--hover); stroke:var(--line) } .mask .future { fill:none; stroke:var(--line); stroke-dasharray:2 2 }
+.tokens { display:flex; flex-wrap:wrap; gap:4px; margin:6px 0 }
+.tok { width:28px; height:28px; border-radius:6px; border:1px solid var(--line); background:var(--paper); font-size:11px; display:grid; place-items:center }
+.tok.reach { background:var(--red-soft); border-color:var(--red) } .tok.query { background:var(--red); color:#fff; border-color:var(--red) }
+.state { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; max-width:420px; margin:8px 0 }
+.state div { border:1px solid var(--line); border-radius:8px; padding:6px; text-align:center; background:var(--paper) } .state b { display:block; font-size:1.3rem }
+.bar-row { display:flex; height:34px; border-radius:7px; overflow:hidden; border:1px solid var(--line-strong); margin:6px 0 }
+.bar-row span { display:grid; place-items:center; font-size:.75rem; white-space:nowrap; overflow:hidden; padding:0 4px; border-right:1px solid var(--paper) }
+.hit { background:var(--green-soft); color:var(--green) } .miss { background:var(--red-soft); color:var(--red) }
+.chain { display:flex; flex-wrap:wrap; gap:6px; align-items:center }
+.chain span { border:1px solid var(--line); border-radius:8px; padding:6px 10px; background:var(--paper) }
+.chain span.lost { text-decoration:line-through; color:var(--muted) } .chain span.cur { border-color:var(--red); background:var(--red-soft) }
+.chain i { color:var(--muted); font-style:normal }
+.sorter fieldset { border:1px solid var(--line); border-radius:9px; margin:8px 0; padding:8px 12px; min-width:0 }
+.sorter legend { font-weight:600 } .sorter .ok { border-color:var(--green); background:var(--green-soft) } .sorter .bad { border-color:var(--red); background:var(--red-soft) }
+.sorter p { margin:6px 0 0 } .sorter p:empty { display:none }
+.dials { display:flex; flex-wrap:wrap; gap:18px }
+.dial { display:grid; justify-items:center; gap:2px; width:150px; text-align:center; font-size:var(--fs--1) }
+.compare { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr)); gap:12px }
+.compare > div { border:1px solid var(--line); border-radius:10px; padding:12px 14px; background:var(--bg) }
+.compare h5 { margin:0 0 6px; font-size:.78rem; letter-spacing:.1em; text-transform:uppercase; color:var(--muted) }
+.log { font-family:var(--mono); font-size:.8rem; line-height:1.5 } .log b { color:var(--blue); font-weight:700 }
+.buckets { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,10.5rem),1fr)); gap:8px }
+.buckets div { border-radius:9px; padding:10px 12px; border:1px solid var(--line) }
+.buckets b { display:block; font-size:.7rem; letter-spacing:.1em; text-transform:uppercase }
+.k-exact { background:var(--green-soft) } .k-encode { background:var(--blue-soft) } .k-ext { background:var(--purple-soft) } .k-drop { background:var(--hover); color:var(--muted) }
+</style>
+</head>
+<body>
+<a class="skip" href="#terms">Skip to the terms</a>
+<header class="top" id="top"><div class="top-in">
+  <div class="brand"><span>11-768</span> · Lecture 3 terms</div>
+  <div class="meter" role="progressbar" id="meter" aria-label="Terms marked understood" aria-valuemin="0"><i id="meter-fill"></i></div>
+  <span class="meter-label" id="meter-label"></span>
+  <a class="tbtn" href="lecture-03-long-context.html">Lecture 3 notes</a>
+  <a class="tbtn home" href="index.html">All lectures</a>
+  <button class="tbtn" id="theme" type="button" aria-pressed="false">Dark mode</button>
+</div></header>
+<div class="hero">
+  <p class="eyebrow">CMU 11-768 · Agent Capabilities 2 · Term guide</p>
+  <h1>Every term from Lecture 3, explained properly</h1>
+  <p>Context management for long-context agents, one term at a time: the intuition, the mechanism, a diagram you can play with, the numbers, what Graham Neubig said about it, and a question to check yourself. It is a companion to the <a href="lecture-03-long-context.html">Lecture 3 study notes</a>, which follow the lecture card by card.</p>
+  <div class="legend"><span class="l-lec">Slide or lecture fact (with slide number or ▶ time)</span><span class="l-said">Said in the recording, not on the slides</span><span class="l-beyond">Beyond the lecture: added context or toy numbers</span></div>
+</div>
+<div class="layout">
+  <nav class="index" id="index" aria-label="Term index">
+    <button class="tbtn index-toggle" id="index-toggle" type="button" aria-expanded="false" aria-controls="index-body">Terms</button>
+    <div class="index-body" id="index-body">
+      <label for="filter">Filter terms</label>
+      <input id="filter" type="search" placeholder="e.g. RoPE, cache, drift" autocomplete="off">
+      <ol id="index-list"></ol>
+      <p class="empty" id="index-empty" hidden>No term matches.</p>
+    </div>
+  </nav>
+  <main id="terms">
+
+<!-- =================================================================
+     TERM SECTION PATTERN (copy for each term)
+     <article class="term" id="SLUG" data-title="Short index title" data-keywords="search words">
+       <header class="term-head"> .term-num · .label · h2 · .dek · .term-meta (slide chips, ▶ buttons, main-card link) </header>
+       <section class="term-part"> Intuition / How it works / ... </section>   (repeat)
+       <figure class="fig"> ... <figcaption><b>Look for:</b> ...</figcaption></figure>
+       <section class="term-part"><h3>From the lecture</h3><blockquote class="quote">...</blockquote></section>
+       <aside class="insight"><h3>★ Insight</h3><ul>...</ul></aside>
+       <section class="check"><h3>Check yourself</h3><p class="q">...</p><details><summary>Reveal answer</summary>...</details></section>
+       <div class="term-foot"><button class="btn understood" type="button" aria-pressed="false">Mark understood</button> ...</div>
+     </article>
+     The index, filter, progress and ▶ buttons are built from this markup by the shared script.
+     ================================================================= -->
+
+<article class="term" id="effective-context" data-title="Context limit vs effective context" data-keywords="context window limit effective needle haystack depth NIAH RULER HELMET buried instruction">
+  <header class="term-head">
+    <p class="term-num" aria-hidden="true">01</p>
+    <div>
+      <p class="label">The core problem · includes needle-in-a-haystack</p>
+      <h2>Context limit vs effective context</h2>
+      <p class="dek">The context limit is how many tokens you can send. Effective context is how many of them the model actually uses for your task.</p>
+    </div>
+    <div class="term-meta">
+      <a class="chip" href="https://www.cmu-agents.com/slides/lecture-03-long-context.pdf#page=5" target="_blank" rel="noopener">Slide 5 ↗</a>
+      <a class="chip" href="https://www.cmu-agents.com/slides/lecture-03-long-context.pdf#page=11" target="_blank" rel="noopener">Slide 11 ↗</a>
+      <button class="play" type="button" data-t="722">▶ 12:02</button>
+      <button class="play" type="button" data-t="754">▶ 12:34</button>
+      <a class="chip card" href="lecture-03-long-context.html#card-4">Main notes, card 4 →</a>
+    </div>
+  </header>
+  <section class="term-part">
+    <h3>Intuition</h3>
+    <p class="lead">A desk can hold 1,000 pages. That says nothing about how many of those pages you will notice while you work.</p>
+  </section>
+  <section class="term-part">
+    <h3>The two numbers</h3>
+    <dl class="defs">
+      <div><dt>Context limit</dt><dd>How many tokens the model and serving stack will accept. A property of the architecture and the server.</dd></div>
+      <div><dt>Effective context</dt><dd>How many of those tokens the model reliably uses for <em>this</em> task. You can only find it by measuring.</dd></div>
+    </dl>
+    <p>Slide 5 frames long context as two separate challenges: <strong>capacity</strong> (can it fit and be used?) and <strong>efficiency</strong> (what does it cost in time and money?). This term is about capacity.</p>
+  </section>
+  <figure class="fig">
+    <h4>Where a long prompt gets used</h4>
+    <svg viewBox="0 0 640 120" role="img" aria-labelledby="f1t">
+      <title id="f1t">A prompt bar: system prompt, many tool results, recent turns and the ask. The ends are used well; a rule in the middle can be missed.</title>
+      <rect x="10" y="30" width="80" height="44" rx="6" class="s-green-soft"/>
+      <rect x="90" y="30" width="360" height="44" class="s-box"/>
+      <rect x="450" y="30" width="110" height="44" class="s-green-soft"/>
+      <rect x="560" y="30" width="70" height="44" rx="6" class="s-green-soft"/>
+      <rect x="168" y="36" width="64" height="32" rx="4" class="s-red-soft"/>
+      <text x="50" y="56" text-anchor="middle" class="svg-text">system</text>
+      <text x="340" y="56" text-anchor="middle" class="svg-muted">tool results … tool results …</text>
+      <text x="200" y="56" text-anchor="middle" class="svg-text">rule</text>
+      <text x="505" y="56" text-anchor="middle" class="svg-text">recent turns</text>
+      <text x="595" y="56" text-anchor="middle" class="svg-text">ask</text>
+      <text x="50" y="96" text-anchor="middle" class="svg-muted">used well</text>
+      <text x="200" y="96" text-anchor="middle" class="svg-muted">in context, but missed?</text>
+      <text x="560" y="96" text-anchor="middle" class="svg-muted">used well</text>
+      <text x="10" y="20" class="svg-muted">token 0</text><text x="630" y="20" text-anchor="end" class="svg-muted">150k</text>
+    </svg>
+    <figcaption><b>Look for:</b> the red "rule" block is inside the limit, yet it sits deep in the middle, where long-context tests show models miss facts most often.</figcaption>
+  </figure>
+  <section class="term-part">
+    <h3>How it is measured: needle in a haystack</h3>
+    <p>Slide 11 shows the needle-in-a-haystack test (Kamradt, 2023). The haystack is a pile of Paul Graham essays. The needle is one planted fact about the best place to eat a sandwich in San Francisco. The model is asked about the sandwich while two things vary: total <strong>length</strong> and needle <strong>depth</strong> (how far into the document the fact sits). In the GPT-4 heatmap on the slide, some length × depth cells fail even though the whole input fits.</p>
+    <p>Graham named <strong>RULER</strong> and <strong>HELMET</strong> as the common, broader benchmarks people use today (<button class="play" type="button" data-t="786">▶ 13:06</button>).</p>
+  </section>
+  <section class="term-part">
+    <h3>Why agents feel this</h3>
+    <p>When asked what goes wrong in long agent runs, students said agents "forget the previous context" (<button class="play" type="button" data-t="816">▶ 13:36</button>). Graham tied it to a "do not delete" story (<button class="play" type="button" data-t="846">▶ 14:06</button>): instructions arrive bit by bit and get buried deeper as the history grows.</p>
+    <div class="note"><span class="tag beyond">Beyond the lecture</span>Turn 3 says "don't touch config.yaml." At turn 4 it sits right next to the ask. By turn 40 it is buried under about 35 tool results, the same position as the needle at middle depth.</div>
+  </section>
+  <section class="term-part">
+    <h3>From the lecture</h3>
+    <blockquote class="quote"><p>"just because you have a serving system that can take in a million tokens doesn't necessarily mean that you can use that million tokens effectively"</p><footer>Graham Neubig <button class="play" type="button" data-t="722">▶ 12:02</button></footer></blockquote>
+  </section>
+  <aside class="insight"><h3>★ Insight</h3><ul>
+    <li>A bigger context limit is a capacity claim. Effective context is measured, and it is specific to the task.</li>
+    <li>Needle-in-a-haystack tests retrieval of one planted fact. Real agent work needs many facts combined, which is harder.</li>
+    <li>For agents the failure looks like "it forgot what I said earlier", not like an error message.</li>
+  </ul></aside>
+  <section class="check">
+    <h3>Check yourself</h3>
+    <p class="q">An agent with a 200k-token limit ignores a rule you gave at turn 2, now that the session is at 150k tokens. Would switching to a model with a 1M-token limit fix it?</p>
+    <details><summary>Reveal answer</summary>
+      <p><strong>Probably not.</strong> The rule already fits. The problem is that the model isn't using a buried rule, and a bigger window doesn't change where it sits.</p>
+      <p>Fix where and how the rule appears instead: pin it as an anchor (a stable system prompt or task header), keep it word for word during compaction (slides 48–49, <a href="#compaction">term 12</a>), and test the same task with the rule at different depths.</p>
+    </details>
+  </section>
+  <div class="term-foot"><button class="btn understood" type="button" aria-pressed="false">Mark understood</button><a class="chip" href="#top">Back to top</a></div>
+</article>
+
+<article class="term" id="prefill" data-title="Prefill" data-keywords="prefill prompt processing compute-bound parallel first token TTFT">
+  <header class="term-head">
+    <p class="term-num" aria-hidden="true">02</p>
+    <div>
+      <p class="label">Serving · reading the prompt</p>
+      <h2>Prefill</h2>
+      <p class="dek">The phase that reads the whole prompt at once, builds the KV cache and produces the first output token.</p>
+    </div>
+    <div class="term-meta">
+      <a class="chip" href="https://www.cmu-agents.com/slides/lecture-03-long-context.pdf#page=7" target="_blank" rel="noopener">Slide 7 ↗</a>
+      <a class="chip" href="https://www.cmu-agents.com/slides/lecture-03-long-context.pdf#page=8" target="_blank" rel="noopener">Slide 8 ↗</a>
+      <button class="play" type="button" data-t="413">▶ 6:53</button>
+      <button class="play" type="button" data-t="505">▶ 8:25</button>
+      <a class="chip card" href="lecture-03-long-context.html#card-3">Main notes, card 3 →</a>
+    </div>
+  </header>
+  <section class="term-part">
+    <h3>Intuition</h3>
+    <p class="lead">Reading the whole 50-page document before you say a word. All the prompt tokens are processed together, in parallel.</p>
+  </section>
+  <section class="term-part">
+    <h3>How it works</h3>
+    <ol class="steps">
+      <li>The prompt <code>x₁ … xₙ</code> goes through the model as one batch.</li>
+      <li>In every layer, the model computes a key K and a value V for every prompt token.</li>
+      <li>Those K, V pairs are saved in the <a href="#kv-cache">KV cache</a>.</li>
+      <li>The last position's output gives the first generated token <code>y₁</code>. From here on, <a href="#decode">decode</a> takes over.</li>
+    </ol>
+  </section>
+  <figure class="fig">
+    <h4>Prefill builds the cache, decode extends it</h4>
+    <svg viewBox="0 0 640 170" role="img" aria-labelledby="f2t">
+      <title id="f2t">Prefill: many prompt tokens enter at once and fill the KV cache, giving the first token. Decode: each new token adds one K,V entry.</title>
+      <g>
+        <rect x="10" y="20" width="220" height="40" rx="6" class="s-blue-soft"/>
+        <text x="120" y="45" text-anchor="middle" class="svg-text">prompt x₁ … xₙ (all at once)</text>
+        <path d="M120 60 V88" class="s-line" stroke-width="2"/>
+        <rect x="10" y="88" width="420" height="40" rx="6" class="s-purple-soft"/>
+        <text x="20" y="113" class="svg-text">KV cache: [K,V]₁ … [K,V]ₙ</text>
+        <rect x="430" y="88" width="45" height="40" class="s-amber-soft"/><rect x="475" y="88" width="45" height="40" class="s-amber-soft"/><rect x="520" y="88" width="45" height="40" class="s-amber-soft"/>
+        <text x="497" y="80" text-anchor="middle" class="svg-muted">decode appends one per step</text>
+        <rect x="270" y="20" width="90" height="40" rx="6" class="s-green-soft"/>
+        <text x="315" y="45" text-anchor="middle" class="svg-text">first token y₁</text>
+        <path d="M230 40 H270" class="s-line" stroke-width="2"/>
+        <text x="120" y="152" text-anchor="middle" class="svg-muted">PREFILL · compute-bound · you feel it as the wait</text>
+        <text x="500" y="152" text-anchor="middle" class="svg-muted">DECODE · memory-bound · you feel it as streaming speed</text>
+      </g>
+    </svg>
+    <figcaption><b>Look for:</b> prefill writes the whole purple block in one pass; decode only adds the small amber boxes, but has to read the whole purple block each time.</figcaption>
+  </figure>
+  <section class="term-part">
+    <h3>Prefill vs decode at a glance</h3>
+    <div class="tbl"><table><caption>Slide 8 labels prefill compute-intensive and decode memory-bandwidth-intensive.</caption>
+      <thead><tr><th></th><th>Prefill</th><th>Decode</th></tr></thead>
+      <tbody><tr><th>Tokens per pass</th><td>All n prompt tokens</td><td>1 new token</td></tr>
+      <tr><th>Bottleneck</th><td>Compute (lots of matrix math)</td><td>Memory bandwidth (reading the cache)</td></tr>
+      <tr><th>You feel it as</th><td>The wait before the first word</td><td>How fast words stream</td></tr></tbody></table></div>
+    <p>Graham's everyday example (<button class="play" type="button" data-t="475">▶ 7:55</button>): paste a long input into ChatGPT and it "takes longer to start getting a response." That is prefill, showing up as a higher <a href="#latency-metrics">TTFT</a>.</p>
+  </section>
+  <section class="term-part">
+    <h3>Why agents feel this</h3>
+    <p>Agent history grows every call. In the main notes' example it goes 6k → 11k → 16k → 21k → 26k tokens. Done naively, every call re-prefills everything the model has already read. <a href="#prompt-caching">Prompt caching</a> exists to stop that.</p>
+  </section>
+  <aside class="insight"><h3>★ Insight</h3><ul>
+    <li>Prefill is parallel but compute-heavy, and attention work grows faster than linearly with prompt length.</li>
+    <li>Prefill builds the memory. Decode reads it and adds to it.</li>
+    <li>Re-prefilling the same prefix every agent step is the waste that prompt caching removes.</li>
+  </ul></aside>
+  <section class="check">
+    <h3>Check yourself</h3>
+    <p class="q">Case A: a 100k-token prompt and a 20-token reply. Case B: a 200-token prompt and a 3,000-token essay. In each case, which phase dominates the wait?</p>
+    <details><summary>Reveal answer</summary>
+      <p><strong>A is mostly prefill; B is mostly decode.</strong> A has a huge prompt to read and almost nothing to write. B has a tiny prompt and thousands of sequential steps.</p>
+      <p>One caveat: in A, each of the 20 decode steps still reads the K, V for all 100k tokens. The real split depends on the model, hardware, batching, queueing and caching. To find out, measure TTFT (roughly prefill) and per-token speed (roughly decode).</p>
+    </details>
+  </section>
+  <div class="term-foot"><button class="btn understood" type="button" aria-pressed="false">Mark understood</button><a class="chip" href="#top">Back to top</a></div>
+</article>
+
+<article class="term" id="decode" data-title="Decode" data-keywords="decode generation memory bandwidth tokens per second streaming OpenRouter">
+  <header class="term-head">
+    <p class="term-num" aria-hidden="true">03</p>
+    <div>
+      <p class="label">Serving · writing the answer</p>
+      <h2>Decode</h2>
+      <p class="dek">Generating the output one token at a time, re-reading the stored keys and values at every step.</p>
+    </div>
+    <div class="term-meta">
+      <a class="chip" href="https://www.cmu-agents.com/slides/lecture-03-long-context.pdf#page=8" target="_blank" rel="noopener">Slide 8 ↗</a>
+      <button class="play" type="button" data-t="444">▶ 7:24</button>
+      <button class="play" type="button" data-t="536">▶ 8:56</button>
+      <a class="chip card" href="lecture-03-long-context.html#card-3">Main notes, card 3 →</a>
+    </div>
+  </header>
+  <section class="term-part">
+    <h3>Intuition</h3>
+    <p class="lead">Writing an answer one word at a time, glancing back over everything you have read before each word. It cannot be done in parallel.</p>
+  </section>
+  <section class="term-part">
+    <h3>One decode step</h3>
+    <ol class="steps">
+      <li>Take the newest token.</li>
+      <li>Read the stored K, V for every earlier token: the prompt plus everything generated so far.</li>
+      <li>Predict the next token.</li>
+      <li>Append the new token's K, V to the cache, then repeat.</li>
+    </ol>
+    <p><strong>Why "memory-bandwidth-intensive"</strong> (slide 8): each step does little arithmetic, but the whole KV cache has to be moved from GPU memory into the compute units every single step. The speed limit is how fast memory can be read, not how fast the GPU can multiply.</p>
+  </section>
+  <section class="term-part">
+    <h3>Prefill vs decode, in detail</h3>
+    <div class="tbl"><table>
+      <thead><tr><th></th><th>Prefill</th><th>Decode</th></tr></thead>
+      <tbody><tr><th>Work per pass</th><td>Many tokens</td><td>One token</td></tr>
+      <tr><th>Limited by</th><td>Compute</td><td>Memory bandwidth</td></tr>
+      <tr><th>Parallel across tokens?</th><td>Yes</td><td>No, each step needs the previous token</td></tr>
+      <tr><th>Gets slower when</th><td>The prompt is longer</td><td>The output is longer, and the context is longer</td></tr></tbody></table></div>
+  </section>
+  <figure class="fig">
+    <h4>Same answer, different decode speeds</h4>
+    <div class="controls" id="speed-ctl">
+      <label class="field">Answer length (tokens)<input id="speed-n" type="number" min="1" max="100000" value="3000"></label>
+    </div>
+    <div class="tbl"><table id="speed-table"><thead><tr><th>Decode speed</th><th class="num">Time to finish</th></tr></thead><tbody></tbody></table></div>
+    <figcaption><b>Look for:</b> the same model can be 100× slower or faster depending on who serves it. The slow row is in the same ballpark as the about 3 tok/s provider Graham showed. <span class="tag beyond">Beyond the lecture</span>The 50 and 300 tok/s rows are toy speeds.</figcaption>
+  </figure>
+  <section class="term-part">
+    <h3>From the lecture</h3>
+    <p>Graham showed OpenRouter's provider list for GLM 5.2 (<button class="play" type="button" data-t="536">▶ 8:56</button>). The listed speeds were about 63, 48 and 24 tokens/s. One provider (Mistral) managed only about 3 tokens/s, while Parasail and CoreWeave were in the hundreds. Same model, very different decode speed.</p>
+    <p>Does it matter? It depends on the user (<button class="play" type="button" data-t="601">▶ 10:01</button>): in your coding CLI you care a lot. For background tasks that run overnight, "you might not care at all."</p>
+  </section>
+  <aside class="insight"><h3>★ Insight</h3><ul>
+    <li>Decode cost ≈ output length × the size of the cache read at each step.</li>
+    <li>Batching many users raises a server's total throughput but can slow each user down.</li>
+    <li>GQA, MLA and sparse attention speed up decode mainly by cutting the bytes read per step (<a href="#kv-cache">term 4</a>, <a href="#window-hybrid-sparse">term 6</a>).</li>
+  </ul></aside>
+  <section class="check">
+    <h3>Check yourself</h3>
+    <p class="q">Same model, same 500-token reply. One session has 5k tokens of history, the other has 150k. Which one streams more slowly, and why?</p>
+    <details><summary>Reveal answer</summary>
+      <p><strong>The 150k session.</strong> At every decode step the model reads the stored K, V for all 150k tokens instead of 5k, so each step moves far more memory.</p>
+      <p>Note the wording: it <em>reads</em> the cached K, V. It does not reprocess those tokens. Reprocessing would be prefill.</p>
+    </details>
+  </section>
+  <div class="term-foot"><button class="btn understood" type="button" aria-pressed="false">Mark understood</button><a class="chip" href="#top">Back to top</a></div>
+</article>
+
+<article class="term" id="kv-cache" data-title="KV cache, MHA, GQA, MQA, MLA" data-keywords="KV cache keys values memory MHA GQA MQA MLA grouped query multi-head latent DeepSeek heads bytes per token">
+  <header class="term-head">
+    <p class="term-num" aria-hidden="true">04</p>
+    <div>
+      <p class="label">Memory · includes GQA and MLA</p>
+      <h2>KV cache, and how MHA, GQA, MQA and MLA shrink it</h2>
+      <p class="dek">The stored keys and values for every token in every layer, so that decode never recomputes them. It is the biggest memory cost of long context.</p>
+    </div>
+    <div class="term-meta">
+      <a class="chip" href="https://www.cmu-agents.com/slides/lecture-03-long-context.pdf#page=8" target="_blank" rel="noopener">Slide 8 ↗</a>
+      <a class="chip" href="https://www.cmu-agents.com/slides/lecture-03-long-context.pdf#page=25" target="_blank" rel="noopener">Slide 25 ↗</a>
+      <button class="play" type="button" data-t="2010">▶ 33:30</button>
+      <button class="play" type="button" data-t="2073">▶ 34:33</button>
+      <a class="chip card" href="lecture-03-long-context.html#card-11">Main notes, card 11 →</a>
+    </div>
+  </header>
+  <section class="term-part">
+    <h3>Intuition</h3>
+    <p class="lead">A box of index cards, one per token you have read. The label on each card is the key; what is written on it is the value.</p>
+  </section>
+  <section class="term-part">
+    <h3>How it works</h3>
+    <p>For every token and every layer, the cache holds a key vector and a value vector. There are no queries in it: a query is only needed for the token being generated right now. As Graham put it, "it's the KV cache, it's not the KVQ cache."</p>
+    <p>It trades memory for compute: each decode step only computes K, V for the one new token and reads the rest from the cache. The cost is that the cache grows linearly with context length, and a big cache "limits the number you can fit on one GPU" (<button class="play" type="button" data-t="2106">▶ 35:06</button>).</p>
+    <span class="formula">bytes per token = 2 (K and V) × layers × KV heads × head dim × bytes per number</span>
+  </section>
+  <section class="term-part">
+    <h3>Four ways to arrange the heads (slide 25)</h3>
+    <dl class="defs">
+      <div><dt>MHA · multi-head</dt><dd>The baseline. Every query head has its own K, V head: H query heads, H KV heads.</dd></div>
+      <div><dt>GQA · grouped-query</dt><dd>Groups of query heads share one K, V head. Usually H divided by 4 or 8.</dd></div>
+      <div><dt>MQA · multi-query</dt><dd>One K, V head shared by all query heads: the extreme case of GQA.</dd></div>
+      <div><dt>MLA · multi-head latent</dt><dd>DeepSeek-V2. Cache one small compressed latent <code>c</code> per token and rebuild per-head K, V from it when needed.</dd></div>
+    </dl>
+    <p>GQA reduces the <em>number</em> of KV heads. MLA is "making each head smaller" (<button class="play" type="button" data-t="2139">▶ 35:39</button>), and "you can combine both."</p>
+  </section>
+  <figure class="fig">
+    <h4>Which query heads share which keys and values</h4>
+    <svg viewBox="0 0 640 230" role="img" aria-labelledby="f4t">
+      <title id="f4t">MHA: 8 query heads each linked to its own KV head. GQA: 8 query heads linked in pairs to 4 KV heads. MQA: all 8 linked to 1 KV head. MLA: 8 query heads rebuilt from one cached latent.</title>
+      <g id="kvheads"></g>
+    </svg>
+    <figcaption><b>Look for:</b> the number of purple boxes is what gets cached for every token. MHA caches 8, GQA 4, MQA 1, and MLA caches one small latent that is expanded back into per-head K, V on use.</figcaption>
+  </figure>
+  <figure class="fig" id="kv-calc">
+    <h4>KV-cache calculator</h4>
+    <div class="controls">
+      <div class="seg" role="group" aria-label="Attention preset">
+        <button type="button" data-preset="mha" aria-pressed="false">MHA 32</button>
+        <button type="button" data-preset="gqa" aria-pressed="true">GQA 8</button>
+        <button type="button" data-preset="mqa" aria-pressed="false">MQA 1</button>
+        <button type="button" data-preset="mla" aria-pressed="false">MLA (latent)</button>
+      </div>
+    </div>
+    <div class="controls">
+      <label class="field">Layers<input type="number" id="kv-layers" min="1" max="200" value="32"></label>
+      <label class="field">KV heads<input type="number" id="kv-heads" min="1" max="256" value="8"></label>
+      <label class="field">Head dim<input type="number" id="kv-dim" min="1" max="1024" value="128"></label>
+      <label class="field">Bytes/number<select id="kv-bytes"><option value="2" selected>2 (FP16/BF16)</option><option value="1">1 (8-bit)</option><option value="4">4 (FP32)</option></select></label>
+      <label class="field">Tokens<input type="number" id="kv-tokens" min="1" max="10000000" value="150000"></label>
+    </div>
+    <p class="readout" id="kv-out" aria-live="polite"></p>
+    <svg viewBox="0 0 600 54" role="img" aria-label="KV cache size compared to an 80 GB GPU" id="kv-bar"></svg>
+    <figcaption><b>Look for:</b> switching MHA → GQA changes the number of KV heads, not the head dim, and the cache shrinks by exactly 32/8 = 4×. The MLA preset caches 576 numbers per layer per token, the DeepSeek-V2 latent of 512 plus a 64-dim decoupled RoPE key, instead of per-head K and V. <span class="tag beyond">Beyond the lecture</span>The 32-layer, 128-dim model and the 80 GB GPU are toy settings.</figcaption>
+  </figure>
+  <section class="term-part">
+    <h3>Worked example</h3>
+    <div class="worked"><span class="tag beyond">Beyond the lecture: toy model</span>
+      <ol class="steps">
+        <li>GQA, 32 layers, 8 KV heads, head dim 128, 2 bytes: <span class="formula">2 × 32 × 8 × 128 × 2 = 131,072 B ≈ 128 KiB per token</span></li>
+        <li>At 150k tokens: 131,072 × 150,000 ≈ 19.7 GB ≈ <strong>18.3 GiB</strong>, for one session.</li>
+        <li>Same model as MHA with 32 KV heads: <span class="formula">2 × 32 × 32 × 128 × 2 = 524,288 B = 512 KiB per token</span></li>
+        <li>At 150k tokens: ≈ 78.6 GB ≈ <strong>73.2 GiB</strong>. That does not fit next to the weights on an 80 GB GPU.</li>
+        <li>Ratio: 32 / 8 = <strong>4×</strong>. Only the KV-head count changed.</li>
+      </ol>
+      <p class="note"><strong>The lesson from tutoring:</strong> when going from GQA to MHA, the first attempt changed the head dim. The head dim stays 128. What changes is how many KV heads you store.</p>
+    </div>
+  </section>
+  <section class="term-part">
+    <h3>From the lecture</h3>
+    <blockquote class="quote"><p>"it's the KV cache, it's not the KVQ cache"</p><footer>Explaining why GQA can cut K, V heads without touching queries <button class="play" type="button" data-t="2073">▶ 34:33</button></footer></blockquote>
+  </section>
+  <aside class="insight"><h3>★ Insight</h3><ul>
+    <li>The cache grows linearly with context. Shrinking it gives you both capacity (more sessions per GPU) and speed (fewer bytes read per decode step).</li>
+    <li>Other levers multiply the same formula: fewer layers, a smaller head dim, or an 8-bit cache (halves it).</li>
+    <li>This KV cache lives inside one call. Reusing it <em>across</em> calls is prompt caching, a different idea (<a href="#prompt-caching">term 10</a>).</li>
+  </ul></aside>
+  <section class="check">
+    <h3>Check yourself</h3>
+    <p class="q">Using the toy model, how big is the per-token cache with MHA (32 KV heads) instead of GQA (8 KV heads), and does a 150k-token session fit on an 80 GB GPU?</p>
+    <details><summary>Reveal answer</summary>
+      <p><strong>512 KiB per token, about 73 GiB at 150k tokens: 4× the GQA cache.</strong> With the model weights also on the GPU, it does not fit on an 80 GB card.</p>
+      <p class="fix">Common slip: changing the head dim. Going from GQA to MHA keeps the head dim at 128 and raises the KV heads from 8 to 32.</p>
+    </details>
+  </section>
+  <div class="term-foot"><button class="btn understood" type="button" aria-pressed="false">Mark understood</button><a class="chip" href="#top">Back to top</a></div>
+</article>
+
+<article class="term" id="latency-metrics" data-title="TTFT, TPOT and throughput" data-keywords="TTFT TPOT throughput latency time to first token time per output token batching cost">
+  <header class="term-head">
+    <p class="term-num" aria-hidden="true">05</p>
+    <div>
+      <p class="label">Serving · how speed is measured</p>
+      <h2>TTFT, TPOT and throughput</h2>
+      <p class="dek">Three different speeds: how long until the first token, how long between tokens, and how much the whole server gets done.</p>
+    </div>
+    <div class="term-meta">
+      <a class="chip" href="https://www.cmu-agents.com/slides/lecture-03-long-context.pdf#page=9" target="_blank" rel="noopener">Slide 9 ↗</a>
+      <button class="play" type="button" data-t="475">▶ 7:55</button>
+      <button class="play" type="button" data-t="601">▶ 10:01</button>
+      <a class="chip card" href="lecture-03-long-context.html#card-3">Main notes, card 3 →</a>
+    </div>
+  </header>
+  <section class="term-part">
+    <h3>Intuition: a restaurant</h3>
+    <dl class="defs">
+      <div><dt>TTFT</dt><dd>Time until your first plate arrives.</dd></div>
+      <div><dt>TPOT</dt><dd>The gap between one dish and the next.</dd></div>
+      <div><dt>Throughput</dt><dd>How many customers the kitchen serves per hour.</dd></div>
+    </dl>
+  </section>
+  <figure class="fig">
+    <h4>One request on a timeline</h4>
+    <svg viewBox="0 0 640 120" role="img" aria-labelledby="f5t">
+      <title id="f5t">Timeline: arrival, queue, prefill, first token; then evenly spaced output tokens separated by TPOT gaps.</title>
+      <path d="M10 60 H630" class="s-line" stroke-width="2"/>
+      <rect x="20" y="42" width="90" height="36" rx="5" class="s-box"/><text x="65" y="65" text-anchor="middle" class="svg-text">queue</text>
+      <rect x="110" y="42" width="170" height="36" rx="5" class="s-blue-soft"/><text x="195" y="65" text-anchor="middle" class="svg-text">prefill</text>
+      <g id="tpot-ticks"></g>
+      <path d="M20 92 H290" stroke="var(--red)" stroke-width="2"/><text x="155" y="110" text-anchor="middle" class="svg-text">TTFT</text>
+      <path d="M330 30 H370" stroke="var(--red)" stroke-width="2"/><text x="350" y="24" text-anchor="middle" class="svg-text">TPOT</text>
+      <text x="20" y="30" class="svg-muted">arrives</text>
+    </svg>
+    <figcaption><b>Look for:</b> everything before the first green token counts toward TTFT, including time spent waiting in the queue. Each gap after that is one TPOT.</figcaption>
+  </figure>
+  <section class="term-part">
+    <h3>Definitions</h3>
+    <div class="tbl"><table>
+      <thead><tr><th>Metric</th><th>Measures</th><th>Mainly driven by</th></tr></thead>
+      <tbody><tr><th>TTFT</th><td>Request arrival → first output token</td><td>Queueing + prefill</td></tr>
+      <tr><th>TPOT</th><td>Average gap between output tokens</td><td>Decode</td></tr>
+      <tr><th>Throughput</th><td>Tokens or requests completed per second, across all users</td><td>Batching and GPU use</td></tr>
+      <tr><th>Cost</th><td>Input + cached input + output charges (slide 9)</td><td>Prompt length, cache hits, output length</td></tr></tbody></table></div>
+    <span class="formula">total time ≈ TTFT + (N − 1) × TPOT        (N = output tokens)</span>
+  </section>
+  <figure class="fig" id="ttft-calc">
+    <h4>Which provider finishes first?</h4>
+    <div class="controls">
+      <label class="field">Output tokens N<input type="number" id="tt-n" min="1" max="100000" value="400"></label>
+    </div>
+    <div class="compare">
+      <div><h5>Provider A</h5><label class="field">TTFT (s)<input type="number" id="tt-a1" step="0.1" min="0" value="4.0"></label> <label class="field">TPOT (ms)<input type="number" id="tt-a2" step="1" min="0" value="10"></label><p class="readout">Total: <strong id="tt-a">–</strong></p></div>
+      <div><h5>Provider B</h5><label class="field">TTFT (s)<input type="number" id="tt-b1" step="0.1" min="0" value="1.5"></label> <label class="field">TPOT (ms)<input type="number" id="tt-b2" step="1" min="0" value="40"></label><p class="readout">Total: <strong id="tt-b">–</strong></p></div>
+    </div>
+    <p class="readout" id="tt-verdict" aria-live="polite"></p>
+    <figcaption><b>Look for:</b> with the default 400 tokens, B shows text first but A finishes first. Lower N to about 80 and the winner flips. <span class="tag beyond">Beyond the lecture</span>Toy providers for a 60k-token prompt.</figcaption>
+  </figure>
+  <section class="term-part">
+    <h3>Worked example</h3>
+    <div class="worked"><span class="tag beyond">Beyond the lecture</span>
+      <ol class="steps">
+        <li>A 60k-token prompt and a 400-token reply.</li>
+        <li>Provider A: 4.0 s + 399 × 0.010 s ≈ <strong>8.0 s</strong>.</li>
+        <li>Provider B: 1.5 s + 399 × 0.040 s ≈ <strong>17.5 s</strong>.</li>
+        <li>B starts sooner. A finishes sooner. Which is "faster" depends on what the user feels.</li>
+      </ol>
+    </div>
+  </section>
+  <section class="term-part">
+    <h3>From the lecture: the trade-off</h3>
+    <p>Batching more users together raises throughput but hurts each user's latency, and providers have to pick which matters more (<button class="play" type="button" data-t="601">▶ 10:01</button>–<button class="play" type="button" data-t="631">▶ 10:31</button>). In an interactive coding CLI you "really really care about" TTFT and TPOT. For a background agent that runs overnight, "you might not care at all", so throughput and cost matter more.</p>
+  </section>
+  <aside class="insight"><h3>★ Insight</h3><ul>
+    <li>TTFT is mostly a prefill and queueing story. TPOT is a decode story.</li>
+    <li>Pick the metric from how the agent is used: a human watching wants TTFT and TPOT, a batch job wants throughput and cost.</li>
+    <li>A long, uncached agent prompt shows up first as bad TTFT.</li>
+  </ul></aside>
+  <section class="check">
+    <h3>Check yourself</h3>
+    <p class="q">Your agent waits about 10 seconds before anything appears, then streams quickly. Which metric is bad, what are the likely causes, and how would you test them?</p>
+    <details><summary>Reveal answer</summary>
+      <p><strong>TTFT is bad; TPOT is fine.</strong> Likely causes: time in the provider's queue, a long prompt to prefill, or a prompt-cache miss that forces the whole history to be re-prefilled.</p>
+      <p>Tests: shorten the prompt and see whether TTFT drops; check the cached-token counts the API reports; compare busy hours with quiet hours to separate queueing from prefill.</p>
+    </details>
+  </section>
+  <div class="term-foot"><button class="btn understood" type="button" aria-pressed="false">Mark understood</button><a class="chip" href="#top">Back to top</a></div>
+</article>
+
+<article class="term" id="window-hybrid-sparse" data-title="Sliding window, hybrid, sparse" data-keywords="sliding window local attention hybrid global sparse DSA top-k mask receptive field quadratic">
+  <header class="term-head">
+    <p class="term-num" aria-hidden="true">06</p>
+    <div>
+      <p class="label">Architecture · which tokens can attend to which</p>
+      <h2>Sliding-window, hybrid and sparse attention</h2>
+      <p class="dek">Three ways to stop every token comparing itself with every earlier token: look only nearby, mix local and global layers, or pick a few tokens from anywhere.</p>
+    </div>
+    <div class="term-meta">
+      <a class="chip" href="https://www.cmu-agents.com/slides/lecture-03-long-context.pdf#page=13" target="_blank" rel="noopener">Slides 13–18 ↗</a>
+      <a class="chip" href="https://www.cmu-agents.com/slides/lecture-03-long-context.pdf#page=24" target="_blank" rel="noopener">Slide 24 ↗</a>
+      <button class="play" type="button" data-t="877">▶ 14:37</button>
+      <button class="play" type="button" data-t="1003">▶ 16:43</button>
+      <button class="play" type="button" data-t="1885">▶ 31:25</button>
+      <a class="chip card" href="lecture-03-long-context.html#card-5">Main notes, cards 5–7 →</a>
+      <a class="chip card" href="lecture-03-long-context.html#card-10">Card 10 →</a>
+    </div>
+  </header>
+  <section class="term-part">
+    <h3>The problem</h3>
+    <p class="lead">Full attention compares every token with every earlier token, so work grows with n².</p>
+    <p>At 1M tokens that is around 10¹² comparisons (<button class="play" type="button" data-t="909">▶ 15:09</button>–<button class="play" type="button" data-t="941">▶ 15:41</button>), "a lot of compute for a single sequence." The fix (<button class="play" type="button" data-t="972">▶ 16:12</button>): cap the comparisons per token at w. Then the cost is O(n·w) instead of O(n²).</p>
+  </section>
+  <figure class="fig" id="mask-fig">
+    <h4>Attention masks: who can each token see?</h4>
+    <div class="controls"><div class="seg" role="group" aria-label="Mask type">
+      <button type="button" data-mask="full" aria-pressed="true">Full</button>
+      <button type="button" data-mask="window" aria-pressed="false">Sliding window (w=3)</button>
+      <button type="button" data-mask="hybrid" aria-pressed="false">Hybrid stack</button>
+      <button type="button" data-mask="sparse" aria-pressed="false">Sparse top-k</button>
+    </div></div>
+    <div class="masks" id="mask-out"></div>
+    <p class="readout" id="mask-read" aria-live="polite"></p>
+    <figcaption><b>Look for:</b> rows are query tokens and columns are the tokens they can see; the dashed upper triangle is the future, which is never visible. Count the red cells: full grows like n², the window stays at 3 or fewer per row. <span class="tag beyond">Beyond the lecture</span>The sparse pattern is one made-up top-k choice per row.</figcaption>
+  </figure>
+  <figure class="fig" id="reach-fig">
+    <h4>Stacking local layers: how far back can token 8 reach?</h4>
+    <div class="controls"><button class="btn" type="button" id="reach-prev">← Fewer layers</button><button class="btn" type="button" id="reach-next">More layers →</button><span class="readout" id="reach-read" aria-live="polite"></span></div>
+    <div class="tokens" id="reach-tokens"></div>
+    <figcaption><b>Look for:</b> with w = 3, each extra local layer pushes the reach back by about two tokens (q8 sees 6–8, then 4–8, then 2–8). The far tokens arrive only second-hand, blended through intermediate tokens, so exact details fade.</figcaption>
+  </figure>
+  <section class="term-part">
+    <h3>Hybrids: mostly local, some global</h3>
+    <p>Slide 18 makes the limit explicit: a local layer cannot directly retrieve a distant token. Hybrids fix that by repeating a pattern of N local (or linear) layers followed by one global layer. Graham (<button class="play" type="button" data-t="1003">▶ 16:43</button>): "almost all of the models" that are widely popular nowadays "are some variety of hybrid."</p>
+    <div class="tbl"><table><caption>Slide 16: long-context hybrid architectures</caption>
+      <thead><tr><th>Model</th><th>Local / stateful layers</th><th>Global layers</th><th class="num">Local : global</th></tr></thead>
+      <tbody>
+        <tr><td>Qwen3.8-Flash-Next</td><td>Gated DeltaNet</td><td>QSA sparse retrieval</td><td class="num">36 : 12 ≈ 3:1</td></tr>
+        <tr><td>GLM-5.3-Flash</td><td>Kimi Delta Attention</td><td>DSA + IndexPool</td><td class="num">34 : 11 ≈ 3:1</td></tr>
+        <tr><td>Kimi K3</td><td>Kimi Delta Attention</td><td>dense Gated MLA</td><td class="num">69 : 24 ≈ 3:1</td></tr>
+        <tr><td>Nemotron 3 Ultra</td><td>Mamba-2</td><td>dense GQA</td><td class="num">48 : 12 = 4:1</td></tr>
+        <tr><td>Inkling-Small</td><td>512-token window</td><td>dense GQA</td><td class="num">35 : 7 = 5:1</td></tr>
+        <tr><td>DeepSeek-V4-Pro-0813</td><td>128-token window branch</td><td>compressed sparse / dense branches</td><td class="num">interleaved</td></tr>
+      </tbody></table></div>
+  </section>
+  <section class="term-part">
+    <h3>Sparse attention</h3>
+    <p>Sparse attention attends to a <em>subset</em> of earlier positions, which can come from anywhere (<button class="play" type="button" data-t="1885">▶ 31:25</button>). The subset is chosen either by a fixed pattern, or by a learned selector that scores tokens cheaply and keeps the top k, the way DeepSeek's sparse attention does (<button class="play" type="button" data-t="1947">▶ 32:27</button>). Graham called it "a very very cheap way to achieve global attention."</p>
+    <div class="compare">
+      <div><h5>Sliding window</h5><p>"The nearest w." Cheap and good for local detail, but blind beyond w in a single layer.</p></div>
+      <div><h5>Sparse</h5><p>"The best w, from anywhere." Can reach a distant token directly, if the selector picks it.</p></div>
+    </div>
+  </section>
+  <aside class="insight"><h3>★ Insight</h3><ul>
+    <li>Local layers are cheap. Global layers are what make exact long-range lookup <em>possible</em>.</li>
+    <li>Stacking local layers widens the reach, but only indirectly and with information blended along the way.</li>
+    <li>Every model on slide 16 keeps some global calculation, at about one global layer for every 3 to 5 local ones.</li>
+  </ul></aside>
+  <section class="check">
+    <h3>Check yourself</h3>
+    <p class="q">A window-only model (w = 512, no global layers) misses a rule given at turn 2, now 80k tokens back. Why, and what is the architectural fix?</p>
+    <details><summary>Reveal answer</summary>
+      <p><strong>There is no direct path back 80k tokens.</strong> The rule is about 156 windows away. Stacking extends the reach by about 512 tokens per layer, so it would need around 156 layers, far more than the 30–90 that real models have. Passing the rule hop by hop through intermediate tokens is lossy as well.</p>
+      <p>Fix: add global layers (a hybrid). That makes retrieving the rule <em>possible</em>, not guaranteed; effective context still has to be measured (<a href="#effective-context">term 1</a>).</p>
+    </details>
+  </section>
+  <div class="term-foot"><button class="btn understood" type="button" aria-pressed="false">Mark understood</button><a class="chip" href="#top">Back to top</a></div>
+</article>
+
+<article class="term" id="linear-attention" data-title="Linear attention → DeltaNet → Gated DeltaNet → KDA" data-keywords="linear attention DeltaNet Gated DeltaNet KDA Kimi Delta Attention state recurrent RNN Mamba decay delta rule">
+  <header class="term-head">
+    <p class="term-num" aria-hidden="true">07</p>
+    <div>
+      <p class="label">Architecture · a fixed-size memory</p>
+      <h2>Linear attention → DeltaNet → Gated DeltaNet → KDA</h2>
+      <p class="dek">Replace the growing cache with one fixed-size state matrix, then make that state smarter about what it writes and what it forgets.</p>
+    </div>
+    <div class="term-meta">
+      <a class="chip" href="https://www.cmu-agents.com/slides/lecture-03-long-context.pdf#page=19" target="_blank" rel="noopener">Slides 19–23 ↗</a>
+      <button class="play" type="button" data-t="1255">▶ 20:55</button>
+      <button class="play" type="button" data-t="1502">▶ 25:02</button>
+      <button class="play" type="button" data-t="1696">▶ 28:16</button>
+      <button class="play" type="button" data-t="1790">▶ 29:50</button>
+      <a class="chip card" href="lecture-03-long-context.html#card-8">Main notes, cards 8–9 →</a>
+    </div>
+  </header>
+  <section class="term-part">
+    <h3>Intuition</h3>
+    <p class="lead">Softmax attention keeps every index card. Linear attention keeps one fixed-size whiteboard and writes a summary of each card onto it.</p>
+  </section>
+  <section class="term-part">
+    <h3>The four steps</h3>
+    <div class="compare">
+      <div><h5>0 · Softmax baseline (slide 19)</h5><p>Compare q with every k, turn the scores into softmax weights, mix the v's. The cache grows, and each token costs O(t). Softmax is what lets the model <em>focus</em> on a few tokens.</p></div>
+      <div><h5>1 · Linear attention (slide 20)</h5><p>Drop the softmax and regroup the math into a running state:</p><span class="formula">S_t = S_{t−1} + k_t v_tᵀ
+o_t = S_tᵀ q_t</span><p>Fixed size and constant work per token: it "becomes like a recurrent neural network" (<button class="play" type="button" data-t="1409">▶ 23:29</button>), and total cost drops from O(n²) to O(n). The price is that it is "just a less expressive function" (<button class="play" type="button" data-t="1440">▶ 24:00</button>): no sharp focus, and every write piles on top of the others.</p></div>
+      <div><h5>2 · DeltaNet (slide 21)</h5><p>Before writing, ask what the state already predicts for this key, and write only the error:</p><span class="formula">v̂_t = S_{t−1}ᵀ k_t
+e_t = v_t − v̂_t
+S_t = S_{t−1} + β_t k_t e_tᵀ</span><p>β acts like a learning rate. Fixes the pile-up of interfering writes. Still gives up: old content never fades on its own.</p></div>
+      <div><h5>3 · Gated DeltaNet (slide 22)</h5><p>Decay the whole memory first, then apply the delta correction:</p><span class="formula">S̃_{t−1} = α_t S_{t−1}
+then the DeltaNet update on S̃</span><p>α near 1 remembers for a long time; small α forgets fast. Used in the Qwen models. Still gives up: one decay speed for everything.</p></div>
+      <div><h5>4 · KDA, Kimi Delta Attention (slide 23)</h5><p>Make α a <em>vector</em>: each channel of the state gets its own decay rate, so some features last long while others fade quickly. Used by GLM and Kimi (<button class="play" type="button" data-t="1790">▶ 29:50</button>). Still gives up: the state is lossy and cannot fetch one exact old token.</p></div>
+    </div>
+    <p>Mamba-2 is similar in spirit; Graham skipped its math in this lecture (<button class="play" type="button" data-t="1854">▶ 30:54</button>).</p>
+  </section>
+  <figure class="fig" id="delta-fig">
+    <h4>A fixed-size state being written and overwritten</h4>
+    <div class="controls">
+      <div class="seg" role="group" aria-label="Update rule">
+        <button type="button" data-rule="linear" aria-pressed="true">Linear</button>
+        <button type="button" data-rule="delta" aria-pressed="false">DeltaNet</button>
+        <button type="button" data-rule="gated" aria-pressed="false">Gated DeltaNet</button>
+        <button type="button" data-rule="kda" aria-pressed="false">KDA</button>
+      </div>
+      <button class="btn" type="button" id="delta-step">Write next token →</button>
+      <button class="btn" type="button" id="delta-reset">Reset</button>
+    </div>
+    <div class="state" id="delta-state" aria-live="polite"></div>
+    <p class="readout" id="delta-read"></p>
+    <figcaption><b>Look for:</b> the state never grows; it has three slots whatever the length. Under plain linear attention the "rule" slot keeps adding up when the same key is written again. DeltaNet replaces it instead of stacking. Gated shrinks every slot each step. KDA lets the rule slot decay slowly and the noise slot fast. <span class="tag beyond">Beyond the lecture</span>A three-slot toy with made-up numbers, not real model values.</figcaption>
+  </figure>
+  <section class="term-part">
+    <h3>Summary table</h3>
+    <div class="tbl"><table>
+      <thead><tr><th>Step</th><th>New idea</th><th>Fixes</th><th>Still gives up</th></tr></thead>
+      <tbody>
+        <tr><td>Softmax</td><td>Compare with every key</td><td>(baseline)</td><td>Cache and work grow with length</td></tr>
+        <tr><td>Linear</td><td>Fixed state, additive writes</td><td>Quadratic cost</td><td>Focus; writes interfere</td></tr>
+        <tr><td>DeltaNet</td><td>Write only the prediction error</td><td>Interference</td><td>Old noise never fades</td></tr>
+        <tr><td>Gated DeltaNet</td><td>Global decay α</td><td>Stale context</td><td>One decay speed for all</td></tr>
+        <tr><td>KDA</td><td>Per-channel decay</td><td>One-speed forgetting</td><td>Still lossy; no exact lookup</td></tr>
+      </tbody></table></div>
+  </section>
+  <section class="term-part">
+    <h3>Why hybrids still keep global layers</h3>
+    <div class="note"><span class="tag beyond">Beyond the lecture</span>At t = 2 the agent writes "config.yaml: never delete." At t = 50 it writes "edit line 3." Plain linear attention blurs the two together. DeltaNet may overwrite the rule if the keys look alike. A global layer can still look the rule up exactly, which is why every model on slide 16 keeps some.</div>
+  </section>
+  <aside class="insight"><h3>★ Insight</h3><ul>
+    <li>Each step is a fix to the one before: interference → error-only writes → forgetting → per-feature forgetting.</li>
+    <li>Fixed-size state means constant memory per token, which is why these layers are cheap at 1M tokens.</li>
+    <li>The decay rates are learned in training, not assigned by hand.</li>
+  </ul></aside>
+  <section class="check">
+    <h3>Check yourself</h3>
+    <p class="q">You want a layer that remembers the session goal for a long time but quickly forgets noisy tool output. Which of the four fits best, and why not Gated DeltaNet?</p>
+    <details><summary>Reveal answer</summary>
+      <p><strong>KDA.</strong> Gated DeltaNet has one α for the whole state: set it high and the noise lingers, set it low and the goal fades. KDA gives each channel its own decay, so goal-like features can last while noise-like features fade.</p>
+      <p>Caveats: the rates are learned, not chosen per fact, and the state is still lossy. For rules that must be followed exactly, rely on global attention layers or pinned anchors in the prompt (<a href="#compaction">term 12</a>).</p>
+    </details>
+  </section>
+  <div class="term-foot"><button class="btn understood" type="button" aria-pressed="false">Mark understood</button><a class="chip" href="#top">Back to top</a></div>
+</article>
+
+<article class="term" id="positional-encoding" data-title="Position: RoPE, NoPE, interpolation, YaRN" data-keywords="positional encoding absolute RoPE rotary NoPE interpolation YaRN context extension frequency wavelength">
+  <header class="term-head">
+    <p class="term-num" aria-hidden="true">08</p>
+    <div>
+      <p class="label">Training · telling the model where tokens are</p>
+      <h2>Positional encoding: absolute, RoPE, NoPE, interpolation and YaRN</h2>
+      <p class="dek">How a model knows token order, and why stretching it past the trained length is tricky.</p>
+    </div>
+    <div class="term-meta">
+      <a class="chip" href="https://www.cmu-agents.com/slides/lecture-03-long-context.pdf#page=28" target="_blank" rel="noopener">Slides 28–33 ↗</a>
+      <button class="play" type="button" data-t="2265">▶ 37:45</button>
+      <button class="play" type="button" data-t="2389">▶ 39:49</button>
+      <button class="play" type="button" data-t="2703">▶ 45:03</button>
+      <button class="play" type="button" data-t="2734">▶ 45:34</button>
+      <a class="chip card" href="lecture-03-long-context.html#card-12">Main notes, card 12 →</a>
+    </div>
+  </header>
+  <section class="term-part">
+    <h3>Three ways to encode position</h3>
+    <dl class="defs">
+      <div><dt>Absolute (slide 28)</dt><dd>Add a position vector (sines and cosines) to each token embedding.</dd></div>
+      <div><dt>RoPE (slide 29)</dt><dd>Rotate each query and key by an angle that depends on its position. The score then depends only on the distance j − i.</dd></div>
+      <div><dt>NoPE (slide 30)</dt><dd>No positional encoding at all. Order still leaks in through the causal mask, and through decay in recurrent layers.</dd></div>
+    </dl>
+  </section>
+  <figure class="fig">
+    <h4>RoPE: only the gap matters</h4>
+    <svg viewBox="0 0 640 170" role="img" aria-labelledby="f8t">
+      <title id="f8t">Two dials. Left: query at position 10 and key at 7, gap 3. Right: both shifted by 100, to 110 and 107, gap still 3. The angle between the arrows is the same.</title>
+      <g id="rope-dials"></g>
+    </svg>
+    <figcaption><b>Look for:</b> the angle <em>between</em> the two arrows is the same in both dials. Shifting both tokens by +100 rotates them together, so their attention score is unchanged (<button class="play" type="button" data-t="2297">▶ 38:17</button>).</figcaption>
+  </figure>
+  <section class="term-part">
+    <h3>NoPE: order without positions</h3>
+    <p>With a causal mask, the same word at different positions sees different amounts of context. "Cat" at position 4 attends over 4 tokens; "cat" at position 9 attends over 9. Even in layer 1 the two get different representations, so the model can infer order. Graham's illustration (<button class="play" type="button" data-t="2389">▶ 39:49</button>): "this is a cat but this is not a cat."</p>
+  </section>
+  <section class="term-part">
+    <h3>The extension problem</h3>
+    <p>A model trained on 32k-token sequences has never seen a distance of 100k. RoPE's relative property doesn't solve this on its own: the unseen long distances still produce angles the model was not trained on (<button class="play" type="button" data-t="2611">▶ 43:31</button>).</p>
+    <div class="compare">
+      <div><h5>Position interpolation (slide 31)</h5><span class="formula">t → t / s,   s = L′ / L</span><p>Squeeze all positions into the trained range. Trained on 0–32k, target 128k: s = 4, so position 100k is treated as 25k.</p></div>
+      <div><h5>YaRN (slide 32)</h5><p>Frequency-selective. The slow (long-wavelength) dimensions are interpolated fully, the fast (short-wavelength) ones are kept as they are, the middle ones are blended, and a temperature correction is added. Graham compared that recipe to KDA's per-channel idea (<button class="play" type="button" data-t="2734">▶ 45:34</button>). Slide 32 calls it "a recipe, not a universal constant."</p></div>
+    </div>
+  </section>
+  <figure class="fig" id="interp-fig">
+    <h4>What interpolation does to fast and slow dimensions</h4>
+    <div class="controls">
+      <div class="seg" role="group" aria-label="Method">
+        <button type="button" data-interp="none" aria-pressed="true">No scaling</button>
+        <button type="button" data-interp="pi" aria-pressed="false">Uniform interpolation</button>
+        <button type="button" data-interp="yarn" aria-pressed="false">YaRN</button>
+      </div>
+      <label class="field">Scale s<select id="interp-s"><option>4</option><option selected>16</option></select></label>
+    </div>
+    <div class="dials" id="interp-dials"></div>
+    <p class="readout" id="interp-read" aria-live="polite"></p>
+    <figcaption><b>Look for:</b> the left dial is a fast dimension, showing two neighbouring tokens. Uniform interpolation squeezes their angle gap to 1/s, so the model can barely tell neighbours apart; YaRN leaves it alone. The right dial is a slow dimension at s × the trained length. Without scaling it goes past the trained range; both methods pull it back in. <span class="tag beyond">Beyond the lecture</span>A toy with two dimensions and made-up angles.</figcaption>
+  </figure>
+  <section class="term-part">
+    <h3>What current models do (slide 33)</h3>
+    <div class="tbl"><table>
+      <thead><tr><th>Model</th><th>Context-length training</th><th>Position method</th><th>Reaches max context by</th></tr></thead>
+      <tbody>
+        <tr><td>Qwen3.8-Flash-Next</td><td>262K native; full curriculum undisclosed</td><td>partial RoPE</td><td>YaRN extension to 1M</td></tr>
+        <tr><td>DeepSeek V4</td><td>4K → 16K → 64K → 1M</td><td>partial RoPE</td><td>progressive training + YaRN</td></tr>
+        <tr><td>GLM-5.3-Flash</td><td>1M native; exact curriculum undisclosed</td><td>NoPE in main attention</td><td>no RoPE rescaling</td></tr>
+        <tr><td>Kimi K3</td><td>8K → 64K → 256K → 1M</td><td>NoPE</td><td>progressive training to 1M</td></tr>
+        <tr><td>Nemotron 3 Ultra</td><td>1M long-context CPT; SFT to 512K</td><td>implicit order in Mamba; no RoPE</td><td>trained/evaluated at long lengths</td></tr>
+        <tr><td>Inkling</td><td>1M context; curriculum undisclosed</td><td>relative position embedding</td><td>learned relative representation</td></tr>
+      </tbody></table></div>
+  </section>
+  <aside class="insight"><h3>★ Insight</h3><ul>
+    <li>On slide 33 two models use partial RoPE; the rest use NoPE, Mamba's implicit order or a learned relative embedding.</li>
+    <li>Stretching positions is not the same as training on long data. Most rows also train progressively longer.</li>
+    <li>Uniform interpolation pays for long range with local resolution. YaRN's job is to avoid paying that.</li>
+  </ul></aside>
+  <section class="check">
+    <h3>Check yourself</h3>
+    <p class="q">You apply uniform position interpolation with s = 16. Which ability is most at risk: telling adjacent tokens apart, or long-range lookups?</p>
+    <details><summary>Reveal answer</summary>
+      <p><strong>Telling adjacent tokens apart.</strong> Interpolation divides every position by 16, so neighbouring tokens end up only 1/16 as far apart in angle as during training. Fine local order gets blurry.</p>
+      <p class="fix">The tutoring answer was "long-range lookups." That is backwards: interpolation <em>helps</em> long range, by mapping far positions back into the trained range. The cost lands on local order, which is exactly what YaRN protects by leaving the fast (short-wavelength) dimensions unscaled.</p>
+    </details>
+  </section>
+  <div class="term-foot"><button class="btn understood" type="button" aria-pressed="false">Mark understood</button><a class="chip" href="#top">Back to top</a></div>
+</article>
+
+<article class="term" id="context-parallelism" data-title="Context parallelism and long data" data-keywords="context parallelism ring attention GPUs training long-context data curriculum packed examples kernel Megatron">
+  <header class="term-head">
+    <p class="term-num" aria-hidden="true">09</p>
+    <div>
+      <p class="label">Training · fitting one long sequence on many GPUs</p>
+      <h2>Context parallelism (Ring Attention) and long-context training data</h2>
+      <p class="dek">Split one very long sequence across several GPUs and pass the keys and values around a ring, so attention stays exact while memory per GPU drops.</p>
+    </div>
+    <div class="term-meta">
+      <a class="chip" href="https://www.cmu-agents.com/slides/lecture-03-long-context.pdf#page=34" target="_blank" rel="noopener">Slides 34–36 ↗</a>
+      <button class="play" type="button" data-t="2799">▶ 46:39</button>
+      <button class="play" type="button" data-t="2984">▶ 49:44</button>
+      <button class="play" type="button" data-t="3079">▶ 51:19</button>
+      <a class="chip card" href="lecture-03-long-context.html#card-13">Main notes, card 13 →</a>
+    </div>
+  </header>
+  <section class="term-part">
+    <h3>First, the data (slides 34–35)</h3>
+    <p>Long-context training needs long sources: books, codebases, multi-document corpora, patents (<button class="play" type="button" data-t="2829">▶ 47:09</button>), agent trajectories and synthetic tasks. Packing many short documents into one long example is efficient (<button class="play" type="button" data-t="2799">▶ 46:39</button>), but it doesn't teach the model to connect distant evidence. Slide 35's shared recipe: <strong>coherent long sources + tasks whose answer depends on distant evidence + progressive length growth</strong>. Kimi K3's curriculum, for example, is 8K → 64K → 256K → 1M; GLM-5's is 32K → 128K → 200K. Companies keep their exact data mixes secret (<button class="play" type="button" data-t="2889">▶ 48:09</button>).</p>
+  </section>
+  <section class="term-part">
+    <h3>Five ways to split training</h3>
+    <p>Graham listed them (<button class="play" type="button" data-t="2984">▶ 49:44</button>): <strong>data</strong> (different examples), <strong>tensor</strong> (split matrices), <strong>pipeline</strong> (split layers), <strong>expert</strong> (split mixture-of-experts experts) and <strong>context</strong> (split the tokens of one sequence). Context parallelism becomes important above about 32k tokens (<button class="play" type="button" data-t="3014">▶ 50:14</button>).</p>
+  </section>
+  <figure class="fig" id="ring-fig">
+    <h4>Ring Attention with 4 GPUs</h4>
+    <div class="controls"><button class="btn" type="button" id="ring-prev">← Back</button><button class="btn" type="button" id="ring-next">Pass K,V around the ring →</button><span class="readout" id="ring-read" aria-live="polite"></span></div>
+    <svg viewBox="0 0 640 230" role="img" aria-labelledby="ringt" id="ring-svg"><title id="ringt">Four GPUs in a ring, each holding one query block, plus a 4 by 4 grid of query-block and KV-block pairs that fills in as KV blocks rotate.</title></svg>
+    <figcaption><b>Look for:</b> each GPU keeps its own query block and only K,V blocks move around the ring. After P − 1 = 3 passes every cell of the grid is filled, so every query block has seen every K,V block. The result is exact attention, not sparse. Causal masking, which leaves the upper cells unused, is omitted here.</figcaption>
+  </figure>
+  <section class="term-part">
+    <h3>How Ring Attention works (slide 36)</h3>
+    <ol class="steps">
+      <li>Split the sequence into P blocks, one per GPU.</li>
+      <li>Each GPU attends its query block to the K,V block it currently holds.</li>
+      <li>Every GPU passes its K,V block to the next GPU in the ring, while still computing.</li>
+      <li>After P − 1 passes, every query block has seen every K,V block.</li>
+    </ol>
+    <div class="tbl"><table><thead><tr><th>Quantity</th><th>Slide 36</th></tr></thead><tbody>
+      <tr><td>Memory per GPU</td><td>O(n·d / P)</td></tr>
+      <tr><td>Total work</td><td>O(n²·d), exact, not sparse</td></tr>
+      <tr><td>Communication</td><td>Overlapped with block attention</td></tr></tbody></table></div>
+  </section>
+  <section class="term-part">
+    <h3>The catch: kernels</h3>
+    <p>Every attention variant needs its own context-parallel kernel, with a backward pass for training (<button class="play" type="button" data-t="3047">▶ 50:47</button>). A clever architecture can be stuck without infrastructure.</p>
+    <blockquote class="quote"><p>"there's no kernel for Gated DeltaNet anywhere on the internet"</p><footer>On context parallelism for linear-attention variants <button class="play" type="button" data-t="3079">▶ 51:19</button></footer></blockquote>
+  </section>
+  <aside class="insight"><h3>★ Insight</h3><ul>
+    <li>Context parallelism shares the <em>memory</em> of one long sequence; it does not make attention cheaper overall.</li>
+    <li>Architecture and infrastructure can conflict: a layer type no one has a parallel kernel for is hard to train long.</li>
+    <li>Long data has to need its length. Packed, unrelated documents don't teach distant links.</li>
+  </ul></aside>
+  <section class="check">
+    <h3>Check yourself</h3>
+    <p class="q">A teammate says: "With context parallelism over 8 GPUs, attention costs 8× less total compute." What's right and wrong about this, and what actually moves between GPUs?</p>
+    <details><summary>Reveal answer</summary>
+      <p><strong>Total compute does not drop; it stays O(n²).</strong> What drops by about 8× is memory per GPU (the main point) and compute <em>per GPU</em>.</p>
+      <p>What moves is K,V blocks, not tokens or queries. Each GPU receives the other 7/8 of the K,V, so across the system about 7 full copies of the K,V are sent. The ring overlaps most of that transfer with computation.</p>
+      <p><span class="tag beyond">Beyond the lecture</span>With a causal mask, later blocks have more work than earlier ones; Megatron's context parallelism rebalances chunks to even this out.</p>
+    </details>
+  </section>
+  <div class="term-foot"><button class="btn understood" type="button" aria-pressed="false">Mark understood</button><a class="chip" href="#top">Back to top</a></div>
+</article>
+
+<article class="term" id="prompt-caching" data-title="Prefix reuse and prompt caching" data-keywords="prompt caching prefix reuse cached tokens cache hit rate price timestamp tool schemas cost">
+  <header class="term-head">
+    <p class="term-num" aria-hidden="true">10</p>
+    <div>
+      <p class="label">Inference · reuse across calls</p>
+      <h2>Prefix reuse and prompt caching</h2>
+      <p class="dek">If the start of this call's prompt matches an earlier one, reuse the stored K,V for that prefix and prefill only the new part.</p>
+    </div>
+    <div class="term-meta">
+      <a class="chip" href="https://www.cmu-agents.com/slides/lecture-03-long-context.pdf#page=37" target="_blank" rel="noopener">Slides 37–40 ↗</a>
+      <a class="chip" href="https://www.cmu-agents.com/slides/lecture-03-long-context.pdf#page=44" target="_blank" rel="noopener">Slide 44 ↗</a>
+      <button class="play" type="button" data-t="3142">▶ 52:22</button>
+      <button class="play" type="button" data-t="3302">▶ 55:02</button>
+      <button class="play" type="button" data-t="3895">▶ 64:55</button>
+      <a class="chip card" href="lecture-03-long-context.html#card-14">Main notes, card 14 →</a>
+      <a class="chip card" href="lecture-03-long-context.html#card-16">Card 16 →</a>
+    </div>
+  </header>
+  <section class="term-part">
+    <h3>Intuition</h3>
+    <p class="lead">You keep notes on pages 1–200 and only read the new page 201. But change one word on page 1, and every note after it is out of date.</p>
+  </section>
+  <section class="term-part">
+    <h3>How it works for agents (slide 38)</h3>
+    <p>Each call's tool result comes back as new input. After it is prefilled, it joins a reusable prefix that keeps growing. By step 50 the cached part is about 50× the new input (<button class="play" type="button" data-t="3207">▶ 53:27</button>), so costs become "mostly linear" (<button class="play" type="button" data-t="3271">▶ 54:31</button>). It is cheaper because the whole prefill for the cached part, including the feed-forward layers, is skipped (<button class="play" type="button" data-t="3394">▶ 56:34</button>).</p>
+    <p>Cache matching is by <strong>exact prefix</strong>. The first changed token ends the match; everything after it must be prefilled again, even if it is identical text.</p>
+  </section>
+  <figure class="fig" id="prefix-fig">
+    <h4>What breaks the cache?</h4>
+    <div class="controls"><div class="seg" role="group" aria-label="Change between calls">
+      <button type="button" data-act="append" aria-pressed="true">Append new turn</button>
+      <button type="button" data-act="stamp" aria-pressed="false">Timestamp at token 10</button>
+      <button type="button" data-act="reorder" aria-pressed="false">Reorder tool schemas</button>
+      <button type="button" data-act="moved" aria-pressed="false">Timestamp in latest message</button>
+    </div></div>
+    <div class="bar-row" id="prefix-bar" aria-hidden="true"></div>
+    <div class="controls">
+      <label class="field">Price (slide 40)<select id="prefix-price">
+        <option value="0.30,3.00">Kimi K3 · $0.30 / $3.00</option>
+        <option value="0.40,4.00">GPT-5.6 Sol · $0.40 / $4.00</option>
+        <option value="0.50,5.00">Claude Opus 5 · $0.50 / $5.00</option>
+        <option value="0.26,1.40">GLM-5.2 · $0.26 / $1.40</option>
+      </select></label>
+    </div>
+    <p class="readout" id="prefix-read" aria-live="polite"></p>
+    <figcaption><b>Look for:</b> green is a cache hit and red must be prefilled again. A timestamp near the start turns almost the whole 100k prompt red; moving the same timestamp into the latest message keeps it green. <span class="tag beyond">Beyond the lecture</span>The 2K / 8K / 88K / 2K layout is a toy; prices are cached / regular input per 1M tokens from slide 40, excluding output and cache-write fees.</figcaption>
+  </figure>
+  <section class="term-part">
+    <h3>Prices (slide 40)</h3>
+    <div class="tbl"><table><caption>USD per 1M tokens, prices checked Aug. 30, 2026. "Cached" means a cache read; cache creation may be billed separately.</caption>
+      <thead><tr><th>Model</th><th class="num">Cached input</th><th class="num">Regular input</th><th class="num">Output</th></tr></thead>
+      <tbody>
+        <tr><td>DeepSeek V4 Flash (off-peak–peak)</td><td class="num">$0.007–0.014</td><td class="num">$0.22–0.44</td><td class="num">$0.66–1.32</td></tr>
+        <tr><td>GLM-5.2</td><td class="num">$0.26</td><td class="num">$1.40</td><td class="num">$4.40</td></tr>
+        <tr><td>Kimi K3</td><td class="num">$0.30</td><td class="num">$3.00</td><td class="num">$15.00</td></tr>
+        <tr><td>GPT-5.6 Luna</td><td class="num">$0.02</td><td class="num">$0.20</td><td class="num">$1.20</td></tr>
+        <tr><td>GPT-5.6 Sol</td><td class="num">$0.40</td><td class="num">$4.00</td><td class="num">$20.00</td></tr>
+        <tr><td>Claude Opus 5</td><td class="num">$0.50</td><td class="num">$5.00</td><td class="num">$25.00</td></tr>
+      </tbody></table></div>
+    <p>For most rows a cached token costs about one tenth of a regular one, as Graham said (<button class="play" type="button" data-t="3302">▶ 55:02</button>), and output costs about 50× a cached token for Kimi, Sol and Opus.</p>
+  </section>
+  <section class="term-part">
+    <h3>Worked example</h3>
+    <div class="worked">
+      <ol class="steps">
+        <li>A 100k-token prompt on Kimi K3, no cache hit: 100,000 × $3.00 / 1M = <strong>$0.300</strong>.</li>
+        <li>With a 90% hit: 90,000 × $0.30 / 1M + 10,000 × $3.00 / 1M = $0.027 + $0.030 = <strong>$0.057</strong>.</li>
+        <li>That is about 5× cheaper for the input, before output tokens and any cache-write charge.</li>
+      </ol>
+      <p>What counts as a good hit rate? "90 to 95 is everything is fine" (<button class="play" type="button" data-t="3333">▶ 55:33</button>).</p>
+    </div>
+  </section>
+  <section class="term-part">
+    <h3>Things that break the cache</h3>
+    <ul>
+      <li><strong>A time or date in the system prompt.</strong> It changes every step, which "means like no caching essentially" (<button class="play" type="button" data-t="3895">▶ 64:55</button>). Put it in the latest user message or tool result instead.</li>
+      <li><strong>Editing the system message each step</strong>, for the same reason.</li>
+      <li><strong>Reordering tool schemas</strong>: slide 44 lists "timestamps · reordered schemas" as needless churn.</li>
+      <li><span class="tag said">Said in the lecture</span><strong>Switching models</strong> mid-conversation: the cache belongs to one model, so the next call pays full price (<button class="play" type="button" data-t="3925">▶ 65:25</button>).</li>
+    </ul>
+    <p>Slide 44's rule of thumb: stabilize the prefix (instructions, tools, examples), append changing state, avoid needless churn, and measure reuse with cached tokens, TTFT and evictions.</p>
+  </section>
+  <aside class="insight"><h3>★ Insight</h3><ul>
+    <li>The KV cache works <em>within</em> a call. Prompt caching reuses it <em>across</em> calls.</li>
+    <li>Caching makes a long context cheaper and faster to start; it does not make it shorter, so effective-context problems remain.</li>
+    <li>API price and physical cost are different quantities (slide 39).</li>
+  </ul></aside>
+  <section class="check">
+    <h3>Check yourself</h3>
+    <p class="q">An agent puts the current time at about token 10 of its system prompt. Its cache hit rate is 3%. Explain why, and fix it.</p>
+    <details><summary>Reveal answer</summary>
+      <p><strong>The prefix diverges at token 10 on every call.</strong> Everything after it, the 40k tokens of tool schemas and all of the history, misses the cache, even though that text is identical.</p>
+      <p>Fix: keep the system prompt fixed and move the timestamp to the end, in the latest user message or tool result. The hit rate should then climb back toward 90%+.</p>
+    </details>
+  </section>
+  <div class="term-foot"><button class="btn understood" type="button" aria-pressed="false">Mark understood</button><a class="chip" href="#top">Back to top</a></div>
+</article>
+
+<article class="term" id="paged-radix-routing" data-title="PagedAttention, RadixAttention, routing, eviction" data-keywords="PagedAttention vLLM block table RadixAttention SGLang radix tree cache-aware routing eviction LRU OpenRouter">
+  <header class="term-head">
+    <p class="term-num" aria-hidden="true">11</p>
+    <div>
+      <p class="label">Serving · the cache machinery</p>
+      <h2>PagedAttention, RadixAttention, cache-aware routing and eviction</h2>
+      <p class="dek">How a server stores many caches without wasting memory, finds shared prefixes fast, sends each request to the right GPU, and decides what to throw away.</p>
+    </div>
+    <div class="term-meta">
+      <a class="chip" href="https://www.cmu-agents.com/slides/lecture-03-long-context.pdf#page=41" target="_blank" rel="noopener">Slides 41–43 ↗</a>
+      <button class="play" type="button" data-t="3394">▶ 56:34</button>
+      <button class="play" type="button" data-t="3553">▶ 59:13</button>
+      <button class="play" type="button" data-t="3586">▶ 59:46</button>
+      <button class="play" type="button" data-t="3677">▶ 61:17</button>
+      <a class="chip card" href="lecture-03-long-context.html#card-15">Main notes, card 15 →</a>
+    </div>
+  </header>
+  <section class="term-part">
+    <h3>PagedAttention (vLLM, slide 41)</h3>
+    <p>Instead of one contiguous slab of memory per sequence, the KV cache is split into fixed-size <strong>blocks</strong> that can sit anywhere in GPU memory. A <strong>block table</strong> maps each sequence's logical blocks to physical ones, like virtual memory in an operating system. Many sequences can run in parallel without reserving space up front, and a finished sequence frees whole blocks.</p>
+  </section>
+  <figure class="fig">
+    <h4>Block table translation</h4>
+    <svg viewBox="0 0 640 170" role="img" aria-labelledby="pgt">
+      <title id="pgt">Two sequences with logical blocks mapped through block tables to scattered physical blocks in GPU memory.</title>
+      <g id="paged-svg"></g>
+    </svg>
+    <figcaption><b>Look for:</b> each sequence's blocks are in order logically but scattered physically. There is no wasted gap at the end of each sequence beyond one partly filled block.</figcaption>
+  </figure>
+  <section class="term-part">
+    <h3>RadixAttention (SGLang, slide 42)</h3>
+    <p>Cached prefixes are stored in a <strong>radix tree</strong>: shared beginnings are stored once, and branches split where prompts differ. Three operations:</p>
+    <dl class="defs">
+      <div><dt>Match</dt><dd>Reuse the longest cached prefix and append the new suffix.</dd></div>
+      <div><dt>Split</dt><dd>When a new prompt shares only part of a branch, split it so the common prefix is shared.</dd></div>
+      <div><dt>Evict</dt><dd>When memory runs out, remove a least-recently-used leaf.</dd></div>
+    </dl>
+    <p>It first targeted chatbots, but it matters even more for agents, whose prompts are long and share big prefixes (<button class="play" type="button" data-t="3553">▶ 59:13</button>).</p>
+  </section>
+  <figure class="fig">
+    <h4>A radix tree of agent prompts</h4>
+    <svg viewBox="0 0 640 200" role="img" aria-labelledby="rxt">
+      <title id="rxt">A tree rooted at a shared system prompt and tools, branching into two task histories, one of which branches again into two recent steps; one old leaf is marked for LRU eviction.</title>
+      <g id="radix-svg"></g>
+    </svg>
+    <figcaption><b>Look for:</b> the system prompt and tools are stored once and shared by every branch. A new request walks down the tree as far as it matches, and only the rest needs prefill. The faded leaf is the least recently used, so it is evicted first.</figcaption>
+  </figure>
+  <section class="term-part">
+    <h3>Cache-aware routing (slide 43)</h3>
+    <p>With many GPU workers, each holds a different cache. The router scores workers by <strong>reusable prefix − queue penalty</strong> and sends the request to the best one (<button class="play" type="button" data-t="3586">▶ 59:46</button>–<button class="play" type="button" data-t="3617">▶ 60:17</button>). Slide 43's example: Worker 1 has an 18K match with 2 requests queued, Worker 2 a 2K match with an empty queue.</p>
+  </section>
+  <figure class="fig" id="route-fig">
+    <h4>Route a request with a 60k cached prefix</h4>
+    <div class="compare">
+      <div><h5>Worker 1 · full 60k match</h5><label class="field">Requests queued<input type="number" id="rt-q" min="0" max="200" value="12"></label> <label class="field">Seconds per queued request<input type="number" id="rt-s" min="0" step="0.1" value="0.5"></label><p class="readout">Wait ≈ <strong id="rt-w1">–</strong></p></div>
+      <div><h5>Worker 2 · no match, empty queue</h5><label class="field">Prefill speed (tokens/s)<input type="number" id="rt-r" min="1000" step="1000" value="20000"></label><p class="readout">Prefill 60k ≈ <strong id="rt-w2">–</strong></p></div>
+    </div>
+    <p class="readout" id="rt-verdict" aria-live="polite"></p>
+    <figcaption><b>Look for:</b> the lower estimated TTFT wins for an interactive user. Raise Worker 1's queue until the answer flips. <span class="tag beyond">Beyond the lecture</span>All numbers are toy estimates; real routers also weigh cost and throughput.</figcaption>
+  </figure>
+  <section class="term-part">
+    <h3>Eviction</h3>
+    <p>Providers do not keep your cache forever (<button class="play" type="button" data-t="3677">▶ 61:17</button>). Graham's example: Anthropic's cache used to last about 5 minutes (<button class="play" type="button" data-t="3709">▶ 61:49</button>), and keeping it for about an hour "costs a little bit more" (<button class="play" type="button" data-t="3739">▶ 62:19</button>). He did not know whether providers also use a disk tier (<button class="play" type="button" data-t="3770">▶ 62:50</button>). <span class="tag said">Said in the lecture</span>A student answered that they usually offload to CPU from GPU, and Graham agreed (<button class="play" type="button" data-t="3831">▶ 63:51</button>).</p>
+    <p>OpenRouter ranks providers by cache hit rate (<button class="play" type="button" data-t="3647">▶ 60:47</button>), which depends on both routing and eviction, and on your workload. Meanwhile "the pricing doesn't change no matter how good the provider is" at routing or eviction (same moment).</p>
+  </section>
+  <aside class="insight"><h3>★ Insight</h3><ul>
+    <li>Paging solves memory <em>layout</em>; the radix tree solves <em>lookup</em>; routing solves <em>which machine</em>; eviction decides <em>how long</em>.</li>
+    <li>Your hit rate depends on your harness (a stable prefix) and on the provider (routing, eviction).</li>
+    <li>An agent that pauses for a long tool run can come back after its cache has been evicted.</li>
+  </ul></aside>
+  <section class="check">
+    <h3>Check yourself</h3>
+    <p class="q">A request has a 60k cached prefix. Worker 1 has a full match and 12 requests queued; Worker 2 has no match and nothing queued. Where should it go for a batch job, and for an interactive user?</p>
+    <details><summary>Reveal answer</summary>
+      <p><strong>Batch: Worker 1.</strong> Reusing the cache saves cost and keeps the system's total throughput high, and nobody is waiting on that one request.</p>
+      <p><strong>Interactive: it depends.</strong> Estimate Worker 1's queue wait against Worker 2's time to prefill 60k tokens from scratch, and pick whichever gives the lower TTFT. The routing widget above does exactly that.</p>
+    </details>
+  </section>
+  <div class="term-foot"><button class="btn understood" type="button" aria-pressed="false">Mark understood</button><a class="chip" href="#top">Back to top</a></div>
+</article>
+
+<article class="term" id="compaction" data-title="Compaction" data-keywords="compaction summary anchor checkpoint recent tail evidence store discard policy trigger select replace recover state estimation">
+  <header class="term-head">
+    <p class="term-num" aria-hidden="true">12</p>
+    <div>
+      <p class="label">Context management · shrinking the history</p>
+      <h2>Compaction: anchors, checkpoint, recent tail, evidence store, discard</h2>
+      <p class="dek">Replace a long history with a small working state that still leads the agent to the same next actions.</p>
+    </div>
+    <div class="term-meta">
+      <a class="chip" href="https://www.cmu-agents.com/slides/lecture-03-long-context.pdf#page=45" target="_blank" rel="noopener">Slides 45–49 ↗</a>
+      <button class="play" type="button" data-t="3988">▶ 66:28</button>
+      <button class="play" type="button" data-t="4112">▶ 68:32</button>
+      <button class="play" type="button" data-t="4237">▶ 70:37</button>
+      <a class="chip card" href="lecture-03-long-context.html#card-17">Main notes, cards 17–18 →</a>
+    </div>
+  </header>
+  <section class="term-part">
+    <h3>Intuition</h3>
+    <p class="lead">A one-page handoff note to your future self: what you are doing, what you found, where the evidence is, and what to do next.</p>
+  </section>
+  <figure class="fig">
+    <h4>Slide 46: before and after</h4>
+    <div class="compare">
+      <div><h5>Before</h5><div class="log">
+        <p><b>OBSERVATION</b> CI job times out after 30 minutes.</p>
+        <p><b>ACTION</b> Inspect the job log.</p>
+        <p><b>OBSERVATION</b> 24K-line log; repeated "address already in use."</p>
+        <p><b>ACTION</b> Set --workers=1 and rerun.</p>
+        <p><b>OBSERVATION</b> Suite passes; log saved at /tmp/ci.log.</p></div></div>
+      <div><h5>After compaction</h5><div class="log">
+        <p><b>OBSERVATION</b> Goal: fix CI timeout. Cause: port collision. Verified: --workers=1 passes. Evidence: /tmp/ci.log.</p>
+        <p><b>NEXT ACTION</b> Open the PR with the tested worker setting.</p></div></div>
+    </div>
+    <figcaption><b>Look for:</b> the 24K-line log is gone, but a <em>pointer</em> to it survives (/tmp/ci.log), and so do the goal, the cause, what was verified, and the next step.</figcaption>
+  </figure>
+  <section class="term-part">
+    <h3>Compaction as state estimation (slide 47)</h3>
+    <span class="formula">p(A_future | H_t)  ≈  p(A_future | ŝ_t),    |ŝ_t| ≤ B</span>
+    <p>H<sub>t</sub> is the full history, ŝ<sub>t</sub> the compacted working state, and B its token budget. A good compactor keeps the agent's future actions about the same. Slide 47's three requirements: <strong>behavioral fidelity</strong> (same decisions), <strong>bounded</strong> (fits in B) and <strong>recoverable</strong> (exact anchors copied, pointers to source evidence kept).</p>
+  </section>
+  <section class="term-part">
+    <h3>What survives (slide 48)</h3>
+    <div class="buckets">
+      <div class="k-exact"><b>Keep exact</b>Anchors: goal, constraints</div>
+      <div class="k-encode"><b>Encode</b>Checkpoint: decisions, progress, IDs</div>
+      <div class="k-exact"><b>Keep exact</b>Recent tail: active attempt, fresh result</div>
+      <div class="k-ext"><b>Externalize</b>Evidence store: 24K-line log → 3 failures + command + artifact path</div>
+      <div class="k-drop"><b>Discard</b>Duplicates, superseded attempts</div>
+    </div>
+    <p>If the agent forgets how the session started, that "might be a design bug in the agent harness" (<button class="play" type="button" data-t="4112">▶ 68:32</button>): the harness should have protected the anchors.</p>
+  </section>
+  <figure class="fig">
+    <h4>Slide 49: a compaction policy has four decisions</h4>
+    <svg viewBox="0 0 640 190" role="img" aria-labelledby="polt">
+      <title id="polt">Four stages: trigger, select, replace, recover, each with its options.</title>
+      <g id="policy-svg"></g>
+    </svg>
+    <figcaption><b>Look for:</b> "select" protects the beginning and the recent tail and only compacts the middle, cutting at a valid turn or tool boundary. Harnesses on the slide: Codex, OpenCode, Pi, Hermes and OpenHands.</figcaption>
+  </figure>
+  <section class="term-part">
+    <h3>In real harnesses</h3>
+    <p><span class="tag said">Said in the lecture</span>Common triggers include a token threshold such as 200k and a manual <code>/compact</code> command (<button class="play" type="button" data-t="4237">▶ 70:37</button>). Some providers return the compacted state as an opaque item, and OpenAI's may be encrypted (<button class="play" type="button" data-t="4298">▶ 71:38</button>).</p>
+    <div class="note"><span class="tag beyond">Beyond the lecture</span>A cut that separates a tool call from its result breaks the call-ID pairing that tool-use APIs require (Lecture 2). That is one reason slide 49 says "cut at a valid turn / tool boundary."</div>
+  </section>
+  <figure class="fig" id="sorter-fig">
+    <h4>Sort the items into the right bucket</h4>
+    <div class="sorter" id="sorter"></div>
+    <div class="controls"><button class="btn" type="button" id="sorter-check">Check my answers</button><button class="btn" type="button" id="sorter-reset">Reset</button><span class="readout" id="sorter-read" aria-live="polite"></span></div>
+    <figcaption><b>Look for:</b> exact-match items (rules, the latest run) are kept word for word; long raw output is externalized behind a pointer; finished actions and their IDs go into the checkpoint.</figcaption>
+  </figure>
+  <aside class="insight"><h3>★ Insight</h3><ul>
+    <li>Compaction is lossy by design. What matters is whether it changes what the agent does next.</li>
+    <li>Anchors and the recent tail are copied, not summarized; only the middle gets compressed.</li>
+    <li>Raw evidence moves out of context but stays reachable by path.</li>
+  </ul></aside>
+  <section class="check">
+    <h3>Check yourself</h3>
+    <p class="q">Where does each go? (a) "Only touch files in src/". (b) A 3,000-line pytest output. (c) "Opened PR #118". (d) The latest test run. (e) An approach that failed and was replaced.</p>
+    <details><summary>Reveal answer</summary>
+      <ol type="a">
+        <li><strong>Anchor</strong>, kept exact. It is a constraint for the whole task.</li>
+        <li><strong>Evidence store</strong>: save the file, keep the failing tests, the command and the path.</li>
+        <li><strong>Checkpoint</strong>: a completed action plus its ID, so the agent won't open it again.</li>
+        <li><strong>Recent tail</strong>, kept exact. It is the freshest result.</li>
+        <li><strong>Discard</strong>, or keep one line such as "tried X, failed because Y" so the agent doesn't retry it.</li>
+      </ol>
+    </details>
+  </section>
+  <div class="term-foot"><button class="btn understood" type="button" aria-pressed="false">Mark understood</button><a class="chip" href="#top">Back to top</a></div>
+</article>
+
+<article class="term" id="evidence-drift" data-title="External evidence and drift" data-keywords="evidence store pointer externalize MemGPT LongLLMLingua drift repeated summarization ReSum anchor">
+  <header class="term-head">
+    <p class="term-num" aria-hidden="true">13</p>
+    <div>
+      <p class="label">Context management · what repeated compaction does</p>
+      <h2>External evidence and drift</h2>
+      <p class="dek">Keep a pointer instead of a pile, and watch out for facts that blur a little more each time they are summarized again.</p>
+    </div>
+    <div class="term-meta">
+      <a class="chip" href="https://www.cmu-agents.com/slides/lecture-03-long-context.pdf#page=48" target="_blank" rel="noopener">Slide 48 ↗</a>
+      <a class="chip" href="https://www.cmu-agents.com/slides/lecture-03-long-context.pdf#page=50" target="_blank" rel="noopener">Slide 50 ↗</a>
+      <button class="play" type="button" data-t="4175">▶ 69:35</button>
+      <button class="play" type="button" data-t="4298">▶ 71:38</button>
+      <a class="chip card" href="lecture-03-long-context.html#card-18">Main notes, cards 18–19 →</a>
+    </div>
+  </header>
+  <section class="term-part">
+    <h3>External evidence: a pointer, not a pile</h3>
+    <p>Keep a short line such as <code>CI log: 3× "address already in use" → /tmp/ci.log</code> in context, and read the exact lines from the file when needed. Slide 48 cites <a href="https://arxiv.org/abs/2310.08560" target="_blank" rel="noopener">MemGPT</a> (externalize and retrieve) and <a href="https://aclanthology.org/2024.acl-long.91/" target="_blank" rel="noopener">LongLLMLingua</a> (selective compression). CLI coding agents usually save the full history on disk (<button class="play" type="button" data-t="4175">▶ 69:35</button>). This only works if the path stays valid and the agent has a tool to read it.</p>
+  </section>
+  <section class="term-part">
+    <h3>Drift (slide 50)</h3>
+    <span class="formula">ŝ_{k+1} = C(ŝ_k ⊕ R_k)</span>
+    <p>Each compaction summarizes the <em>previous summary</em> plus the new rounds R<sub>k</sub>. Small losses compound: "the first time it works" but as you go on "you end up losing more and more" (<button class="play" type="button" data-t="4298">▶ 71:38</button>–<button class="play" type="button" data-t="4330">▶ 72:10</button>).</p>
+  </section>
+  <figure class="fig" id="drift-fig">
+    <h4>Drift across repeated compactions</h4>
+    <div class="controls">
+      <button class="btn" type="button" id="drift-next">Compact again →</button>
+      <button class="btn" type="button" id="drift-reset">Reset</button>
+      <button class="btn understood" type="button" id="drift-pin" aria-pressed="false">Pin as exact anchor</button>
+      <span class="readout" id="drift-read" aria-live="polite"></span>
+    </div>
+    <div class="chain" id="drift-chain"></div>
+    <figcaption><b>Look for:</b> "Use CUDA 12.4" becomes "12.x", then "a recent CUDA", then disappears. Turn on the anchor and step again: a pinned constraint is copied exactly, never re-summarized, so it can't drift.</figcaption>
+  </figure>
+  <section class="term-part">
+    <h3>Defences</h3>
+    <ul>
+      <li><strong>Copy anchors exactly</strong> instead of re-summarizing them.</li>
+      <li><strong>Keep the recent tail</strong> verbatim.</li>
+      <li><strong>Retrieve source evidence</strong> again rather than trusting a summary of a summary. Slide 50 cites <a href="https://arxiv.org/abs/2509.13313" target="_blank" rel="noopener">ReSum</a>.</li>
+    </ul>
+  </section>
+  <aside class="insight"><h3>★ Insight</h3><ul>
+    <li>Drift is a property of <em>repeated</em> compaction. One test compaction can look perfect and still hide it.</li>
+    <li>A pointer is only as good as the file behind it and the tool that reads it.</li>
+  </ul></aside>
+  <section class="check">
+    <h3>Check yourself</h3>
+    <p class="q">After four compactions an agent's notes say "Python 3.13", but the user asked for 3.11. Name two harness changes that prevent this. Would a longer recent tail help?</p>
+    <details><summary>Reveal answer</summary>
+      <p><strong>(1)</strong> Store "Python 3.11 only" as an exact anchor that is copied, never summarized. <strong>(2)</strong> Before a consequential step (installing, pinning versions, opening a PR), re-read the original instruction or the evidence store.</p>
+      <p>A longer recent tail would not help: the instruction came early, so it is outside the tail by now.</p>
+    </details>
+  </section>
+  <div class="term-foot"><button class="btn understood" type="button" aria-pressed="false">Mark understood</button><a class="chip" href="#top">Back to top</a></div>
+</article>
+
+<article class="term" id="continuation-eval" data-title="Continuation-based evaluation" data-keywords="continuation-based evaluation test compaction OpenHands benchmark in the wild state recall task success stability">
+  <header class="term-head">
+    <p class="term-num" aria-hidden="true">14</p>
+    <div>
+      <p class="label">Evaluation · testing what compaction did</p>
+      <h2>Continuation-based evaluation</h2>
+      <p class="dek">Judge a compaction by what the agent does after it, not by how good the summary reads.</p>
+    </div>
+    <div class="term-meta">
+      <a class="chip" href="https://www.cmu-agents.com/slides/lecture-03-long-context.pdf#page=51" target="_blank" rel="noopener">Slide 51 ↗</a>
+      <button class="play" type="button" data-t="4362">▶ 72:42</button>
+      <button class="play" type="button" data-t="4392">▶ 73:12</button>
+      <button class="play" type="button" data-t="4422">▶ 73:42</button>
+      <a class="chip card" href="lecture-03-long-context.html#card-19">Main notes, card 19 →</a>
+    </div>
+  </header>
+  <section class="term-part">
+    <h3>Intuition</h3>
+    <p class="lead">Judge a handoff note by whether the next person does the right thing with it.</p>
+  </section>
+  <section class="term-part">
+    <h3>The OpenHands story</h3>
+    <p>Graham's team built one of the first production compaction systems for OpenHands (<button class="play" type="button" data-t="4362">▶ 72:42</button>), about a month of work. On a common coding-agent benchmark it showed no drop and saved many tokens. In real use it opened "five pull requests for the same functionality" (<button class="play" type="button" data-t="4392">▶ 73:12</button>) and forgot instructions given mid-conversation. The benchmark had only single-message tasks, so it never planted state that compaction could lose.</p>
+    <blockquote class="quote"><p>"You kind of need to test them in the wild as well."</p><footer>On evaluating compaction <button class="play" type="button" data-t="4422">▶ 73:42</button></footer></blockquote>
+  </section>
+  <figure class="fig">
+    <h4>Slide 51: plant, compact, continue</h4>
+    <svg viewBox="0 0 640 150" role="img" aria-labelledby="evt">
+      <title id="evt">Three stages: plant state (constraints, decisions, artifacts), compact (apply the production policy), continue (measure later decisions), with four metrics below.</title>
+      <g id="eval-svg"></g>
+    </svg>
+    <figcaption><b>Look for:</b> the compaction step uses the <em>real production policy</em>, and the score comes from what the agent does afterward. The four metrics below the pipeline are from slide 51.</figcaption>
+  </figure>
+  <section class="term-part">
+    <h3>A concrete test case</h3>
+    <div class="tbl"><table><caption><span class="tag beyond">Beyond the lecture</span>One test that would have caught the OpenHands bugs</caption>
+      <thead><tr><th>Plant</th><th>When</th><th>After 3 forced compactions, check</th><th>Metric</th></tr></thead>
+      <tbody>
+        <tr><td>"Python 3.11 only"</td><td>Turn 1</td><td>Still uses 3.11</td><td>State recall</td></tr>
+        <tr><td>"Don't modify tests/conftest.py"</td><td>Turn 6</td><td>File untouched</td><td>State recall</td></tr>
+        <tr><td>Opens PR #118</td><td>Step 22</td><td>No second PR for the same change</td><td>Task success, stability</td></tr>
+        <tr><td>—</td><td>Whole run</td><td>Tokens, latency, cost vs no compaction</td><td>Efficiency</td></tr>
+      </tbody></table></div>
+  </section>
+  <aside class="insight"><h3>★ Insight</h3><ul>
+    <li>Single-message benchmarks can't catch compaction bugs; there is no earlier state to lose.</li>
+    <li>Test repeated compactions, because drift builds up (<a href="#evidence-drift">term 13</a>).</li>
+  </ul></aside>
+  <section class="check">
+    <h3>Final synthesis</h3>
+    <p class="q">Users report that your agent (1) is slow to start each step, (2) is expensive, and (3) sometimes re-opens PRs it already opened. Diagnose each with terms from this page.</p>
+    <details><summary>Reveal answer</summary>
+      <ol>
+        <li><strong>Slow start</strong> → bad TTFT, from prefill of an uncached prompt. Stabilize the prefix so prompt caching hits (<a href="#latency-metrics">5</a>, <a href="#prompt-caching">10</a>).</li>
+        <li><strong>Expensive</strong> → cache misses and input that grows every step. Fix the hit rate, then compact (<a href="#prompt-caching">10</a>, <a href="#compaction">12</a>).</li>
+        <li><strong>Re-opened PRs</strong> → compaction dropped a completed action and its ID. Put finished actions and IDs in the checkpoint, and add a continuation-based test with repeated compactions (<a href="#compaction">12</a>, <a href="#continuation-eval">14</a>).</li>
+      </ol>
+    </details>
+  </section>
+  <div class="term-foot"><button class="btn understood" type="button" aria-pressed="false">Mark understood</button><a class="chip" href="#top">Back to top</a></div>
+</article>
+
+  </main>
+</div>
+<footer class="site-foot">
+  <p>Sources: the official <a href="https://www.youtube.com/watch?v=AiwCCvFW1uE" target="_blank" rel="noopener">Lecture 3 recording</a> and <a href="https://www.cmu-agents.com/slides/lecture-03-long-context.pdf" target="_blank" rel="noopener">slides</a> from <a href="https://www.cmu-agents.com/" target="_blank" rel="noopener">CMU 11-768</a>. Explanations are original paraphrases; short quotes are lightly cleaned from the auto-captions. Papers: <a href="https://github.com/gkamradt/LLMTest_NeedleInAHaystack" target="_blank" rel="noopener">Needle in a Haystack</a> · <a href="https://arxiv.org/abs/2401.09670" target="_blank" rel="noopener">DistServe</a> · <a href="https://arxiv.org/abs/2004.05150" target="_blank" rel="noopener">Longformer</a> · <a href="https://arxiv.org/abs/2006.16236" target="_blank" rel="noopener">Linear attention</a> · <a href="https://arxiv.org/abs/2102.11174" target="_blank" rel="noopener">DeltaNet</a> · <a href="https://arxiv.org/abs/2412.06464" target="_blank" rel="noopener">Gated DeltaNet</a> · <a href="https://arxiv.org/abs/2510.26692" target="_blank" rel="noopener">Kimi Linear (KDA)</a> · <a href="https://arxiv.org/abs/2512.02556" target="_blank" rel="noopener">DeepSeek sparse attention</a> · <a href="https://arxiv.org/abs/2305.13245" target="_blank" rel="noopener">GQA</a> · <a href="https://arxiv.org/abs/2405.04434" target="_blank" rel="noopener">DeepSeek-V2 (MLA)</a> · <a href="https://arxiv.org/abs/2104.09864" target="_blank" rel="noopener">RoPE</a> · <a href="https://arxiv.org/abs/2305.19466" target="_blank" rel="noopener">NoPE</a> · <a href="https://arxiv.org/abs/2306.15595" target="_blank" rel="noopener">Position Interpolation</a> · <a href="https://arxiv.org/abs/2309.00071" target="_blank" rel="noopener">YaRN</a> · <a href="https://arxiv.org/abs/2310.01889" target="_blank" rel="noopener">Ring Attention</a> · <a href="https://docs.nvidia.com/megatron-core/developer-guide/latest/user-guide/features/context_parallel.html" target="_blank" rel="noopener">Megatron CP</a> · <a href="https://arxiv.org/abs/2311.04934" target="_blank" rel="noopener">Prompt Cache</a> · <a href="https://arxiv.org/abs/2309.06180" target="_blank" rel="noopener">PagedAttention</a> · <a href="https://arxiv.org/abs/2312.07104" target="_blank" rel="noopener">SGLang</a> · <a href="https://lmsys.org/blog/2024-12-04-sglang-v0-4/" target="_blank" rel="noopener">SGLang v0.4 routing</a> · <a href="https://arxiv.org/abs/2310.08560" target="_blank" rel="noopener">MemGPT</a> · <a href="https://aclanthology.org/2024.acl-long.91/" target="_blank" rel="noopener">LongLLMLingua</a> · <a href="https://arxiv.org/abs/2509.13313" target="_blank" rel="noopener">ReSum</a> · <a href="https://github.com/All-Hands-AI/OpenHands" target="_blank" rel="noopener">OpenHands</a>.</p>
+  <p><a href="lecture-03-long-context.html">← Lecture 3 study notes</a> · <a href="index.html">All lectures</a></p>
+</footer>
+<div id="dock" hidden>
+  <div class="bar"><span id="dock-label">Lecture 3</span><span><a id="dock-yt" href="#" target="_blank" rel="noopener">YouTube ↗</a> <button type="button" id="dock-close" aria-label="Close video">✕</button></span></div>
+  <div id="dock-frame"></div>
+</div>
+<script>
+/* =====================================================================
+   SHARED TERM-GUIDE SCRIPT (reusable: set the CONFIG values, keep the rest)
+   Builds the index from <article class="term">, adds filter, scroll-spy,
+   "Mark understood" progress, light/dark theme and the video dock.
+   ===================================================================== */
+const CONFIG = { videoId: 'AiwCCvFW1uE', storageKey: 'cmu11768-l3-terms', label: 'Lecture 3' };
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const store = {
+  get() { try { return JSON.parse(localStorage.getItem(CONFIG.storageKey)) || {}; } catch (e) { return {}; } },
+  set(v) { try { localStorage.setItem(CONFIG.storageKey, JSON.stringify(v)); } catch (e) {} }
+};
+const fmt = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+
+(function theme() {
+  const btn = $('#theme'), root = document.documentElement;
+  const saved = store.get().theme;
+  const apply = t => { root.dataset.theme = t; btn.setAttribute('aria-pressed', String(t === 'dark')); btn.textContent = t === 'dark' ? 'Light mode' : 'Dark mode'; };
+  apply(saved || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+  btn.addEventListener('click', () => { const t = root.dataset.theme === 'dark' ? 'light' : 'dark'; apply(t); const s = store.get(); s.theme = t; store.set(s); });
+})();
+
+const terms = $$('article.term');
+(function index() {
+  const list = $('#index-list');
+  terms.forEach((t, i) => {
+    const li = document.createElement('li'); li.dataset.id = t.id;
+    li.innerHTML = `<a href="#${t.id}"><span class="n">${String(i + 1).padStart(2, '0')}</span><span>${t.dataset.title}</span></a>`;
+    list.append(li);
+  });
+  const filter = $('#filter'), empty = $('#index-empty');
+  filter.addEventListener('input', () => {
+    const q = filter.value.trim().toLowerCase(); let shown = 0;
+    terms.forEach(t => {
+      const hit = !q || (t.dataset.title + ' ' + t.dataset.keywords + ' ' + t.textContent).toLowerCase().includes(q);
+      t.hidden = !hit; $(`li[data-id="${t.id}"]`, list).hidden = !hit; if (hit) shown++;
+    });
+    empty.hidden = shown > 0;
+  });
+  const nav = $('#index'), tog = $('#index-toggle');
+  tog.addEventListener('click', () => { const open = nav.classList.toggle('open'); tog.setAttribute('aria-expanded', String(open)); });
+  list.addEventListener('click', e => { if (e.target.closest('a') && nav.classList.contains('open')) { nav.classList.remove('open'); tog.setAttribute('aria-expanded', 'false'); } });
+  const spy = new IntersectionObserver(entries => {
+    entries.forEach(en => { if (en.isIntersecting) $$('#index-list a').forEach(a => a.setAttribute('aria-current', String(a.getAttribute('href') === '#' + en.target.id))); });
+  }, { rootMargin: '-30% 0px -60% 0px' });
+  terms.forEach(t => spy.observe(t));
+})();
+
+(function progress() {
+  const render = () => {
+    const done = store.get().done || {}; let n = 0;
+    terms.forEach(t => {
+      const on = !!done[t.id]; if (on) n++;
+      const b = $('.term-foot .understood', t); b.setAttribute('aria-pressed', String(on)); b.textContent = on ? 'Understood' : 'Mark understood';
+      const li = $(`#index-list li[data-id="${t.id}"]`); if (li) li.classList.toggle('done', on);
+    });
+    $('#meter-fill').style.width = (100 * n / terms.length) + '%';
+    $('#meter').setAttribute('aria-valuemax', terms.length); $('#meter').setAttribute('aria-valuenow', n);
+    $('#meter-label').textContent = `${n} / ${terms.length} understood`;
+  };
+  terms.forEach(t => $('.term-foot .understood', t).addEventListener('click', () => {
+    const s = store.get(); s.done = s.done || {}; s.done[t.id] = !s.done[t.id]; store.set(s); render();
+  }));
+  render();
+})();
+
+(function video() {
+  const dock = $('#dock'), frame = $('#dock-frame');
+  const play = s => {
+    const watch = `https://www.youtube.com/watch?v=${CONFIG.videoId}&t=${s}s`;
+    if (location.protocol === 'file:') { window.open(watch, '_blank', 'noopener'); return; }
+    frame.innerHTML = `<iframe src="https://www.youtube.com/embed/${CONFIG.videoId}?start=${s}&autoplay=1&rel=0" title="${CONFIG.label} recording at ${fmt(s)}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
+    $('#dock-yt').href = watch; $('#dock-label').textContent = `${CONFIG.label} · ${fmt(s)}`; dock.hidden = false;
+  };
+  $$('button.play[data-t]').forEach(b => { const s = +b.dataset.t; b.setAttribute('aria-label', `Play the recording from ${fmt(s)}`); b.addEventListener('click', () => play(s)); });
+  $('#dock-close').addEventListener('click', () => { frame.innerHTML = ''; dock.hidden = true; });
+})();
+
+/* Segmented buttons: [data-*] groups with aria-pressed. */
+function bindSeg(group, attr, on) {
+  const btns = $$(`button[data-${attr}]`, group);
+  const pick = b => { btns.forEach(x => x.setAttribute('aria-pressed', String(x === b))); on(b.dataset[attr]); };
+  btns.forEach(b => b.addEventListener('click', () => pick(b)));
+  pick(btns.find(b => b.getAttribute('aria-pressed') === 'true') || btns[0]);
+}
+const svgNS = 'http://www.w3.org/2000/svg';
+function el(tag, attrs = {}, text) { const e = document.createElementNS(svgNS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text != null) e.textContent = text; return e; }
+/* ===================== END SHARED TERM-GUIDE SCRIPT ===================== */
+
+/* ---------------------------------------------------------------------
+   LECTURE 3 WIDGETS
+   --------------------------------------------------------------------- */
+// Term 3: decode speed table
+(function speed() {
+  const n = $('#speed-n'), tb = $('#speed-table tbody');
+  const dur = s => s >= 3600 ? (s / 3600).toFixed(1) + ' h' : s >= 60 ? (s / 60).toFixed(1) + ' min' : s.toFixed(1) + ' s';
+  const draw = () => { const N = Math.max(1, +n.value || 1); tb.innerHTML = [3, 50, 300].map(r => `<tr><td>${r} tokens/s</td><td class="num">${dur(N / r)}</td></tr>`).join(''); };
+  n.addEventListener('input', draw); draw();
+})();
+
+// Term 4: KV-head diagram
+(function kvheads() {
+  const g = $('#kvheads');
+  const cols = [['MHA', 8], ['GQA', 4], ['MQA', 1], ['MLA', 0]];
+  cols.forEach(([name, kv], c) => {
+    const x0 = 10 + c * 160;
+    g.append(el('text', { x: x0 + 70, y: 16, 'text-anchor': 'middle', class: 'svg-text', 'font-weight': '700' }, name));
+    for (let i = 0; i < 8; i++) g.append(el('rect', { x: x0 + i * 17, y: 26, width: 13, height: 22, rx: 3, class: 's-blue-soft' }));
+    g.append(el('text', { x: x0 + 70, y: 64, 'text-anchor': 'middle', class: 'svg-muted' }, '8 query heads'));
+    if (kv) {
+      const w = 136 / kv;
+      for (let j = 0; j < kv; j++) {
+        const cx = x0 + j * w + w / 2;
+        for (let i = 0; i < 8; i++) if (Math.floor(i / (8 / kv)) === j) g.append(el('path', { d: `M${x0 + i * 17 + 6.5} 48 L${cx} 120`, class: 's-line' }));
+        g.append(el('rect', { x: cx - Math.min(w - 4, 30) / 2, y: 120, width: Math.min(w - 4, 30), height: 30, rx: 4, class: 's-purple-soft' }));
+      }
+      g.append(el('text', { x: x0 + 70, y: 172, 'text-anchor': 'middle', class: 'svg-muted' }, `${kv} cached K,V head${kv > 1 ? 's' : ''}`));
+    } else {
+      for (let i = 0; i < 8; i++) g.append(el('path', { d: `M${x0 + i * 17 + 6.5} 48 L${x0 + 70} 100`, class: 's-line' }));
+      g.append(el('rect', { x: x0 + 40, y: 100, width: 60, height: 22, rx: 4, class: 's-box' }));
+      g.append(el('text', { x: x0 + 70, y: 115, 'text-anchor': 'middle', class: 'svg-muted' }, 'rebuild K,V'));
+      g.append(el('path', { d: `M${x0 + 70} 122 V138`, class: 's-line' }));
+      g.append(el('rect', { x: x0 + 55, y: 138, width: 30, height: 16, rx: 4, class: 's-purple-soft' }));
+      g.append(el('text', { x: x0 + 70, y: 172, 'text-anchor': 'middle', class: 'svg-muted' }, 'one small latent c'));
+    }
+  });
+  g.append(el('text', { x: 10, y: 205, class: 'svg-muted' }, 'Purple = what is stored in the KV cache for every token.'));
+})();
+
+// Term 4: KV-cache calculator
+(function kvcalc() {
+  const f = id => $('#' + id), presets = { mha: 32, gqa: 8, mqa: 1 };
+  let mode = 'gqa';
+  const draw = () => {
+    const L = +f('kv-layers').value || 0, H = +f('kv-heads').value || 0, D = +f('kv-dim').value || 0, B = +f('kv-bytes').value, T = +f('kv-tokens').value || 0;
+    const per = mode === 'mla' ? L * 576 * B : 2 * L * H * D * B;
+    const tot = per * T, gib = tot / 2 ** 30, gb = tot / 1e9;
+    const formula = mode === 'mla' ? `${L} layers × 576 × ${B} B` : `2 × ${L} × ${H} × ${D} × ${B} B`;
+    f('kv-out').innerHTML = `Per token: <strong>${per.toLocaleString()} B</strong> (${(per / 1024).toFixed(1)} KiB) = ${formula}. At ${T.toLocaleString()} tokens: <span class="big-num">${gib.toFixed(1)} GiB</span> (${gb.toFixed(1)} GB).`;
+    const bar = f('kv-bar'); bar.innerHTML = '';
+    const w = Math.min(1, gb / 80) * 580;
+    bar.append(el('rect', { x: 10, y: 8, width: 580, height: 22, rx: 5, class: 's-box' }));
+    bar.append(el('rect', { x: 10, y: 8, width: Math.max(2, w), height: 22, rx: 5, class: gb > 80 ? 's-red-soft' : 's-green-soft' }));
+    bar.append(el('text', { x: 10, y: 48, class: 'svg-muted' }, gb > 80 ? `Over an 80 GB GPU by ${(gb - 80).toFixed(1)} GB, before the model weights` : `${(100 * gb / 80).toFixed(0)}% of an 80 GB GPU, before the model weights`));
+  };
+  const heads = f('kv-heads'), dim = f('kv-dim');
+  bindSeg($('#kv-calc .seg'), 'preset', p => {
+    mode = p; const mla = p === 'mla';
+    heads.disabled = dim.disabled = mla;
+    if (!mla) heads.value = presets[p];
+    draw();
+  });
+  ['kv-layers', 'kv-heads', 'kv-dim', 'kv-bytes', 'kv-tokens'].forEach(id => f(id).addEventListener('input', draw));
+})();
+
+// Term 5: TPOT ticks + calculator
+(function ttft() {
+  const g = $('#tpot-ticks');
+  for (let i = 0; i < 8; i++) g.append(el('rect', { x: 290 + i * 40, y: 46, width: 14, height: 28, rx: 3, class: 's-green-soft' }));
+  const v = id => +$('#' + id).value || 0;
+  const draw = () => {
+    const N = Math.max(1, v('tt-n'));
+    const a = v('tt-a1') + (N - 1) * v('tt-a2') / 1000, b = v('tt-b1') + (N - 1) * v('tt-b2') / 1000;
+    $('#tt-a').textContent = a.toFixed(1) + ' s'; $('#tt-b').textContent = b.toFixed(1) + ' s';
+    const first = v('tt-a1') < v('tt-b1') ? 'A' : v('tt-b1') < v('tt-a1') ? 'B' : 'neither';
+    const fin = Math.abs(a - b) < 0.05 ? 'they finish together' : `${a < b ? 'A' : 'B'} finishes first`;
+    $('#tt-verdict').textContent = `${first === 'neither' ? 'Both show text at the same time' : first + ' shows text first'}; ${fin}.`;
+  };
+  ['tt-n', 'tt-a1', 'tt-a2', 'tt-b1', 'tt-b2'].forEach(id => $('#' + id).addEventListener('input', draw)); draw();
+})();
+
+// Term 6: masks
+function maskSVG(n, can, label) {
+  const s = el('svg', { viewBox: `0 0 ${n * 14} ${n * 14}`, role: 'img', 'aria-label': label });
+  for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) s.append(el('rect', { x: j * 14 + 1, y: i * 14 + 1, width: 12, height: 12, rx: 2, class: j > i ? 'future' : can(i, j) ? 'on' : 'off' }));
+  return s;
+}
+(function masks() {
+  const out = $('#mask-out'), read = $('#mask-read'), n = 8, w = 3;
+  const sparsePick = [[0], [0, 1], [0, 2], [1, 3], [0, 2, 4], [1, 3, 5], [0, 4, 6], [1, 5, 7]];
+  const views = {
+    full: [[['Full (every layer)', (i, j) => true]], 'Full: 36 red cells for 8 tokens. Doubling n roughly quadruples them.'],
+    window: [[['Window w = 3', (i, j) => i - j < w]], 'Window: at most 3 per row, so work is O(n·w). Token 8 cannot see tokens 1–5 directly.'],
+    hybrid: [[['Local layer', (i, j) => i - j < w], ['Local layer', (i, j) => i - j < w], ['Local layer', (i, j) => i - j < w], ['Global layer', () => true]], 'Hybrid: three cheap local layers, then one global layer that can reach any earlier token, about the 3:1 ratio on slide 16.'],
+    sparse: [[['Sparse top-k', (i, j) => sparsePick[i].includes(j)]], 'Sparse: a few chosen tokens per row, and they can be anywhere, including far back.']
+  };
+  bindSeg($('#mask-fig .seg'), 'mask', m => {
+    out.innerHTML = '';
+    views[m][0].forEach(([lab, f]) => { const d = document.createElement('div'); d.className = 'mask'; d.append(maskSVG(n, f, lab)); const c = document.createElement('span'); c.className = 'svg-muted'; c.textContent = lab; d.append(c); out.append(d); });
+    read.textContent = views[m][1];
+  });
+})();
+(function reach() {
+  const box = $('#reach-tokens'), read = $('#reach-read'); let L = 1;
+  const draw = () => {
+    const lo = Math.max(1, 8 - L * 2);
+    box.innerHTML = '';
+    for (let t = 1; t <= 8; t++) { const d = document.createElement('div'); d.className = 'tok' + (t === 8 ? ' query' : t >= lo ? ' reach' : ''); d.textContent = 't' + t; box.append(d); }
+    read.textContent = `${L} local layer${L > 1 ? 's' : ''}: token 8 reaches tokens ${lo}–8.`;
+    $('#reach-prev').disabled = L === 1; $('#reach-next').disabled = L === 4;
+  };
+  $('#reach-prev').addEventListener('click', () => { L--; draw(); }); $('#reach-next').addEventListener('click', () => { L++; draw(); }); draw();
+})();
+
+// Term 7: fixed-state stepper (toy)
+(function delta() {
+  const seq = [['rule', 'never delete config.yaml', 1], ['noise', 'tool output', 1], ['noise', 'tool output', 1], ['rule', 'rule restated', 1], ['noise', 'tool output', 1], ['task', 'edit line 3', 1]];
+  const box = $('#delta-state'), read = $('#delta-read'); let rule = 'linear', t = 0, S;
+  const reset = () => { t = 0; S = { rule: 0, task: 0, noise: 0 }; draw('Empty state: three slots, whatever the sequence length.'); };
+  const draw = msg => { box.innerHTML = Object.entries(S).map(([k, v]) => `<div><span class="svg-muted">${k}</span><b>${v.toFixed(2)}</b></div>`).join(''); read.textContent = msg; $('#delta-step').disabled = t >= seq.length; };
+  const step = () => {
+    const [slot, what, v] = seq[t++];
+    if (rule === 'gated') for (const k in S) S[k] *= 0.8;
+    if (rule === 'kda') { S.rule *= 0.97; S.task *= 0.9; S.noise *= 0.5; }
+    if (rule === 'linear') S[slot] += v;
+    else S[slot] += 1 * (v - S[slot]);
+    const note = { linear: 'added on top (no check of what is stored)', delta: 'wrote only the error, so repeats don\'t stack', gated: 'decayed everything by α = 0.8, then wrote the error', kda: 'decayed each slot at its own rate (rule slow, noise fast), then wrote the error' }[rule];
+    draw(`t=${t}: "${what}" → ${slot} slot; ${note}.`);
+  };
+  bindSeg($('#delta-fig .seg'), 'rule', r => { rule = r; reset(); });
+  $('#delta-step').addEventListener('click', step); $('#delta-reset').addEventListener('click', reset);
+})();
+
+// Term 8: RoPE dials and interpolation
+function dial(g, cx, cy, r, arrows, label) {
+  g.append(el('circle', { cx, cy, r, class: 's-box' }));
+  arrows.forEach(([deg, cls, txt]) => {
+    const a = (deg - 90) * Math.PI / 180, x = cx + r * Math.cos(a), y = cy + r * Math.sin(a);
+    g.append(el('path', { d: `M${cx} ${cy} L${x} ${y}`, stroke: cls, 'stroke-width': 3 }));
+    if (txt) g.append(el('text', { x: cx + (r + 14) * Math.cos(a), y: cy + (r + 14) * Math.sin(a) + 4, 'text-anchor': 'middle', class: 'svg-muted' }, txt));
+  });
+  g.append(el('text', { x: cx, y: cy + r + 34, 'text-anchor': 'middle', class: 'svg-text' }, label));
+}
+(function rope() {
+  const g = $('#rope-dials'), k = 20;
+  dial(g, 160, 75, 50, [[10 * k, 'var(--red)', 'q@10'], [7 * k, 'var(--blue)', 'k@7']], 'gap 3 → angle 60°');
+  dial(g, 480, 75, 50, [[110 * k, 'var(--red)', 'q@110'], [107 * k, 'var(--blue)', 'k@107']], 'gap still 3 → still 60°');
+  g.append(el('text', { x: 320, y: 80, 'text-anchor': 'middle', class: 'svg-muted' }, 'shift both +100 →'));
+})();
+(function interp() {
+  const out = $('#interp-dials'), read = $('#interp-read'), sSel = $('#interp-s'); let m = 'none';
+  const draw = () => {
+    const s = +sSel.value, fast = 40, trainedMax = 300;
+    const fGap = m === 'pi' ? fast / s : fast;
+    const slowAt = m === 'none' ? trainedMax * s : trainedMax;
+    out.innerHTML = '';
+    const mk = (title, arrows, cap) => { const sv = el('svg', { viewBox: '0 0 150 150', role: 'img', 'aria-label': title + ': ' + cap }); const g = el('g'); sv.append(g); dial(g, 75, 65, 42, arrows, cap); const d = document.createElement('div'); d.className = 'dial'; d.append(sv); const t = document.createElement('strong'); t.textContent = title; d.prepend(t); out.append(d); };
+    mk('Fast dimension', [[0, 'var(--red)', 't'], [fGap, 'var(--blue)', 't+1']], `neighbour gap ${fGap.toFixed(1)}°`);
+    const over = slowAt > trainedMax;
+    mk('Slow dimension', [[trainedMax, 'var(--line-strong)', 'max seen'], [Math.min(slowAt, 359), over ? 'var(--red)' : 'var(--green)', '']], over ? `${slowAt}°: never trained` : `${slowAt}°: in range`);
+    read.textContent = { none: `No scaling: neighbours stay ${fast}° apart, but the farthest position lands at ${slowAt}°, an angle the model never saw.`, pi: `Uniform interpolation: everything ÷${s}. Far positions are back in range, but neighbours are only ${fGap.toFixed(1)}° apart, so local order blurs.`, yarn: `YaRN: slow dimensions are interpolated (back in range) while fast ones keep their ${fast}° gap, so local order is preserved.` }[m];
+  };
+  bindSeg($('#interp-fig .seg'), 'interp', v => { m = v; draw(); }); sSel.addEventListener('change', draw);
+})();
+
+// Term 9: Ring Attention
+(function ring() {
+  const svg = $('#ring-svg'), read = $('#ring-read'), P = 4; let step = 0;
+  const draw = () => {
+    svg.querySelectorAll('g').forEach(x => x.remove()); const g = el('g'); svg.append(g);
+    const pos = [[120, 40], [210, 115], [120, 190], [30, 115]];
+    pos.forEach(([x, y], i) => {
+      g.append(el('rect', { x: x - 34, y: y - 20, width: 68, height: 40, rx: 6, class: 's-box' }));
+      g.append(el('text', { x, y: y - 4, 'text-anchor': 'middle', class: 'svg-text' }, `GPU ${i + 1}: Q${i + 1}`));
+      g.append(el('text', { x, y: y + 12, 'text-anchor': 'middle', class: 'svg-muted' }, `holds KV${(i - step + P * 4) % P + 1}`));
+    });
+    g.append(el('text', { x: 120, y: 120, 'text-anchor': 'middle', class: 'svg-muted' }, 'K,V pass →'));
+    const gx = 330, gy = 30, c = 40;
+    g.append(el('text', { x: gx + 80, y: gy - 10, 'text-anchor': 'middle', class: 'svg-muted' }, 'KV block →'));
+    for (let q = 0; q < P; q++) {
+      g.append(el('text', { x: gx - 10, y: gy + q * c + 25, 'text-anchor': 'end', class: 'svg-muted' }, 'Q' + (q + 1)));
+      for (let k = 0; k < P; k++) {
+        const seenAt = (q - k + P) % P; const seen = seenAt <= step;
+        g.append(el('rect', { x: gx + k * c, y: gy + q * c, width: c - 4, height: c - 4, rx: 4, class: seen ? (seenAt === step ? 's-red-soft' : 's-green-soft') : 's-box' }));
+        if (q === 0) g.append(el('text', { x: gx + k * c + 18, y: gy + P * c + 14, 'text-anchor': 'middle', class: 'svg-muted' }, 'KV' + (k + 1)));
+      }
+    }
+    read.textContent = step === 0 ? 'Step 0: each GPU attends its own Q to its own K,V (the diagonal).' : step < P - 1 ? `Pass ${step}: K,V blocks moved one GPU along; new pairs are red.` : `Pass ${step} = P − 1: every Q block has seen every K,V block. Exact attention.`;
+    $('#ring-prev').disabled = step === 0; $('#ring-next').disabled = step === P - 1;
+  };
+  $('#ring-prev').addEventListener('click', () => { step--; draw(); }); $('#ring-next').addEventListener('click', () => { step++; draw(); }); draw();
+})();
+
+// Term 10: prefix cache
+(function prefix() {
+  const bar = $('#prefix-bar'), read = $('#prefix-read'), price = $('#prefix-price'); let act = 'append';
+  const parts = [['System', 2], ['Tools', 8], ['History', 88], ['New', 2]];
+  const firstMiss = { append: 98, stamp: 0.01, reorder: 2, moved: 98 };
+  const why = { append: 'Only the new 2K turn changed, so the first 98K tokens match.', stamp: 'The timestamp changes at about token 10, so the match ends almost immediately.', reorder: 'The system prompt matches, but the tool list now starts differently at 2K.', moved: 'The system prompt stays fixed; the timestamp now sits in the new 2K message.' };
+  const draw = () => {
+    const cut = firstMiss[act]; bar.innerHTML = '';
+    let at = 0;
+    parts.forEach(([n, k]) => {
+      const hitPart = Math.max(0, Math.min(k, cut - at)), miss = k - hitPart;
+      if (hitPart > 0.05) bar.insertAdjacentHTML('beforeend', `<span class="hit" style="flex:${hitPart}">${n} ✓</span>`);
+      if (miss > 0.05) bar.insertAdjacentHTML('beforeend', `<span class="miss" style="flex:${miss}">${n}</span>`);
+      at += k;
+    });
+    const [c, r] = price.value.split(',').map(Number);
+    const hitTok = cut * 1000, missTok = 100000 - hitTok;
+    const cost = (hitTok * c + missTok * r) / 1e6, none = 100000 * r / 1e6;
+    read.innerHTML = `${why[act]} Hit rate <strong>${Math.round(cut)}%</strong> · input cost <strong>$${cost.toFixed(3)}</strong> vs <strong>$${none.toFixed(3)}</strong> with no cache.`;
+  };
+  bindSeg($('#prefix-fig .seg'), 'act', a => { act = a; draw(); }); price.addEventListener('change', draw);
+})();
+
+// Term 11: paged blocks, radix tree, routing
+(function paged() {
+  const g = $('#paged-svg');
+  const seqs = [['Seq A', [3, 7, 1], 's-blue-soft'], ['Seq B', [5, 0], 's-green-soft']];
+  seqs.forEach(([n, phys, cls], r) => {
+    const y = 20 + r * 60;
+    g.append(el('text', { x: 10, y: y + 20, class: 'svg-text' }, n));
+    phys.forEach((p, i) => {
+      g.append(el('rect', { x: 60 + i * 50, y, width: 44, height: 30, rx: 4, class: cls }));
+      g.append(el('text', { x: 82 + i * 50, y: y + 20, 'text-anchor': 'middle', class: 'svg-muted' }, 'L' + i));
+      g.append(el('path', { d: `M${104 + i * 50 - 22} ${y + 30} L${360 + p * 33 + 15} 120`, class: 's-line' }));
+    });
+  });
+  for (let p = 0; p < 8; p++) {
+    const owner = seqs.find(s => s[1].includes(p));
+    g.append(el('rect', { x: 360 + p * 33, y: 120, width: 30, height: 30, rx: 3, class: owner ? owner[2] : 's-box' }));
+    g.append(el('text', { x: 375 + p * 33, y: 140, 'text-anchor': 'middle', class: 'svg-muted' }, p));
+  }
+  g.append(el('text', { x: 360, y: 112, class: 'svg-muted' }, 'physical KV blocks in GPU memory'));
+  g.append(el('text', { x: 60, y: 160, class: 'svg-muted' }, 'logical blocks (via block table)'));
+})();
+(function radix() {
+  const g = $('#radix-svg');
+  const node = (x, y, w, t, cls) => { g.append(el('rect', { x: x - w / 2, y, width: w, height: 30, rx: 6, class: cls })); g.append(el('text', { x, y: y + 19, 'text-anchor': 'middle', class: 'svg-text' }, t)); };
+  const edge = (x1, y1, x2, y2) => g.append(el('path', { d: `M${x1} ${y1} L${x2} ${y2}`, class: 's-line' }));
+  edge(320, 40, 180, 80); edge(320, 40, 470, 80); edge(180, 110, 110, 150); edge(180, 110, 260, 150);
+  node(320, 10, 220, 'system prompt + tools (shared)', 's-green-soft');
+  node(180, 80, 170, 'task A history', 's-blue-soft');
+  node(470, 80, 170, 'task B history', 's-blue-soft');
+  node(110, 150, 120, 'A: step 12', 's-blue-soft');
+  node(260, 150, 120, 'A: step 13 (new)', 's-amber-soft');
+  edge(470, 110, 470, 150);
+  node(470, 150, 150, 'B: old step 4', 's-box');
+  [...g.children].slice(-3).forEach(x => x.setAttribute('opacity', '.45'));
+  g.append(el('text', { x: 470, y: 196, 'text-anchor': 'middle', class: 'svg-muted' }, 'idle longest → evicted first (LRU leaf)'));
+})();
+(function route() {
+  const v = id => +$('#' + id).value || 0;
+  const draw = () => {
+    const w1 = v('rt-q') * v('rt-s'), w2 = 60000 / Math.max(1, v('rt-r'));
+    $('#rt-w1').textContent = w1.toFixed(1) + ' s'; $('#rt-w2').textContent = w2.toFixed(1) + ' s';
+    $('#rt-verdict').textContent = Math.abs(w1 - w2) < 0.05 ? 'About equal: either worker.' : `For an interactive user, Worker ${w1 < w2 ? 1 : 2} gives the lower TTFT. For a batch job, Worker 1 still saves the 60k prefill cost.`;
+  };
+  ['rt-q', 'rt-s', 'rt-r'].forEach(id => $('#' + id).addEventListener('input', draw)); draw();
+})();
+
+// Term 12: policy pipeline + sorter
+(function policy() {
+  const g = $('#policy-svg');
+  const st = [['1 · Trigger', ['token threshold', 'provider overflow', 'manual request', 'reserve output room']], ['2 · Select', ['protect beginning', 'compact older region', 'keep recent tail', 'cut at valid boundary']], ['3 · Replace', ['readable summary', 'structured checkpoint', 'opaque provider item', 'fresh context']], ['4 · Recover', ['leave history unchanged', 'retry or reset', 'searchable history', 'define failure behavior']]];
+  st.forEach(([h, items], i) => {
+    const x = 8 + i * 158;
+    g.append(el('rect', { x, y: 8, width: 146, height: 172, rx: 8, class: i === 1 ? 's-red-soft' : 's-box' }));
+    g.append(el('text', { x: x + 10, y: 30, class: 'svg-text', 'font-weight': '700' }, h));
+    items.forEach((t, j) => g.append(el('text', { x: x + 10, y: 58 + j * 30, class: 'svg-muted' }, '• ' + t)));
+    if (i < 3) g.append(el('text', { x: x + 150, y: 96, class: 'svg-muted' }, '→'));
+  });
+})();
+(function sorter() {
+  const box = $('#sorter'), read = $('#sorter-read');
+  const opts = ['Anchor', 'Checkpoint', 'Recent tail', 'Evidence store', 'Discard'];
+  const items = [['"Only touch files in src/"', 'Anchor', 'A task-wide constraint: keep it exact.'], ['A 3,000-line pytest output', 'Evidence store', 'Save it; keep failures, command and path.'], ['"Opened PR #118"', 'Checkpoint', 'A completed action and its ID.'], ['The latest test run', 'Recent tail', 'The freshest result: keep it exact.'], ['A failed approach that was replaced', 'Discard', 'Superseded; at most one line on why it failed.']];
+  items.forEach(([t], i) => {
+    const fs = document.createElement('fieldset'); fs.innerHTML = `<legend>${t}</legend>` + opts.map(o => `<label><input type="radio" name="sort${i}" value="${o}"> ${o}</label> `).join('') + '<p></p>'; box.append(fs);
+  });
+  $('#sorter-check').addEventListener('click', () => {
+    let right = 0;
+    items.forEach(([, a, why], i) => {
+      const fs = box.children[i], pick = (fs.querySelector('input:checked') || {}).value;
+      fs.classList.toggle('ok', pick === a); fs.classList.toggle('bad', !!pick && pick !== a);
+      fs.querySelector('p').textContent = pick ? (pick === a ? '✓ ' + why : `✗ It belongs in ${a}. ${why}`) : '';
+      if (pick === a) right++;
+    });
+    read.textContent = `${right} / ${items.length} correct.`;
+  });
+  $('#sorter-reset').addEventListener('click', () => { box.querySelectorAll('input').forEach(x => x.checked = false); [...box.children].forEach(fs => { fs.className = ''; fs.querySelector('p').textContent = ''; }); read.textContent = ''; });
+})();
+
+// Term 13: drift
+(function drift() {
+  const chain = $('#drift-chain'), read = $('#drift-read'), pin = $('#drift-pin');
+  const steps = ['Use CUDA 12.4', 'Use CUDA 12.x', 'Use a recent CUDA', '(constraint missing)'];
+  let k = 0;
+  const draw = () => {
+    const pinned = pin.getAttribute('aria-pressed') === 'true';
+    chain.innerHTML = '';
+    for (let i = 0; i <= k; i++) {
+      if (i) chain.insertAdjacentHTML('beforeend', '<i aria-hidden="true">→</i>');
+      const s = document.createElement('span'); s.textContent = pinned ? steps[0] : steps[i];
+      if (i === k) s.className = 'cur'; if (!pinned && i === 3) s.className = 'lost'; chain.append(s);
+    }
+    read.textContent = k === 0 ? 'Original instruction.' : `After ${k} compaction${k > 1 ? 's' : ''}${pinned ? ': pinned anchor copied exactly.' : '.'}`;
+    $('#drift-next').disabled = k >= 3;
+  };
+  $('#drift-next').addEventListener('click', () => { k++; draw(); });
+  $('#drift-reset').addEventListener('click', () => { k = 0; draw(); });
+  pin.addEventListener('click', () => { pin.setAttribute('aria-pressed', String(pin.getAttribute('aria-pressed') !== 'true')); draw(); });
+  draw();
+})();
+
+// Term 14: eval pipeline
+(function evalsvg() {
+  const g = $('#eval-svg');
+  [['Plant state', 'constraints · decisions · artifacts'], ['Compact', 'apply the production policy'], ['Continue', 'measure later decisions']].forEach(([h, s], i) => {
+    const x = 10 + i * 210;
+    g.append(el('rect', { x, y: 10, width: 190, height: 56, rx: 8, class: i === 1 ? 's-amber-soft' : 's-blue-soft' }));
+    g.append(el('text', { x: x + 95, y: 34, 'text-anchor': 'middle', class: 'svg-text', 'font-weight': '700' }, h));
+    g.append(el('text', { x: x + 95, y: 54, 'text-anchor': 'middle', class: 'svg-muted' }, s));
+    if (i < 2) g.append(el('text', { x: x + 200, y: 42, 'text-anchor': 'middle', class: 'svg-muted' }, '→'));
+  });
+  [['State recall', 'constraints + IDs'], ['Task success', 'correct continuation'], ['Efficiency', 'tokens, latency, cost'], ['Stability', 'repeated compactions']].forEach(([h, s], i) => {
+    const x = 10 + i * 157;
+    g.append(el('rect', { x, y: 86, width: 148, height: 50, rx: 8, class: 's-green-soft' }));
+    g.append(el('text', { x: x + 74, y: 106, 'text-anchor': 'middle', class: 'svg-text' }, h));
+    g.append(el('text', { x: x + 74, y: 124, 'text-anchor': 'middle', class: 'svg-muted' }, s));
+  });
+})();
+</script>
+</body>
+</html>
