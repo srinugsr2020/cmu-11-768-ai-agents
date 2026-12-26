@@ -45,6 +45,7 @@ h3{font-size:17px;margin:22px 0 8px}
 .watch{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:#fff;border-radius:99px;padding:4px 12px 4px 8px;font-size:13px;cursor:pointer;margin:2px 6px 2px 0;color:var(--ink);text-decoration:none}
 .watch:hover{border-color:var(--red);color:var(--red)}
 .watch::before{content:"▶";display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--red);color:#fff;font-size:9px}
+.termlink{display:inline-flex;align-items:center;border:1px solid #0969da;color:#0969da;background:transparent;border-radius:99px;padding:4px 12px;font-size:13px;margin:2px 6px 2px 0;text-decoration:none}.termlink:hover{background:#ddf4ff}
 .slidebox{margin:16px 0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fafbfc}
 .slidebox img{display:block;width:100%;height:auto}
 .slidebox figcaption{font-size:12px;color:var(--muted);padding:6px 12px;border-top:1px solid var(--line)}
@@ -610,15 +611,16 @@ def add(a, b): …
     <li>Agents are <b>systems</b>: harness + sandbox + inference + training + monitoring.</li>
   </ol>
   <h3>Glossary</h3>
+  <p style="font-size:14px;color:var(--muted);margin-top:0">Linked terms open their full explanation in the <a href="lecture-01-terms.html">Lecture 1 term guide</a> (15 terms, with diagrams, widgets and check questions).</p>
   <table class="t">
-    <tr><td><b>Harness</b></td><td>Software around the model: manages context, tools, memory, control flow, validation and permissions.</td></tr>
-    <tr><td><b>Chat template</b></td><td>Rule that renders messages, tools and calls into the exact token text a model was trained on.</td></tr>
-    <tr><td><b>ReAct</b></td><td>Reason + Act loop: think, call a tool, observe, repeat.</td></tr>
-    <tr><td><b>Trajectory</b></td><td>The full sequence of (reasoning, action, observation) for one task.</td></tr>
-    <tr><td><b>Compaction</b></td><td>Summarizing old history to fit the context window. It can silently drop instructions.</td></tr>
-    <tr><td><b>Grammar-constrained decoding</b></td><td>Restricting sampling so outputs always match a schema, which guarantees well-formed tool calls.</td></tr>
-    <tr><td><b>SFT / RL</b></td><td>Imitate demonstrations / optimize behavior against a reward over whole trajectories.</td></tr>
-    <tr><td><b>Sandbox</b></td><td>Isolated execution environment (Docker, Apptainer, Modal). Used for safety and reproducible evals.</td></tr>
+    <tr><td><b><a href="lecture-01-terms.html#model-vs-harness">Harness</a></b></td><td>Software around the model: manages context, tools, memory, control flow, validation and permissions.</td></tr>
+    <tr><td><b><a href="lecture-01-terms.html#tool-definition">Chat template</a></b></td><td>Rule that renders messages, tools and calls into the exact token text a model was trained on.</td></tr>
+    <tr><td><b><a href="lecture-01-terms.html#react-loop">ReAct</a></b></td><td>Reason + Act loop: think, call a tool, observe, repeat.</td></tr>
+    <tr><td><b><a href="lecture-01-terms.html#controller-trajectory">Trajectory</a></b></td><td>The full sequence of (reasoning, action, observation) for one task.</td></tr>
+    <tr><td><b><a href="lecture-01-terms.html#tool-calling-coherence">Compaction</a></b></td><td>Summarizing old history to fit the context window. It can silently drop instructions.</td></tr>
+    <tr><td><b><a href="lecture-01-terms.html#tool-calling-coherence">Grammar-constrained decoding</a></b></td><td>Restricting sampling so outputs always match a schema, which guarantees well-formed tool calls.</td></tr>
+    <tr><td><b><a href="lecture-01-terms.html#training-pipeline">SFT / RL</a></b></td><td>Imitate demonstrations / optimize behavior against a reward over whole trajectories.</td></tr>
+    <tr><td><b><a href="lecture-01-terms.html#sandbox">Sandbox</a></b></td><td>Isolated execution environment (Docker, Apptainer, Modal). Used for safety and reproducible evals.</td></tr>
   </table>
   <h3>Readings for this lecture</h3>
   <p><a href="https://arxiv.org/abs/2302.04761" target="_blank">Toolformer</a> · <a href="https://arxiv.org/abs/2210.03629" target="_blank">ReAct</a> · <a href="https://github.com/swe-agent/mini-swe-agent" target="_blank">mini-swe-agent</a> · <a href="https://www.cmu-agents.com/#/schedule" target="_blank">Course schedule</a></p>
@@ -801,7 +803,12 @@ document.querySelectorAll('#syssvg .blk').forEach(g=>g.addEventListener('click',
 // Highlight
 const hl=document.getElementById('hl');hl.value=localStorage.getItem(KEY+"-hl")||"";hl.oninput=()=>localStorage.setItem(KEY+"-hl",hl.value);
 
-go(st.i||0);
+const TERM_GUIDE='lecture-01-terms.html';
+const TERM_LINKS={"2": [["autonomy", "Autonomy and oversight"]], "3": [["autonomy", "Autonomy and oversight"]], "5": [["agent-definition", "Agent, observation, action, reward"]], "6": [["next-token-cot", "Next-token prediction and CoT"]], "7": [["tool-definition", "Tool definition and chat template"]], "8": [["tool-calls-results", "Tool calls and results"]], "9": [["model-vs-harness", "Model vs. harness"]], "10": [["react-loop", "ReAct loop"]], "11": [["controller-trajectory", "Controller and trajectory"]], "12": [["tool-calling-coherence", "Long-context coherence"], ["environment-safety", "Environment understanding"]], "13": [["tool-calling-coherence", "Capabilities 1–2"], ["customizability-tasks", "Capabilities 3–4"], ["environment-safety", "Capabilities 5–6"]], "14": [["model-vs-harness", "Model vs. harness"]], "15": [["training-pipeline", "Pretraining, SFT, RL"]], "16": [["model-vs-harness", "Model vs. harness"]], "17": [["sandbox", "Sandbox"], ["systems", "Inference, training, observability"]], "18": [["harness-orchestrator", "Coding harness and orchestrator"]], "20": [["autonomy", "All 15 terms"]]};
+steps.forEach((s,i)=>{const L=TERM_LINKS[i+1];if(!L)return;const html=L.map(([id,label])=>`<a class="termlink" href="${TERM_GUIDE}#${id}">Term guide: ${label} &rarr;</a>`).join('');const w=s.querySelectorAll(':scope > .watch');if(w.length)w[w.length-1].insertAdjacentHTML('afterend',html);else s.querySelector('h2').insertAdjacentHTML('afterend','<div>'+html+'</div>');});
+const cardFromHash=()=>{const m=location.hash.match(/^#card-(\d+)$/);return m?Math.max(0,Math.min(steps.length-1,+m[1]-1)):null;};
+window.addEventListener('hashchange',()=>{const n=cardFromHash();if(n!==null)go(n);});
+go(cardFromHash()??(st.i||0));
 </script>
 </body>
 </html>

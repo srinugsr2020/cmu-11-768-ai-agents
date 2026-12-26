@@ -1,0 +1,1460 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lecture 2 term guide: tool use for language model agents | CMU 11-768</title>
+<meta name="description" content="Every Lecture 2 term explained with intuition, mechanics, diagrams, worked examples, lecture timestamps and check questions.">
+<style>
+/* ===================================================================
+   SHARED TERM-GUIDE STYLES (reusable for other lectures; no edits needed)
+   =================================================================== */
+:root {
+  color-scheme: light;
+  --red:#a7142c; --red-soft:#fbe9ec; --ink:#14181f; --muted:#5a636e; --line:#d3d9e0; --line-strong:#a9b3bf;
+  --bg:#f7f6f3; --paper:#fffefb; --blue:#0b5cad; --blue-soft:#e3f0fc; --green:#1a6b35; --green-soft:#e2f5e7;
+  --purple:#6a3fb0; --purple-soft:#f0e9fb; --amber:#8a5a00; --amber-soft:#fdf3dc; --hover:#efede8;
+  --serif: "Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Charter,Georgia,serif;
+  --sans: system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono: ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --fs--1:.84rem; --fs-0:1rem; --fs-1:1.18rem; --fs-2:1.42rem; --fs-3:1.85rem; --fs-4:2.5rem; --fs-5:3.3rem;
+  --measure:70ch; --radius:12px;
+}
+:root[data-theme=dark] {
+  color-scheme: dark;
+  --red:#ff8fa0; --red-soft:#3d1a23; --ink:#ecf0f4; --muted:#aab4bf; --line:#39424d; --line-strong:#5a6673;
+  --bg:#0f1318; --paper:#161b22; --blue:#8cc4ff; --blue-soft:#14304a; --green:#8be0a2; --green-soft:#173a25;
+  --purple:#cfb3ff; --purple-soft:#2c2140; --amber:#ffd07a; --amber-soft:#3a2d12; --hover:#212833;
+}
+* { box-sizing:border-box }
+html { scroll-padding-top:76px }
+body { margin:0; background:var(--bg); color:var(--ink); font:var(--fs-0)/1.6 var(--sans); -webkit-text-size-adjust:100% }
+a { color:var(--blue); text-underline-offset:2px }
+button, input, select { font:inherit; color:inherit }
+button { cursor:pointer }
+:focus-visible { outline:3px solid var(--blue); outline-offset:2px; border-radius:4px }
+.skip { position:absolute; left:-999px; top:8px; background:var(--paper); padding:8px 12px; z-index:100 }
+.skip:focus { left:8px }
+code, .mono { font-family:var(--mono); font-size:.9em }
+/* top bar */
+.top { position:sticky; top:0; z-index:30; background:color-mix(in srgb, var(--paper) 92%, transparent); backdrop-filter:blur(8px); border-bottom:1px solid var(--line) }
+.top-in { max-width:1240px; margin:auto; padding:10px 20px; display:flex; align-items:center; gap:10px 16px; flex-wrap:wrap }
+.brand { font-weight:700; white-space:nowrap } .brand span { color:var(--red) }
+.meter { flex:1; min-width:60px; height:6px; background:var(--hover); border-radius:9px; overflow:hidden }
+.meter i { display:block; height:100%; width:0; background:var(--red); transition:width .3s }
+.meter-label { color:var(--muted); font-size:var(--fs--1); white-space:nowrap }
+.tbtn { border:1px solid var(--line); background:var(--paper); padding:6px 11px; border-radius:8px; text-decoration:none; color:var(--ink); font-size:var(--fs--1); white-space:nowrap }
+.tbtn:hover { border-color:var(--red) }
+/* hero */
+.hero { max-width:1240px; margin:auto; padding:44px 20px 18px }
+.eyebrow, .label { font-size:.72rem; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:var(--red) }
+.hero h1 { font-family:var(--serif); font-weight:600; font-size:clamp(2rem,5vw,var(--fs-5)); line-height:1.08; margin:.25em 0 .3em; max-width:22ch; letter-spacing:-.01em }
+.hero p { font-size:var(--fs-1); max-width:var(--measure); color:var(--muted) }
+.legend { display:flex; flex-wrap:wrap; gap:8px 18px; margin-top:16px; font-size:var(--fs--1); color:var(--muted) }
+.legend span::before { content:""; display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:6px; vertical-align:-1px }
+.legend .l-lec::before { background:var(--blue) } .legend .l-said::before { background:var(--amber) } .legend .l-beyond::before { background:var(--purple) }
+/* layout */
+.layout { max-width:1240px; margin:auto; padding:8px 20px 80px; display:grid; grid-template-columns:250px minmax(0,1fr); gap:40px }
+.index { position:sticky; top:72px; align-self:start; max-height:calc(100vh - 88px); overflow:auto; padding:4px 4px 12px }
+.index label { display:block; font-size:var(--fs--1); font-weight:600; margin-bottom:4px }
+.index input { width:100%; padding:7px 10px; border:1px solid var(--line); border-radius:8px; background:var(--paper) }
+.index ol { list-style:none; padding:0; margin:12px 0 0 }
+.index li a { display:flex; gap:10px; align-items:baseline; padding:6px 8px; border-radius:8px; text-decoration:none; color:var(--ink); font-size:.92rem; line-height:1.3 }
+.index li a:hover { background:var(--hover) }
+.index li a[aria-current=true] { background:var(--red-soft); color:var(--red); font-weight:600 }
+.index .n { font-family:var(--serif); color:var(--muted); min-width:1.6em; font-variant-numeric:tabular-nums }
+.index li.done .n { color:var(--green) } .index li.done .n::after { content:" ✓" }
+.index .empty { color:var(--muted); font-size:var(--fs--1); padding:6px 8px }
+.index-toggle { display:none }
+/* term article */
+.term { border-top:1px solid var(--line-strong); padding:44px 0 36px }
+.term:first-of-type { border-top:0; padding-top:8px }
+.term-head { display:grid; grid-template-columns:auto 1fr; gap:0 18px; align-items:start }
+.term-num { font-family:var(--serif); font-size:var(--fs-5); line-height:.9; color:var(--red); margin:0; font-variant-numeric:lining-nums }
+.term h2 { font-family:var(--serif); font-weight:600; font-size:clamp(1.6rem,3.2vw,var(--fs-4)); line-height:1.12; margin:0 0 .2em; letter-spacing:-.005em }
+.dek { font-size:var(--fs-1); color:var(--muted); margin:0 0 12px; max-width:var(--measure) }
+.term-meta { grid-column:1 / -1; display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:8px 0 4px }
+.chip { display:inline-flex; align-items:center; gap:6px; border:1px solid var(--line); background:var(--paper); border-radius:99px; padding:4px 11px; font-size:var(--fs--1); text-decoration:none; color:var(--ink) }
+.chip:hover { border-color:var(--red) }
+.chip.card { border-color:var(--blue); color:var(--blue) }
+.term-part { max-width:var(--measure); margin:26px 0 0 }
+.term-part > h3, .check > h3, .insight > h3 { font-size:.74rem; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); margin:0 0 8px; font-weight:700 }
+.term-part p, .term-part li { margin:0 0 10px }
+.lead { font-family:var(--serif); font-size:var(--fs-2); line-height:1.4; margin:0 }
+.defs { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr)); gap:10px; margin:12px 0 }
+.defs div { border:1px solid var(--line); border-radius:10px; padding:10px 14px; background:var(--paper) }
+.defs dt { font-weight:700 } .defs dd { margin:2px 0 0; color:var(--muted) }
+/* figures */
+.fig { margin:26px 0 0; padding:18px; background:var(--paper); border:1px solid var(--line); border-radius:var(--radius) }
+.fig h4 { margin:0 0 10px; font-size:var(--fs-0) }
+.fig svg { display:block; max-width:100%; height:auto }
+.fig figcaption { margin-top:12px; color:var(--muted); font-size:var(--fs--1); max-width:var(--measure) }
+.fig figcaption b { color:var(--ink) }
+.svg-text { fill:var(--ink); font:12px var(--sans) } .svg-muted { fill:var(--muted); font:11px var(--sans) }
+.s-red { fill:var(--red) } .s-red-soft { fill:var(--red-soft); stroke:var(--red) } .s-blue-soft { fill:var(--blue-soft); stroke:var(--blue) }
+.s-green-soft { fill:var(--green-soft); stroke:var(--green) } .s-purple-soft { fill:var(--purple-soft); stroke:var(--purple) }
+.s-amber-soft { fill:var(--amber-soft); stroke:var(--amber) } .s-line { stroke:var(--line-strong); fill:none } .s-box { fill:var(--paper); stroke:var(--line-strong) }
+.controls { display:flex; flex-wrap:wrap; gap:8px 14px; align-items:center; margin:0 0 12px }
+.seg { display:inline-flex; flex-wrap:wrap; border:1px solid var(--line); border-radius:9px; overflow:hidden }
+.seg button { border:0; border-right:1px solid var(--line); background:var(--paper); padding:6px 11px; font-size:var(--fs--1) }
+.seg button:last-child { border-right:0 }
+.seg button[aria-pressed=true] { background:var(--red-soft); color:var(--red); font-weight:700 }
+.btn { border:1px solid var(--line); background:var(--paper); padding:6px 12px; border-radius:9px; font-size:var(--fs--1) }
+.btn:hover:not(:disabled) { border-color:var(--red) } .btn:disabled { opacity:.45; cursor:default }
+.field { display:inline-flex; flex-direction:column; gap:2px; font-size:var(--fs--1); color:var(--muted) }
+.field input, .field select { width:8.5em; padding:5px 8px; border:1px solid var(--line); border-radius:7px; background:var(--paper); color:var(--ink) }
+.readout { font-size:var(--fs-0); margin:10px 0 0 } .readout strong { font-variant-numeric:tabular-nums }
+.big-num { font-family:var(--serif); font-size:var(--fs-3); line-height:1.1; color:var(--red); font-variant-numeric:tabular-nums }
+/* tables */
+.tbl { overflow-x:auto; margin:14px 0 0 }
+table { border-collapse:collapse; width:100%; font-size:.92rem }
+caption { text-align:left; color:var(--muted); font-size:var(--fs--1); padding-bottom:6px }
+th, td { border-bottom:1px solid var(--line); padding:7px 8px; text-align:left; vertical-align:top }
+thead th { font-size:.78rem; letter-spacing:.04em; text-transform:uppercase; color:var(--muted); border-bottom:2px solid var(--line-strong) }
+td.num, th.num { text-align:right; font-variant-numeric:tabular-nums }
+/* worked example, quotes, labels */
+.worked { background:var(--paper); border:1px solid var(--line); border-radius:var(--radius); padding:16px 18px; max-width:var(--measure) }
+.steps { counter-reset:s; list-style:none; padding:0; margin:0 }
+.steps li { counter-increment:s; padding-left:2.1em; position:relative; margin:0 0 8px }
+.steps li::before { content:counter(s); position:absolute; left:0; top:.05em; width:1.5em; height:1.5em; border-radius:50%; background:var(--red-soft); color:var(--red); font-size:.8rem; font-weight:700; display:grid; place-items:center }
+.formula { display:block; font-family:var(--mono); font-size:.88rem; background:var(--bg); border:1px solid var(--line); border-radius:8px; padding:9px 12px; margin:8px 0 12px; overflow-x:auto; white-space:pre }
+.quote { margin:12px 0; padding:2px 0 2px 16px; border-left:2px solid var(--line-strong); max-width:var(--measure) }
+.quote p { font-family:var(--serif); font-size:var(--fs-1); margin:0 0 4px; font-style:italic }
+.quote footer { display:flex; flex-wrap:wrap; gap:8px; align-items:center; font-size:var(--fs--1); color:var(--muted) }
+.play { display:inline-flex; align-items:center; gap:5px; border:1px solid var(--line); background:var(--paper); border-radius:99px; padding:3px 10px; font-size:var(--fs--1); font-variant-numeric:tabular-nums }
+.play:hover { border-color:var(--red); color:var(--red) }
+.tag { display:inline-block; font-size:.68rem; font-weight:700; letter-spacing:.08em; text-transform:uppercase; padding:2px 7px; border-radius:5px; vertical-align:2px; margin-right:6px }
+.tag.beyond { background:var(--purple-soft); color:var(--purple) } .tag.said { background:var(--amber-soft); color:var(--amber) } .tag.slide { background:var(--blue-soft); color:var(--blue) }
+.note { max-width:var(--measure); margin:14px 0 0; padding:10px 14px; border-radius:10px; border:1px solid var(--line); background:var(--paper) }
+.insight { margin:28px 0 0; max-width:var(--measure); padding:16px 18px; border-radius:var(--radius); background:var(--amber-soft); border:1px solid color-mix(in srgb, var(--amber) 35%, transparent) }
+.insight > h3 { color:var(--amber) } .insight ul { margin:0; padding-left:1.2em } .insight li { margin:0 0 6px }
+.check { margin:28px 0 0; max-width:var(--measure); padding:16px 18px; border-radius:var(--radius); border:2px dashed var(--line-strong) }
+.check > h3 { color:var(--purple) }
+.check .q { font-weight:600; margin:0 0 10px }
+.check details { border-top:1px solid var(--line); padding-top:10px }
+.check summary { cursor:pointer; font-weight:600; color:var(--purple) }
+.check details[open] summary { margin-bottom:8px }
+.check .fix { background:var(--red-soft); border-radius:8px; padding:8px 12px; margin:8px 0 }
+.term-foot { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin:22px 0 0 }
+.understood[aria-pressed=true] { background:var(--green-soft); border-color:var(--green); color:var(--green); font-weight:700 }
+.understood[aria-pressed=true]::before { content:"✓ " }
+/* video dock */
+#dock { position:fixed; right:18px; bottom:18px; width:min(400px,calc(100% - 36px)); background:#000; border-radius:14px; overflow:hidden; box-shadow:0 10px 30px #0006; z-index:50 }
+#dock .bar { display:flex; justify-content:space-between; gap:8px; align-items:center; background:#161b22; color:#fff; font-size:.85rem; padding:6px 10px }
+#dock a { color:#9ecbff } #dock button { background:none; border:1px solid #8994a0; color:#fff; border-radius:6px; padding:2px 7px }
+#dock iframe { display:block; width:100%; aspect-ratio:16/9; border:0 }
+.site-foot { max-width:1240px; margin:auto; padding:0 20px 60px; color:var(--muted); font-size:var(--fs--1) }
+@media (max-width:860px) {
+  .layout { display:block; padding-top:0 }
+  .index { position:sticky; top:52px; z-index:20; max-height:none; background:var(--bg); padding:8px 0; border-bottom:1px solid var(--line) }
+  .index-toggle { display:inline-block }
+  .index:not(.open) .index-body { display:none }
+  .index-body { max-height:60vh; overflow:auto; padding-top:8px }
+  .term-num { font-size:var(--fs-4) }
+  .hero { padding-top:28px }
+}
+@media (max-width:640px) { .top-in { flex-wrap:nowrap; gap:8px } .meter, .tbtn.home { display:none } .brand { font-size:.9rem; flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis } .tbtn { padding:5px 8px } html { scroll-padding-top:104px } }
+@media (max-width:480px) { .top-in { padding:8px 12px } .meter-label { display:none } .term-head { grid-template-columns:1fr } .term-num { font-size:var(--fs-3) } .fig { padding:12px } }
+@media (prefers-reduced-motion:reduce) { *, *::before, *::after { transition:none !important; animation:none !important; scroll-behavior:auto !important } }
+@media print { .top, .index, #dock, .term-foot, .controls { display:none !important } .layout { display:block } .check details { display:block } }
+/* ===================== END SHARED TERM-GUIDE STYLES ===================== */
+
+
+
+/* ---- Lecture 2 widget styles ---- */
+.tokens { display:flex; flex-wrap:wrap; gap:4px; margin:6px 0 }
+.tok { min-width:28px; height:28px; padding:0 7px; border-radius:6px; border:1px solid var(--line); background:var(--paper); font:12px var(--mono); display:grid; place-items:center; white-space:pre }
+.tok.prompt { background:var(--blue-soft); border-color:var(--blue) } .tok.reason { background:var(--amber-soft); border-color:var(--amber) }
+.tok.answer { background:var(--green-soft); border-color:var(--green) } .tok.new { outline:2px solid var(--red); outline-offset:1px }
+.tok.ok { background:var(--green-soft); border-color:var(--green); color:var(--green) } .tok.no { background:var(--red-soft); border-color:var(--red); color:var(--red); text-decoration:line-through }
+.chain { display:flex; flex-wrap:wrap; gap:6px; align-items:center }
+.chain span { border:1px solid var(--line); border-radius:8px; padding:6px 10px; background:var(--paper) }
+.chain span.cur { border-color:var(--red); background:var(--red-soft) } .chain span.done { border-color:var(--green); background:var(--green-soft) }
+.chain span.fail { border-color:var(--red); background:var(--red-soft); color:var(--red); font-weight:700 } .chain span.skip { color:var(--muted); border-style:dashed }
+.chain i { color:var(--muted); font-style:normal }
+.sorter fieldset { border:1px solid var(--line); border-radius:9px; margin:8px 0; padding:8px 12px; min-width:0 }
+.sorter legend { font-weight:600 } .sorter label { white-space:nowrap; margin-right:10px; display:inline-block }
+.sorter .ok { border-color:var(--green); background:var(--green-soft) } .sorter .bad { border-color:var(--red); background:var(--red-soft) }
+.sorter p { margin:6px 0 0 } .sorter p:empty { display:none }
+.compare { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr)); gap:12px }
+.compare > div { border:1px solid var(--line); border-radius:10px; padding:12px 14px; background:var(--bg) }
+.compare h5 { margin:0 0 6px; font-size:.78rem; letter-spacing:.1em; text-transform:uppercase; color:var(--muted) }
+.log { font-family:var(--mono); font-size:.8rem; line-height:1.5; white-space:pre-wrap; overflow-wrap:anywhere; margin:0 } .log b { color:var(--blue); font-weight:700 }
+.log .hl { background:var(--amber-soft); color:var(--amber); border-radius:3px; padding:0 2px }
+.ctx { list-style:none; padding:0; margin:8px 0 0; display:grid; gap:6px }
+.ctx li { border:1px solid var(--line); border-left:4px solid var(--line-strong); border-radius:8px; padding:6px 10px; background:var(--paper); font-size:.9rem }
+.ctx li b { font-size:.7rem; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); margin-right:6px }
+.ctx li.k-task { border-left-color:var(--blue) } .ctx li.k-call { border-left-color:var(--red) } .ctx li.k-obs { border-left-color:var(--green) } .ctx li.k-reply { border-left-color:var(--purple) }
+.ctx li.fresh { background:var(--amber-soft) }
+.bar-row { display:flex; height:34px; border-radius:7px; overflow:hidden; border:1px solid var(--line-strong); margin:6px 0 }
+.bar-row span { display:grid; place-items:center; font-size:.75rem; white-space:nowrap; overflow:hidden; padding:0 4px; border-right:1px solid var(--paper) }
+.b-model { background:var(--blue-soft); color:var(--blue) } .b-tool { background:var(--amber-soft); color:var(--amber) } .b-idle { background:var(--hover); color:var(--muted) }
+.timeline { display:grid; grid-template-columns:7.5rem 1fr; gap:4px 10px; align-items:center; font-size:var(--fs--1) }
+.timeline .track { position:relative; height:26px; background:var(--bg); border:1px solid var(--line); border-radius:6px }
+.timeline .seg-b { position:absolute; top:2px; bottom:2px; border-radius:4px; display:grid; place-items:center; font-size:.72rem; overflow:hidden; white-space:nowrap }
+.timeline .crit { outline:2px solid var(--red); outline-offset:-1px }
+.verdict { margin:10px 0 0; padding:8px 12px; border-radius:8px; background:var(--bg); border:1px solid var(--line) }
+.verdict.ok { background:var(--green-soft); border-color:var(--green) } .verdict.bad { background:var(--red-soft); border-color:var(--red) }
+.stack { display:flex; gap:6px; align-items:flex-end; min-height:44px; margin:8px 0 }
+.stack span { border:1px solid var(--purple); background:var(--purple-soft); color:var(--purple); border-radius:6px; padding:4px 10px; font:12px var(--mono) }
+.stack em { color:var(--muted); font-size:var(--fs--1) }
+</style>
+</head>
+<body>
+<a class="skip" href="#terms">Skip to the terms</a>
+<header class="top" id="top"><div class="top-in">
+  <div class="brand"><span>11-768</span> · Lecture 2 terms</div>
+  <div class="meter" role="progressbar" id="meter" aria-label="Terms marked understood" aria-valuemin="0"><i id="meter-fill"></i></div>
+  <span class="meter-label" id="meter-label"></span>
+  <a class="tbtn" href="lecture-02-tool-use.html">Lecture 2 notes</a>
+  <a class="tbtn home" href="index.html">All lectures</a>
+  <button class="tbtn" id="theme" type="button" aria-pressed="false">Dark mode</button>
+</div></header>
+<div class="hero">
+  <p class="eyebrow">CMU 11-768 · Agent Capabilities 1 · Term guide</p>
+  <h1>Every term from Lecture 2, explained properly</h1>
+  <p>Tool use for language model agents, one term at a time: the intuition, the mechanism, a diagram you can play with, what Graham Neubig said about it, and a question to check yourself. It is a companion to the <a href="lecture-02-tool-use.html">Lecture 2 study notes</a>, which follow the lecture card by card.</p>
+  <div class="legend"><span class="l-lec">Slide or lecture fact (with slide number or ▶ time)</span><span class="l-said">Said in the recording, not on the slides</span><span class="l-beyond">Beyond the lecture: added context or toy numbers</span></div>
+</div>
+<div class="layout">
+  <nav class="index" id="index" aria-label="Term index">
+    <button class="tbtn index-toggle" id="index-toggle" type="button" aria-expanded="false" aria-controls="index-body">Terms</button>
+    <div class="index-body" id="index-body">
+      <label for="filter">Filter terms</label>
+      <input id="filter" type="search" placeholder="e.g. schema, MCP, call ID" autocomplete="off">
+      <ol id="index-list"></ol>
+      <p class="empty" id="index-empty" hidden>No term matches.</p>
+    </div>
+  </nav>
+  <main id="terms">
+
+<!-- =================================================================
+     TERM SECTION PATTERN (copy for each term)
+     <article class="term" id="SLUG" data-title="Short index title" data-keywords="search words">
+       <header class="term-head"> .term-num · .label · h2 · .dek · .term-meta (slide chips, ▶ buttons, main-card link) </header>
+       <section class="term-part"> Intuition / How it works / ... </section>   (repeat)
+       <figure class="fig"> ... <figcaption><b>Look for:</b> ...</figcaption></figure>
+       <section class="term-part"><h3>From the lecture</h3><blockquote class="quote">...</blockquote></section>
+       <aside class="insight"><h3>★ Insight</h3><ul>...</ul></aside>
+       <section class="check"><h3>Check yourself</h3><p class="q">...</p><details><summary>Reveal answer</summary>...</details></section>
+       <div class="term-foot"><button class="btn understood" type="button" aria-pressed="false">Mark understood</button> ...</div>
+     </article>
+     The index, filter, progress and ▶ buttons are built from this markup by the shared script.
+     ================================================================= -->
+
+<article class="term" id="tool-extend-facilitate" data-title="Tool, extend, facilitate" data-keywords="tool definition external program extend facilitate benefits latency cost risk What Are Tools Anyway">
+  <header class="term-head">
+    <p class="term-num" aria-hidden="true">01</p>
+    <div>
+      <p class="label">What tools are · and why to call one</p>
+      <h2>Tool, extend, facilitate</h2>
+      <p class="dek">A tool lets the model invoke an external program, either to reach something it can't (extend) or to do something more reliably (facilitate).</p>
+    </div>
+    <div class="term-meta">
+      <a class="chip" href="https://www.cmu-agents.com/slides/lecture-02-tool-use.pdf#page=3" target="_blank" rel="noopener">Slides 3–5 ↗</a>
+      <button class="play" type="button" data-t="30">▶ 0:30</button>
+      <button class="play" type="button" data-t="69">▶ 1:09</button>
+      <a class="chip card" href="lecture-02-tool-use.html#card-2">Main notes, card 2 →</a>
+      <a class="chip card" href="lecture-02-tool-use.html#card-3">Card 3: when to call →</a>
+    </div>
+  </header>
+  <section class="term-part">
+    <h3>Intuition</h3>
+    <p class="lead">Check a clock when you need the current time. Use a calculator when you already have all the numbers but want the exact answer.</p>
+  </section>
+  <section class="term-part">
+    <h3>How it works</h3>
+    <p>Slide 3: a tool is "an interface through which a language model can invoke an external computer program", such as search, a calculator, a browser, Python or an API. The model proposes; external software decides whether and how to execute.</p>
+    <dl class="defs">
+      <div><dt>Extend</dt><dd>Access information or actions unavailable in the model's parameters (slide 4).</dd></div>
+      <div><dt>Facilitate</dt><dd>Delegate operations that external programs perform more reliably or efficiently (slide 4).</dd></div>
+    </dl>
+    <div class="tbl"><table><caption>Slide 5: tool-use scenarios. "Call tools only when their benefit outweighs latency, cost, failure, and risk."</caption>
+      <thead><tr><th>Need</th><th>Example tool</th><th>Benefit</th></tr></thead>
+      <tbody><tr><td>Current information</td><td>Search</td><td>Fresh evidence</td></tr>
+      <tr><td>Exact computation</td><td>Calculator or Python</td><td>Reliable execution</td></tr>
+      <tr><td>Private state</td><td>Account API</td><td>Authorized application data</td></tr>
+      <tr><td>External action</td><td>Browser or API</td><td>Changes the environment</td></tr></tbody></table></div>
+  </section>
+  <figure class="fig sorter" id="ef-sorter">
+    <h4>Extend, facilitate, or no tool?</h4>
+    <div id="ef-box"></div>
+    <div class="controls"><button class="btn" type="button" id="ef-check">Check</button><button class="btn" type="button" id="ef-reset">Reset</button><span class="readout" id="ef-read" role="status"></span></div>
+    <figcaption><b>Look for:</b> classify by what the tool adds to <em>this</em> request, not by the tool's name. <span class="tag beyond">Beyond the lecture</span>Example requests.</figcaption>
+  </figure>
+  <section class="term-part">
+    <h3>From the lecture</h3>
+    <blockquote class="quote"><p>"language model cannot do this on its own because it's fundamentally a token predicting machine"</p><footer>Graham Neubig <button class="play" type="button" data-t="33">▶ 0:33</button></footer></blockquote>
+    <blockquote class="quote"><p>"the method for tool calling is standardized but what you do downstream with the tool call can be very different"</p><footer>Graham Neubig <button class="play" type="button" data-t="58">▶ 0:58</button></footer></blockquote>
+  </section>
+  <aside class="insight"><h3>★ Insight</h3><ul>
+    <li>Every call costs latency and money and can fail. A tool earns its place only when the benefit is bigger.</li>
+    <li>The calling mechanism is the same for every tool; what happens downstream is wildly different. That's why the rest of this lecture separates mechanics from consequences.</li>
+  </ul></aside>
+  <section class="check">
+    <h3>Check yourself</h3>
+    <p class="q">The model knows a city exists. Can it reliably say whether a train station there is closed today without a tool?</p>
+    <details><summary>Reveal answer</summary>
+      <p><strong>No.</strong> Today's closure isn't in its parameters. A suitable lookup would <em>extend</em> what it can know.</p>
+    </details>
+  </section>
+  <div class="term-foot"><button class="btn understood" type="button" aria-pressed="false">Mark understood</button><a class="chip" href="#top">Back to top</a></div>
+</article>
+
+<article class="term" id="finish-vs-tools" data-title="External tools vs. finish" data-keywords="finish control action search_web execute_code generate_image create_grocery_cart custom function ChatGPT agent">
+  <header class="term-head">
+    <p class="term-num" aria-hidden="true">02</p>
+    <div>
+      <p class="label">What tools are · five everyday tools</p>
+      <h2>External tools vs. finish</h2>
+      <p class="dek">Ending the loop with an answer is a harness control action. Search, code, images and app functions call real programs.</p>
+    </div>
+    <div class="term-meta">
+      <a class="chip" href="https://www.cmu-agents.com/slides/lecture-02-tool-use.pdf#page=7" target="_blank" rel="noopener">Slides 7–12 ↗</a>
+      <button class="play" type="button" data-t="380">▶ 6:20</button>
+      <a class="chip card" href="lecture-02-tool-use.html#card-4">Main notes, card 4 →</a>
+    </div>
+  </header>
+  <section class="term-part">
+    <h3>Intuition</h3>
+    <p class="lead">Closing a work order is different from phoning a supplier or placing a new order.</p>
+  </section>
+  <section class="term-part">
+    <h3>The five examples (building ChatGPT)</h3>
+    <div class="tbl"><table><caption>Slides 8–12, each with the slide's own example call.</caption>
+      <thead><tr><th>Kind</th><th>Call</th><th>What comes back</th></tr></thead>
+      <tbody><tr><td>Textual response <span class="tag slide">control</span></td><td><code>finish("Accra is the capital of Ghana.")</code></td><td>Nothing: the loop stops</td></tr>
+      <tr><td>Information retrieval</td><td><code>search_web("site:cmu.edu announced today")</code></td><td>Three matching news items…</td></tr>
+      <tr><td>Code execution</td><td><code>execute_code("sum([18,23,41,54])/4")</code></td><td><code>34.0</code></td></tr>
+      <tr><td>Image generation</td><td><code>generate_image("watercolor robot studying in a library")</code></td><td><code>generated_image.png</code></td></tr>
+      <tr><td>Custom function</td><td><code>create_grocery_cart(["bananas","milk","coffee"])</code></td><td>Cart C17 · 3 items · $31.42</td></tr></tbody></table></div>
+    <p>Slide 8 says it plainly: <code>finish(text)</code> returns the final text and stops the loop. It is "a harness control action, not an external program."</p>
+  </section>
+  <figure class="fig">
+    <h4>Two exits from a model turn</h4>
+    <svg viewBox="0 0 640 150" role="img" aria-labelledby="f-l2-2t">
+      <title id="f-l2-2t">From a model turn, finish goes straight to the final response and ends the loop. An external call goes to a program, whose observation returns to the model.</title>
+      <rect x="20" y="52" width="110" height="46" rx="8" class="s-red-soft"/><text x="75" y="80" text-anchor="middle" class="svg-text">model turn</text>
+      <rect x="230" y="10" width="140" height="40" rx="8" class="s-purple-soft"/><text x="300" y="35" text-anchor="middle" class="svg-text">finish(text)</text>
+      <rect x="440" y="10" width="180" height="40" rx="8" class="s-green-soft"/><text x="530" y="35" text-anchor="middle" class="svg-text">final response · stop</text>
+      <rect x="230" y="100" width="140" height="40" rx="8" class="s-blue-soft"/><text x="300" y="125" text-anchor="middle" class="svg-text">external call</text>
+      <rect x="440" y="100" width="180" height="40" rx="8" class="s-amber-soft"/><text x="530" y="125" text-anchor="middle" class="svg-text">program → observation</text>
+      <path d="M130 68 L230 30 M370 30 H440 M130 82 L230 120 M370 120 H440" class="s-line" stroke-width="2"/>
+      <path d="M530 140 C530 150 75 150 75 98" class="s-line" stroke-dasharray="4 3"/>
+      <text x="300" y="80" text-anchor="middle" class="svg-muted">↺ loop continues</text>
+    </svg>
+    <figcaption><b>Look for:</b> only the lower path touches the outside world. Both look like a call in the model's output.</figcaption>
+  </figure>
+  <section class="term-part">
+    <h3>From the lecture</h3>
+    <blockquote class="quote"><p>"It's an agent because it makes iterative tool calls to answer your queries"</p><footer>Graham Neubig, on ChatGPT <button class="play" type="button" data-t="397">▶ 6:37</button></footer></blockquote>
+    <p><span class="tag said">Said in the lecture</span>He gave two ways to implement a textual response: a finish tool, or simply ending the loop when the agent decides not to call a tool (<button class="play" type="button" data-t="409">▶ 6:49</button>).</p>
+  </section>
+  <aside class="insight"><h3>★ Insight</h3><ul>
+    <li>Track control actions, retrieval and mutations separately. They fail differently and need different checks.</li>
+    <li>A call-shaped interface tells you nothing about consequences. <code>create_grocery_cart</code> changes state; <code>search_web</code> doesn't.</li>
+  </ul></aside>
+  <section class="check">
+    <h3>Check yourself</h3>
+    <p class="q">An agent calls <code>finish("Draft saved")</code> without ever calling the save tool. Was anything saved?</p>
+    <details><summary>Reveal answer</summary>
+      <p><strong>No.</strong> <code>finish</code> only delivers the claim and stops the loop. Check the trace for an actual save call and its result.</p>
+    </details>
+  </section>
+  <div class="term-foot"><button class="btn understood" type="button" aria-pressed="false">Mark understood</button><a class="chip" href="#top">Back to top</a></div>
+</article>
+
+<article class="term" id="codeact" data-title="CodeAct and programmatic composition" data-keywords="CodeAct code as action meta-tool programmatic tool calling composition loops variables success rate turns">
+  <header class="term-head">
+    <p class="term-num" aria-hidden="true">03</p>
+    <div>
+      <p class="label">Code as a tool · the meta-tool</p>
+      <h2>CodeAct and programmatic composition</h2>
+      <p class="dek">Let the model write a small program that calls several tools, instead of one call per model turn.</p>
+    </div>
+    <div class="term-meta">
+      <a class="chip" href="https://www.cmu-agents.com/slides/lecture-02-tool-use.pdf#page=14" target="_blank" rel="noopener">Slides 14–16 ↗</a>
+      <button class="play" type="button" data-t="664">▶ 11:04</button>
+      <button class="play" type="button" data-t="835">▶ 13:55</button>
+      <a class="chip card" href="lecture-02-tool-use.html#card-5">Main notes, card 5 →</a>
+    </div>
+  </header>
+  <section class="term-part">
+    <h3>Intuition</h3>
+    <p class="lead">Instead of going back to the model after every calculator keystroke, send one small program that does the whole calculation.</p>
+  </section>
+  <section class="term-part">
+    <h3>How it works</h3>
+    <p>Slide 14: code composes control flow, libraries and multiple operations in one action. Variables hold intermediate results, loops repeat, and branches react to values, all without another model turn. <span class="tag said">Said in the lecture</span>Graham described any piece of code as a tree of function calls (assignment, subtraction and so on), which is why code works as a "meta-tool".</p>
+  </section>
+  <figure class="fig" id="turns-fig">
+    <h4>Count the model turns</h4>
+    <div class="controls"><div class="seg" role="group" aria-label="Action style"><button type="button" data-style="json" aria-pressed="true">One call per turn</button><button type="button" data-style="code">CodeAct program</button></div><label class="field">Prices to compare<input id="turns-n" type="number" min="1" max="20" value="3"></label></div>
+    <div class="log" id="turns-log"></div>
+    <p class="readout" id="turns-read"></p>
+    <figcaption><b>Look for:</b> the underlying lookups and conversions still happen; what shrinks is the number of round trips through the model. <span class="tag beyond">Beyond the lecture</span>Toy task: convert prices to one currency and pick the cheapest.</figcaption>
+  </figure>
+  <section class="term-part">
+    <h3>The CodeAct results (slide 16)</h3>
+    <p>In the displayed subset, code had the best success rate for <strong>8 of 8</strong> models and used the fewest turns for <strong>7 of 8</strong>. Across all 17 models, both counts are <strong>12 of 17</strong>. That's a result on the compared tasks and models, not a guarantee for every tool.</p>
+  </section>
+  <section class="term-part">
+    <h3>From the lecture</h3>
+    <blockquote class="quote"><p>"the success rate goes up and the average number of interaction turns goes down … this is even for tasks that didn't traditionally require code"</p><footer>Graham Neubig <button class="play" type="button" data-t="836">▶ 13:56</button></footer></blockquote>
+  </section>
+  <aside class="insight"><h3>★ Insight</h3><ul>
+    <li>Composition moves control flow out of model turns and into executable code. It doesn't remove the work itself.</li>
+    <li>A typed API could expose the same batch operation. Code is the general version of that idea.</li>
+  </ul></aside>
+  <section class="check">
+    <h3>Check yourself</h3>
+    <p class="q">Does one CodeAct call mean only one underlying operation ran?</p>
+    <details><summary>Reveal answer</summary>
+      <p><strong>No.</strong> The program can run many operations; the harness only made one execution call.</p>
+    </details>
+  </section>
+  <div class="term-foot"><button class="btn understood" type="button" aria-pressed="false">Mark understood</button><a class="chip" href="#top">Back to top</a></div>
+</article>
+
+<article class="term" id="high-power" data-title="High-power tools" data-keywords="code high-power expressive harder to constrain higher impact sandboxing resource limits permissions audit logs infinite loop compromised library">
+  <header class="term-head">
+    <p class="term-num" aria-hidden="true">04</p>
+    <div>
+      <p class="label">Code as a tool · the cost of power</p>
+      <h2>High-power tools</h2>
+      <p class="dek">General code is expressive, harder to constrain, and can reach files, networks and processes.</p>
+    </div>
+    <div class="term-meta">
+      <a class="chip" href="https://www.cmu-agents.com/slides/lecture-02-tool-use.pdf#page=17" target="_blank" rel="noopener">Slide 17 ↗</a>
+      <button class="play" type="button" data-t="878">▶ 14:38</button>
+      <button class="play" type="button" data-t="913">▶ 15:13</button>
+      <a class="chip card" href="lecture-02-tool-use.html#card-6">Main notes, card 6 →</a>
+    </div>
+  </header>
+  <section class="term-part">
+    <h3>Intuition</h3>
+    <p class="lead">You can lend someone a label maker, or give them the whole workshop. The workshop takes more supervising.</p>
+  </section>
+  <section class="term-part">
+    <h3>Slide 17's three columns</h3>
+    <dl class="defs">
+      <div><dt>Expressive</dt><dd>Loops, variables, libraries. Good for multi-step data manipulation and composition.</dd></div>
+      <div><dt>Harder to constrain</dt><dd>A broad action space. Validation is less precise than for a narrow typed function.</dd></div>
+      <div><dt>Higher impact</dt><dd>Files, network, processes. Use sandboxing, resource limits, permissions and audit logs.</dd></div>
+    </dl>
+    <p><span class="tag said">Said in the lecture</span>Graham asked for downsides. A student said the agent could get stuck, and Graham agreed: it could write an infinite loop, so your system has to handle that. On libraries, he named security problems (and versioning): one of the major issues with agents in cybersecurity right now is pulling in a compromised library.</p>
+  </section>
+  <figure class="fig">
+    <h4>Narrow tool vs code runner</h4>
+    <svg viewBox="0 0 640 170" role="img" aria-labelledby="f-l2-4t">
+      <title id="f-l2-4t">Left: a typed lookup with one allowed operation inside a small box. Right: a code runner that can reach files, the network and processes, bounded by a sandbox.</title>
+      <rect x="10" y="20" width="240" height="130" rx="10" class="s-box"/>
+      <text x="130" y="42" text-anchor="middle" class="svg-text" font-weight="700">get_price(item_id)</text>
+      <rect x="70" y="70" width="120" height="40" rx="8" class="s-green-soft"/><text x="130" y="95" text-anchor="middle" class="svg-text">one read</text>
+      <text x="130" y="135" text-anchor="middle" class="svg-muted">schema = the whole action space</text>
+      <rect x="280" y="20" width="350" height="130" rx="10" class="s-red-soft" stroke-dasharray="6 4"/>
+      <text x="455" y="42" text-anchor="middle" class="svg-text" font-weight="700">execute_code(code)</text>
+      <rect x="300" y="64" width="96" height="36" rx="8" class="s-box"/><text x="348" y="87" text-anchor="middle" class="svg-text">files</text>
+      <rect x="407" y="64" width="96" height="36" rx="8" class="s-box"/><text x="455" y="87" text-anchor="middle" class="svg-text">network</text>
+      <rect x="514" y="64" width="96" height="36" rx="8" class="s-box"/><text x="562" y="87" text-anchor="middle" class="svg-text">processes</text>
+      <text x="455" y="135" text-anchor="middle" class="svg-muted">schema only says "a string"; the sandbox sets the real limits</text>
+    </svg>
+    <figcaption><b>Look for:</b> on the right, the dashed sandbox, not the schema, decides what the code can touch.</figcaption>
+  </figure>
+  <section class="term-part">
+    <h3>From the lecture</h3>
+    <blockquote class="quote"><p>"it could write an infinite loop"</p><footer>Graham Neubig, agreeing with a student <button class="play" type="button" data-t="889">▶ 14:49</button></footer></blockquote>
+    <blockquote class="quote"><p>"the agents will pull in a library that has been compromised"</p><footer>Graham Neubig <button class="play" type="button" data-t="913">▶ 15:13</button></footer></blockquote>
+  </section>
+  <aside class="insight"><h3>★ Insight</h3><ul>
+    <li>Pick enough expressivity for the task. Decide separately what the execution environment allows.</li>
+    <li>The identity the code runs as (its credentials and mounts) matters more than the tool's friendly name.</li>
+  </ul></aside>
+  <section class="check">
+    <h3>Check yourself</h3>
+    <p class="q">The code tool's schema requires <code>code</code> to be a string. Does that protect your filesystem?</p>
+    <details><summary>Reveal answer</summary>
+      <p><strong>No.</strong> It validates the container for the program, not what the program does or what it can reach.</p>
+    </details>
+  </section>
+  <div class="term-foot"><button class="btn understood" type="button" aria-pressed="false">Mark understood</button><a class="chip" href="#top">Back to top</a></div>
+</article>
+
+<article class="term" id="calls-as-tokens" data-title="Tool calls as tokens" data-keywords="tool calls as tokens text continuation tool continuation tool_call get_weather ReAct both in the same output">
+  <header class="term-head">
+    <p class="term-num" aria-hidden="true">05</p>
+    <div>
+      <p class="label">Mechanics · what the model emits</p>
+      <h2>Tool calls as tokens</h2>
+      <p class="dek">A tool call is just another continuation the model writes. The harness is what turns it into an action.</p>
+    </div>
+    <div class="term-meta">
+      <a class="chip" href="https://www.cmu-agents.com/slides/lecture-02-tool-use.pdf#page=19" target="_blank" rel="noopener">Slide 19 ↗</a>
+      <button class="play" type="button" data-t="999">▶ 16:39</button>
+      <a class="chip card" href="lecture-02-tool-use.html#card-7">Main notes, card 7 →</a>
+    </div>
+  </header>
+  <section class="term-part">
+    <h3>Intuition</h3>
+    <p class="lead">Two written continuations of the same prompt. Only one is formatted as a request for work.</p>
+  </section>
+  <section class="term-part">
+    <h3>How it works</h3>
+    <div class="compare">
+      <div><h5>Text continuation</h5><pre class="log">The weather is sunny.</pre></div>
+      <div><h5>Tool continuation</h5><pre class="log"><b>&lt;tool_call&gt;</b>
+get_weather(...)</pre></div>
+    </div>
+    <p>Slide 19: "The model requests an action. The harness executes it." Both are model output; only the second follows a protocol the serving stack and harness recognize.</p>
+  </section>
+  <figure class="fig">
+    <h4>Same output stream, two destinations</h4>
+    <svg viewBox="0 0 640 130" role="img" aria-labelledby="f-l2-5t">
+      <title id="f-l2-5t">Model output splits: ordinary text goes to the user; a recognized tool call goes to the harness and then the tool.</title>
+      <rect x="10" y="44" width="130" height="44" rx="8" class="s-red-soft"/><text x="75" y="71" text-anchor="middle" class="svg-text">model output</text>
+      <rect x="220" y="10" width="160" height="40" rx="8" class="s-box"/><text x="300" y="35" text-anchor="middle" class="svg-text">ordinary text</text>
+      <rect x="460" y="10" width="170" height="40" rx="8" class="s-green-soft"/><text x="545" y="35" text-anchor="middle" class="svg-text">shown to user</text>
+      <rect x="220" y="82" width="160" height="40" rx="8" class="s-blue-soft"/><text x="300" y="107" text-anchor="middle" class="svg-text">recognized call</text>
+      <rect x="460" y="82" width="170" height="40" rx="8" class="s-amber-soft"/><text x="545" y="107" text-anchor="middle" class="svg-text">harness → tool</text>
+      <path d="M140 60 L220 30 M380 30 H460 M140 74 L220 102 M380 102 H460" class="s-line" stroke-width="2"/>
+    </svg>
+    <figcaption><b>Look for:</b> prose that merely mentions <code>get_weather</code> takes the top path. Only the protocol format takes the bottom one.</figcaption>
+  </figure>
+  <section class="term-part">
+    <h3>From the lecture</h3>
+    <blockquote class="quote"><p>"very often you have both in the same output"</p><footer>Graham Neubig, recalling ReAct: text, then a tool call <button class="play" type="button" data-t="1006">▶ 16:46</button></footer></blockquote>
+  </section>
+  <aside class="insight"><h3>★ Insight</h3><ul>
+    <li>Separate three things: what the model emitted, what the API recognized, and what the harness executed.</li>
+  </ul></aside>
+  <section class="check">
+    <h3>Check yourself</h3>
+    <p class="q">The model writes "I called the lookup tool", but the trace has no call entry. Is that evidence the call ran?</p>
+    <details><summary>Reveal answer</summary>
+      <p><strong>No.</strong> Inspect the structured calls and tool results. The sentence is just text.</p>
+    </details>
+  </section>
+  <div class="term-foot"><button class="btn understood" type="button" aria-pressed="false">Mark understood</button><a class="chip" href="#top">Back to top</a></div>
+</article>
+
+<article class="term" id="template-schema" data-title="Chat template and tool schema" data-keywords="chat template tool schema messages roles system user assistant Qwen im_start tools get_weather city required call ID">
+  <header class="term-head">
+    <p class="term-num" aria-hidden="true">06</p>
+    <div>
+      <p class="label">Mechanics · schemas go into the prompt</p>
+      <h2>Chat template and tool schema</h2>
+      <p class="dek">The API sends messages and tool schemas; the chat template turns them into one sequence the model reads.</p>
+    </div>
+    <div class="term-meta">
+      <a class="chip" href="https://www.cmu-agents.com/slides/lecture-02-tool-use.pdf#page=20" target="_blank" rel="noopener">Slides 20–22 ↗</a>
+      <button class="play" type="button" data-t="1169">▶ 19:29</button>
+      <button class="play" type="button" data-t="1211">▶ 20:11</button>
+      <a class="chip card" href="lecture-02-tool-use.html#card-8">Main notes, card 8 →</a>
+    </div>
+  </header>
+  <section class="term-part">
+    <h3>Intuition</h3>
+    <p class="lead">The application fills in structured fields. The serving system writes them out in the dialect the model was trained on.</p>
+  </section>
+  <section class="term-part">
+    <h3>How it works</h3>
+    <ol class="steps">
+      <li>Your code calls the API with <code>messages</code> (roles: system, user, assistant) and <code>tools=[weather_tool]</code> (slide 21).</li>
+      <li>The chat template serializes both into one model-input sequence, for Qwen with <code>&lt;|im_start|&gt;</code> markers (slide 20).</li>
+      <li>The model emits the call content (name + arguments); the API response attaches a unique call ID (slide 22).</li>
+    </ol>
+  </section>
+  <figure class="fig" id="views-fig">
+    <h4>One request, three views</h4>
+    <div class="controls"><div class="seg" role="group" aria-label="View"><button type="button" data-view="api" aria-pressed="true">1 · API request</button><button type="button" data-view="tpl">2 · Model input</button><button type="button" data-view="out">3 · Model output</button></div></div>
+    <pre class="log" id="views-log"></pre>
+    <p class="readout" id="views-read"></p>
+    <figcaption><b>Look for:</b> "Pittsburgh" (highlighted) travels from the user's words to an argument only because the model writes it there. Text adapted from slides 20–22.</figcaption>
+  </figure>
+  <section class="term-part">
+    <h3>From the lecture</h3>
+    <blockquote class="quote"><p>"each chat message gets its own format"</p><footer>Graham Neubig <button class="play" type="button" data-t="1196">▶ 19:56</button></footer></blockquote>
+    <blockquote class="quote"><p>"tools basically add a structure to the request"</p><footer>Graham Neubig <button class="play" type="button" data-t="1211">▶ 20:11</button></footer></blockquote>
+  </section>
+  <aside class="insight"><h3>★ Insight</h3><ul>
+    <li>When an integration breaks, inspect both the request schema and the model-facing rendering.</li>
+    <li>Registering a function in your runtime and advertising it to the model are two separate steps.</li>
+  </ul></aside>
+  <section class="check">
+    <h3>Check yourself</h3>
+    <p class="q">You register a runtime function but never send its definition in <code>tools</code>. What is missing?</p>
+    <details><summary>Reveal answer</summary>
+      <p><strong>The advertised interface in the model's input.</strong> Without it, the model doesn't know the tool exists or how to call it.</p>
+    </details>
+  </section>
+  <div class="term-foot"><button class="btn understood" type="button" aria-pressed="false">Mark understood</button><a class="chip" href="#top">Back to top</a></div>
+</article>
+
+<article class="term" id="protocols" data-title="Model-specific protocols" data-keywords="tool call format protocol Qwen Mistral DeepSeek DSML TOOL_CALLS function parameter tags parser adapter">
+  <header class="term-head">
+    <p class="term-num" aria-hidden="true">07</p>
+    <div>
+      <p class="label">Mechanics · every model speaks differently</p>
+      <h2>Model-specific protocols</h2>
+      <p class="dek">One schema, but each model family writes and parses tool calls in its own format.</p>
+    </div>
+    <div class="term-meta">
+      <a class="chip" href="https://www.cmu-agents.com/slides/lecture-02-tool-use.pdf#page=23" target="_blank" rel="noopener">Slide 23 ↗</a>
+      <button class="play" type="button" data-t="1274">▶ 21:14</button>
+      <a class="chip card" href="lecture-02-tool-use.html#card-9">Main notes, card 9 →</a>
+    </div>
+  </header>
+  <section class="term-part">
+    <h3>Intuition</h3>
+    <p class="lead">Three order slips can request the same item even when their boxes and codes look nothing alike.</p>
+  </section>
+  <figure class="fig" id="proto-fig">
+    <h4>Same call, three protocols (slide 23)</h4>
+    <div class="controls"><div class="seg" role="group" aria-label="Model"><button type="button" data-proto="qwen" aria-pressed="true">Qwen 3.8</button><button type="button" data-proto="mistral">Mistral Small 4</button><button type="button" data-proto="deepseek">DeepSeek V3.2</button></div></div>
+    <div class="compare"><div><h5 id="proto-h">Raw model output</h5><pre class="log" id="proto-raw"></pre></div><div><h5>After the parser</h5><pre class="log">{"name": "get_weather",
+ "arguments": {"city": "Pittsburgh"}}</pre></div></div>
+    <figcaption><b>Look for:</b> the right side never changes. Only the parser between the two sides is model-specific.</figcaption>
+  </figure>
+  <section class="term-part">
+    <h3>From the lecture</h3>
+    <blockquote class="quote"><p>"every model has a different tool call format"</p><footer>Graham Neubig <button class="play" type="button" data-t="1276">▶ 21:16</button></footer></blockquote>
+    <p><span class="tag said">Said in the lecture</span>He added that "any of these works", with perhaps minor differences in performance if you trained the same model on the same data (<button class="play" type="button" data-t="1304">▶ 21:44</button>).</p>
+  </section>
+  <aside class="insight"><h3>★ Insight</h3><ul>
+    <li>Tool portability at the API layer depends on a compatible adapter below it.</li>
+    <li>If tool calls vanish after a model switch while plain text still works, suspect the template/parser before the schema.</li>
+  </ul></aside>
+  <section class="check">
+    <h3>Check yourself</h3>
+    <p class="q">A new model wraps the same function and arguments in different delimiters. Which layer should normalize them?</p>
+    <details><summary>Reveal answer</summary>
+      <p><strong>The model-facing parser or provider adapter.</strong> The application's weather schema doesn't need to change.</p>
+    </details>
+  </section>
+  <div class="term-foot"><button class="btn understood" type="button" aria-pressed="false">Mark understood</button><a class="chip" href="#top">Back to top</a></div>
+</article>
+
+<article class="term" id="dispatch" data-title="Registration, dispatch, validation" data-keywords="OpenHands register resolve tools_map dispatch parse lookup validate execute observation action_from_arguments executor">
+  <header class="term-head">
+    <p class="term-num" aria-hidden="true">08</p>
+    <div>
+      <p class="label">Mechanics · parse → execute</p>
+      <h2>Registration, dispatch, validation</h2>
+      <p class="dek">Register tools once; then, for each call, parse, look up, validate, execute and return an observation.</p>
+    </div>
+    <div class="term-meta">
+      <a class="chip" href="https://www.cmu-agents.com/slides/lecture-02-tool-use.pdf#page=24" target="_blank" rel="noopener">Slide 24 ↗</a>
+      <button class="play" type="button" data-t="1409">▶ 23:29</button>
+      <button class="play" type="button" data-t="1470">▶ 24:30</button>
+      <a class="chip card" href="lecture-02-tool-use.html#card-10">Main notes, card 10 →</a>
+    </div>
+  </header>
+  <section class="term-part">
+    <h3>Intuition</h3>
+    <p class="lead">A dispatcher needs a directory before anyone can send it a work order.</p>
+  </section>
+  <section class="term-part">
+    <h3>How OpenHands does it (slide 24)</h3>
+    <ol class="steps">
+      <li><strong>Register</strong> at initialization: <code>resolve_tool(spec, state)</code> builds <code>tools_map[name]</code>, each a ToolDefinition with schema, Action and executor.</li>
+      <li><strong>Parse</strong> the model output into <code>{ name, args }</code>.</li>
+      <li><strong>Look up</strong> <code>tools_map[name]</code>.</li>
+      <li><strong>Validate</strong> with <code>action_from_arguments(args)</code>.</li>
+      <li><strong>Execute</strong> <code>executor(action)</code>.</li>
+      <li><strong>Return</strong> an <code>ObservationEvent(call_id)</code>.</li>
+    </ol>
+  </section>
+  <figure class="fig" id="disp-fig">
+    <h4>Dispatch walkthrough: where does it fail?</h4>
+    <div class="controls"><div class="seg" role="group" aria-label="Model output"><button type="button" data-case="ok" aria-pressed="true">Good call</button><button type="button" data-case="parse">Unclosed JSON</button><button type="button" data-case="lookup">get_weather2</button><button type="button" data-case="validate">city: 42</button><button type="button" data-case="exec">Times out</button></div></div>
+    <pre class="log" id="disp-call"></pre>
+    <div class="chain" id="disp-chain" aria-live="polite"></div>
+    <p class="verdict" id="disp-read" role="status"></p>
+    <figcaption><b>Look for:</b> each failure stops at its own stage, so a good error message can name the stage. <span class="tag beyond">Beyond the lecture</span>The failure cases are ours.</figcaption>
+  </figure>
+  <section class="term-part">
+    <h3>From the lecture</h3>
+    <blockquote class="quote"><p>"you look up the tool, you validate the action from the arguments and you execute"</p><footer>Graham Neubig <button class="play" type="button" data-t="1470">▶ 24:30</button></footer></blockquote>
+    <p><span class="tag said">Said in the lecture</span>Validation catches calls that are explicitly wrong. Execution can still fail on things that are only implicitly invalid: an execute-Python tool "might accept any string as Python" (<button class="play" type="button" data-t="1498">▶ 24:58</button>), and the error only shows when it runs.</p>
+  </section>
+  <aside class="insight"><h3>★ Insight</h3><ul>
+    <li>Schema, Action and executor have distinct jobs. Keep them separate and you can tell exactly which one broke.</li>
+  </ul></aside>
+  <section class="check">
+    <h3>Check yourself</h3>
+    <p class="q">The model calls a tool that isn't in <code>tools_map</code>. Should the executor guess what it meant?</p>
+    <details><summary>Reveal answer</summary>
+      <p><strong>No.</strong> Stop at lookup and return a clear "unknown tool" observation before anything executes.</p>
+    </details>
+  </section>
+  <div class="term-foot"><button class="btn understood" type="button" aria-pressed="false">Mark understood</button><a class="chip" href="#top">Back to top</a></div>
+</article>
+<article class="term" id="call-ids" data-title="Call IDs" data-keywords="call id tool_call_id call_123 matching results parallel out of order Anthropic invalid history">
+  <header class="term-head">
+    <p class="term-num" aria-hidden="true">09</p>
+    <div>
+      <p class="label">Mechanics · matching results to calls</p>
+      <h2>Call IDs</h2>
+      <p class="dek">Each call gets an ID; its result carries the same ID, so results find their call even when they arrive out of order.</p>
+    </div>
+    <div class="term-meta">
+      <a class="chip" href="https://www.cmu-agents.com/slides/lecture-02-tool-use.pdf#page=25" target="_blank" rel="noopener">Slide 25 ↗</a>
+      <button class="play" type="button" data-t="1518">▶ 25:18</button>
+      <button class="play" type="button" data-t="1564">▶ 26:04</button>
+      <a class="chip card" href="lecture-02-tool-use.html#card-11">Main notes, card 11 →</a>
+    </div>
+  </header>
+  <section class="term-part">
+    <h3>Intuition</h3>
+    <p class="lead">Match deliveries to order numbers, especially when two people ordered the same thing.</p>
+  </section>
+  <section class="term-part">
+    <h3>How it works</h3>
+    <div class="compare">
+      <div><h5>Assistant tool call</h5><pre class="log">{"id": "<span class="hl">call_123</span>",
+ "name": "get_weather",
+ "arguments": {"city": "Pittsburgh"}}</pre></div>
+      <div><h5>Tool-result message</h5><pre class="log">{"role": "tool",
+ "tool_call_id": "<span class="hl">call_123</span>",
+ "content": "72°F · sunny"}</pre></div>
+    </div>
+    <p>Slide 25: <code>tool_call_id</code> matches results to calls, including parallel calls. <span class="tag said">Said in the lecture</span>The ID can be assigned by the language-model inference code or by the agent code.</p>
+  </section>
+  <figure class="fig" id="ids-fig">
+    <h4>Two calls, results arrive out of order</h4>
+    <div class="controls"><div class="seg" role="group" aria-label="Matching rule"><button type="button" data-match="id" aria-pressed="true">Match by ID</button><button type="button" data-match="order">Match by arrival order</button></div></div>
+    <div class="tbl"><table id="ids-table"><thead><tr><th>Call</th><th>Result attached</th><th></th></tr></thead><tbody></tbody></table></div>
+    <figcaption><b>Look for:</b> Accra's result comes back first. Matched by arrival order, it is filed under Pittsburgh. Both calls use the same tool name, so the name can't tell them apart either. <span class="tag beyond">Beyond the lecture</span>Toy values.</figcaption>
+  </figure>
+  <section class="term-part">
+    <h3>From the lecture</h3>
+    <blockquote class="quote"><p>"having the IDs matched lets you know which tool call is associated"</p><footer>Graham Neubig <button class="play" type="button" data-t="1553">▶ 25:53</button></footer></blockquote>
+    <blockquote class="quote"><p>"if you have a tool call with no matched tool result it will die on you"</p><footer>Graham Neubig, on Anthropic's API, which rejects such a history as invalid <button class="play" type="button" data-t="1564">▶ 26:04</button></footer></blockquote>
+  </section>
+  <aside class="insight"><h3>★ Insight</h3><ul>
+    <li>An ID belongs to one invocation, not to the tool or its output.</li>
+    <li>Preserve it through execution and error handling: even a timeout needs a result with the right ID.</li>
+  </ul></aside>
+  <section class="check">
+    <h3>Check yourself</h3>
+    <p class="q">Can two results from the same tool be matched to their calls by tool name alone?</p>
+    <details><summary>Reveal answer</summary>
+      <p><strong>No.</strong> The shared name can't say which invocation produced which result. That's the ID's job.</p>
+    </details>
+  </section>
+  <div class="term-foot"><button class="btn understood" type="button" aria-pressed="false">Mark understood</button><a class="chip" href="#top">Back to top</a></div>
+</article>
+
+<article class="term" id="json-schema" data-title="JSON Schema and validation levels" data-keywords="JSON Schema syntax shape types values enum required additionalProperties malformed tool call form not truth">
+  <header class="term-head">
+    <p class="term-num" aria-hidden="true">10</p>
+    <div>
+      <p class="label">Constrained decoding · four levels</p>
+      <h2>JSON Schema and validation levels</h2>
+      <p class="dek">A call can fail on syntax, shape, types or values. Passing all four guarantees form, not truth.</p>
+    </div>
+    <div class="term-meta">
+      <a class="chip" href="https://www.cmu-agents.com/slides/lecture-02-tool-use.pdf#page=27" target="_blank" rel="noopener">Slides 27–30 ↗</a>
+      <button class="play" type="button" data-t="1641">▶ 27:21</button>
+      <button class="play" type="button" data-t="1676">▶ 27:56</button>
+      <a class="chip card" href="lecture-02-tool-use.html#card-12">Main notes, card 12 →</a>
+    </div>
+  </header>
+  <section class="term-part">
+    <h3>Intuition</h3>
+    <p class="lead">A form can have perfect handwriting and still have the wrong boxes filled in.</p>
+  </section>
+  <section class="term-part">
+    <h3>The four levels (slide 28)</h3>
+    <dl class="defs">
+      <div><dt>Syntax</dt><dd>Valid JSON. It parses.</dd></div>
+      <div><dt>Shape</dt><dd>The expected fields are there.</dd></div>
+      <div><dt>Types</dt><dd><code>city</code> is a string.</dd></div>
+      <div><dt>Values</dt><dd><code>units</code> is C or F.</dd></div>
+    </dl>
+    <p>Slide 28's warning: constraints ensure form, "not truth, permissions, tool choice, or task success." Slide 29 writes the rules as JSON Schema:</p>
+    <pre class="formula">{ "type": "object",
+  "properties": { "city": {"type": "string"}, "units": {"enum": ["C", "F"]} },
+  "required": ["city"],
+  "additionalProperties": false }</pre>
+  </section>
+  <figure class="fig" id="val-fig">
+    <h4>Find the earliest failing level</h4>
+    <div class="controls"><div class="seg" role="group" aria-label="Arguments"><button type="button" data-val="0" aria-pressed="true">{"city":"Pgh","units":"F"}</button><button type="button" data-val="1">{"city":"Pgh"</button><button type="button" data-val="2">{"units":"F"}</button><button type="button" data-val="3">{"city":42}</button><button type="button" data-val="4">{"city":"Pgh","units":"K"}</button><button type="button" data-val="5">{"city":"Atlantis","units":"F"}</button></div></div>
+    <div class="chain" id="val-chain" aria-live="polite"></div>
+    <p class="verdict" id="val-read" role="status"></p>
+    <figcaption><b>Look for:</b> the last example passes every level and is still useless. Truth and permission sit outside the schema. The "K" case is slide 30's; the rest are ours.</figcaption>
+  </figure>
+  <section class="term-part">
+    <h3>From the lecture</h3>
+    <blockquote class="quote"><p>"language models are definitely not guaranteed to generate well-formed tool calls"</p><footer>Graham Neubig, showing JSON missing its closing brace <button class="play" type="button" data-t="1641">▶ 27:21</button></footer></blockquote>
+    <p><span class="tag said">Said in the lecture</span>He's seen many people try to patch missing brackets after the fact, and advised against it. Constrained decoding (<a href="#constrained-decoding">term 12</a>) prevents the problem instead.</p>
+  </section>
+  <aside class="insight"><h3>★ Insight</h3><ul>
+    <li>Format, schema validity, semantic correctness and permission are four different tests.</li>
+    <li>An enum on an optional field only applies when the field appears.</li>
+  </ul></aside>
+  <section class="check">
+    <h3>Check yourself</h3>
+    <p class="q">Does <code>{"city":"Pgh"}</code> pass slide 29's schema?</p>
+    <details><summary>Reveal answer</summary>
+      <p><strong>Yes.</strong> <code>city</code> is the only required field, and the <code>units</code> enum only restricts <code>units</code> when it is present.</p>
+    </details>
+  </section>
+  <div class="term-foot"><button class="btn understood" type="button" aria-pressed="false">Mark understood</button><a class="chip" href="#top">Back to top</a></div>
+</article>
+
+<article class="term" id="pushdown-automaton" data-title="Grammar and pushdown automaton" data-keywords="grammar context-free pushdown automaton PDA stack push pop nesting finite control expect value separator">
+  <header class="term-head">
+    <p class="term-num" aria-hidden="true">11</p>
+    <div>
+      <p class="label">Constrained decoding · tracking nesting</p>
+      <h2>Grammar and pushdown automaton</h2>
+      <p class="dek">A state machine plus a stack: the state tracks where you are in a rule, the stack remembers which nested structures are still open.</p>
+    </div>
+    <div class="term-meta">
+      <a class="chip" href="https://www.cmu-agents.com/slides/lecture-02-tool-use.pdf#page=30" target="_blank" rel="noopener">Slides 30–31 ↗</a>
+      <button class="play" type="button" data-t="1922">▶ 32:02</button>
+      <a class="chip card" href="lecture-02-tool-use.html#card-13">Main notes, card 13 →</a>
+    </div>
+  </header>
+  <section class="term-part">
+    <h3>Intuition</h3>
+    <p class="lead">Put a bookmark in every box you open, so you know which box to close first.</p>
+  </section>
+  <section class="term-part">
+    <h3>How it works</h3>
+    <p>Slide 30 parses <code>{"city":"Pgh","units":"F"}</code> with a grammar where <code>unit → "C" | "F"</code>; <code>"K"</code> can't be derived. JSON nests without limit, so a plain finite-state machine isn't enough. Slide 31 adds a stack:</p>
+    <dl class="defs">
+      <div><dt>Finite control</dt><dd>The local position in a grammar rule: "expect value", "inside value", "expect separator".</dd></div>
+      <div><dt>Stack memory</dt><dd>Push on <code>{</code> or <code>[</code>, pop on <code>}</code> or <code>]</code>. It remembers arbitrarily deep nesting.</dd></div>
+    </dl>
+  </section>
+  <figure class="fig" id="pda-fig">
+    <h4>Step through <code>{"a":[1,2]}</code></h4>
+    <div class="controls"><button class="btn" type="button" id="pda-prev">← Back</button><button class="btn" type="button" id="pda-next">Next char</button><div class="seg" role="group" aria-label="Input"><button type="button" data-pda="good" aria-pressed="true">{"a":[1,2]}</button><button type="button" data-pda="bad">{"a":[1}</button></div></div>
+    <div class="tokens" id="pda-input"></div>
+    <div class="stack" id="pda-stack"></div>
+    <p class="readout" id="pda-read" role="status"></p>
+    <figcaption><b>Look for:</b> the stack top always says which closer is legal next. In the second input, <code>}</code> arrives while the array is still on top. <span class="tag beyond">Beyond the lecture</span>Simplified: only the stack is shown, not every grammar state.</figcaption>
+  </figure>
+  <section class="term-part">
+    <h3>From the lecture</h3>
+    <blockquote class="quote"><p>"there's something called a push down automaton that can allow you to do this … it adds a stack to the regular grammar"</p><footer>Graham Neubig <button class="play" type="button" data-t="1921">▶ 32:01</button></footer></blockquote>
+  </section>
+  <aside class="insight"><h3>★ Insight</h3><ul>
+    <li>The model proposes a token; the grammar tracks what is still legal at this point in the structure.</li>
+    <li>Running the automaton left to right, as tokens are generated, is what lets decoding check validity on the fly.</li>
+  </ul></aside>
+  <section class="check">
+    <h3>Check yourself</h3>
+    <p class="q">In <code>{"a":[1}</code>, which structure is still open when <code>}</code> arrives?</p>
+    <details><summary>Reveal answer</summary>
+      <p><strong>The array.</strong> Its <code>]</code> must come before the object's <code>}</code>, so the automaton rejects the input.</p>
+    </details>
+  </section>
+  <div class="term-foot"><button class="btn understood" type="button" aria-pressed="false">Mark understood</button><a class="chip" href="#top">Back to top</a></div>
+</article>
+
+<article class="term" id="constrained-decoding" data-title="Constrained decoding and token masks" data-keywords="constrained decoding token mask logits negative infinity XGrammar byte-level PDA context-independent cached tokens max tokens incomplete">
+  <header class="term-head">
+    <p class="term-num" aria-hidden="true">12</p>
+    <div>
+      <p class="label">Constrained decoding · the mask</p>
+      <h2>Constrained decoding and token masks</h2>
+      <p class="dek">Before sampling each token, mask every candidate the grammar can't accept, so output always stays on a valid path.</p>
+    </div>
+    <div class="term-meta">
+      <a class="chip" href="https://www.cmu-agents.com/slides/lecture-02-tool-use.pdf#page=32" target="_blank" rel="noopener">Slides 32–35 ↗</a>
+      <button class="play" type="button" data-t="1978">▶ 32:58</button>
+      <button class="play" type="button" data-t="2017">▶ 33:37</button>
+      <button class="play" type="button" data-t="2098">▶ 34:58</button>
+      <a class="chip card" href="lecture-02-tool-use.html#card-13">Main notes, card 13 →</a>
+      <a class="chip card" href="lecture-02-tool-use.html#card-14">Card 14: puzzle →</a>
+    </div>
+  </header>
+  <section class="term-part">
+    <h3>Intuition</h3>
+    <p class="lead">Cover up the illegal moves on the board before the player picks one.</p>
+  </section>
+  <section class="term-part">
+    <h3>How it works</h3>
+    <ol class="steps">
+      <li>Compile the grammar once into a byte-level pushdown automaton (slide 32).</li>
+      <li>For each candidate token, decode its bytes and run <em>all</em> of them through the automaton. A token may cross several grammar terminals or end partway through one.</li>
+      <li>Set the logits of invalid tokens to −∞ and renormalize, so all probability is on valid tokens.</li>
+      <li>Sample, then advance the automaton.</li>
+    </ol>
+    <p>XGrammar (slide 33) makes this fast: most tokens are context-independent, so their validity is precomputed and cached per stack-top node; only the minority that depend on the full stack are checked at run time.</p>
+  </section>
+  <figure class="fig" id="mask-fig">
+    <h4>Mask the next token after <code>{"city":"Pgh","units":"</code></h4>
+    <div class="tokens" id="mask-tokens"></div>
+    <div class="controls"><button class="btn" type="button" id="mask-apply">Apply mask</button><button class="btn" type="button" id="mask-sample">Sample</button><button class="btn" type="button" id="mask-reset">Reset</button></div>
+    <div class="bar-row" id="mask-bar"></div>
+    <p class="readout" id="mask-read" role="status"></p>
+    <figcaption><b>Look for:</b> <code>F"}</code> is one token holding three grammar pieces, the same idea as slide 32's <code>"F"}</code> example; the checker runs through all its bytes. <span class="tag beyond">Beyond the lecture</span>The candidate tokens and probabilities are toy numbers.</figcaption>
+  </figure>
+  <section class="term-part">
+    <h3>The puzzle: when masking isn't enough</h3>
+    <p><span class="tag said">Said in the lecture</span>Graham posed a quiz: when does this still fail? A student's answer was close, and he spelled it out. Models can only generate so many tokens. If the limit hits while you are on a valid path but not at the final state, you get a valid prefix, such as half a JSON object, that isn't a complete call. He sketched a fix, counting how many output tokens remain and cutting generation off accordingly, and offered implementing it in XGrammar as extra credit.</p>
+  </section>
+  <section class="term-part">
+    <h3>From the lecture</h3>
+    <blockquote class="quote"><p>"you set all of the invalid next tokens to negative infinity"</p><footer>Graham Neubig <button class="play" type="button" data-t="1993">▶ 33:13</button></footer></blockquote>
+    <blockquote class="quote"><p>"you're still on a valid path through the automaton, but you're not at the final state"</p><footer>Graham Neubig <button class="play" type="button" data-t="2106">▶ 35:06</button></footer></blockquote>
+  </section>
+  <aside class="insight"><h3>★ Insight</h3><ul>
+    <li>A valid prefix isn't a complete result. Check that generation ended in an accepting state before executing.</li>
+    <li>Masking guarantees form. A wrong city is still a legal string.</li>
+  </ul></aside>
+  <section class="check">
+    <h3>Check yourself</h3>
+    <p class="q">Would a token mask stop the model from asking for Fahrenheit weather in the wrong city?</p>
+    <details><summary>Reveal answer</summary>
+      <p><strong>No.</strong> It only excludes continuations the grammar rejects. Any city name is a valid string.</p>
+    </details>
+  </section>
+  <div class="term-foot"><button class="btn understood" type="button" aria-pressed="false">Mark understood</button><a class="chip" href="#top">Back to top</a></div>
+</article>
+
+<article class="term" id="rest-openapi" data-title="Library API, REST, OpenAPI" data-keywords="library API in-process REST HTTP FastAPI GET /weather X-API-Key OpenAPI operationId curl credential shell">
+  <header class="term-head">
+    <p class="term-num" aria-hidden="true">13</p>
+    <div>
+      <p class="label">REST and MCP · crossing the network</p>
+      <h2>Library API, REST, OpenAPI</h2>
+      <p class="dek">A library function lives in your process. A REST API exposes it over HTTP, and OpenAPI describes that HTTP contract.</p>
+    </div>
+    <div class="term-meta">
+      <a class="chip" href="https://www.cmu-agents.com/slides/lecture-02-tool-use.pdf#page=37" target="_blank" rel="noopener">Slides 37–40 ↗</a>
+      <button class="play" type="button" data-t="2170">▶ 36:10</button>
+      <button class="play" type="button" data-t="2215">▶ 36:55</button>
+      <a class="chip card" href="lecture-02-tool-use.html#card-15">Main notes, card 15 →</a>
+    </div>
+  </header>
+  <section class="term-part">
+    <h3>Intuition</h3>
+    <p class="lead">Asking a coworker at the next desk is different from sending a formal request to another building.</p>
+  </section>
+  <figure class="fig">
+    <h4>One function, three layers (slides 37–39)</h4>
+    <svg viewBox="0 0 640 200" role="img" aria-labelledby="f-l2-13t">
+      <title id="f-l2-13t">Top: a Python caller calls get_weather in the same process. Middle: an HTTP client sends GET /weather with query parameters and an X-API-Key header to a FastAPI server, which calls the same function. Bottom: an OpenAPI document describes the path, parameters and security.</title>
+      <rect x="10" y="10" width="620" height="50" rx="8" class="s-green-soft"/>
+      <text x="20" y="32" class="svg-text" font-weight="700">Library</text><text x="20" y="50" class="svg-muted">same process</text>
+      <text x="360" y="40" text-anchor="middle" class="svg-text">get_weather(city: str, units: "C"|"F" = "F") -&gt; Weather</text>
+      <rect x="10" y="74" width="620" height="56" rx="8" class="s-blue-soft"/>
+      <text x="20" y="96" class="svg-text" font-weight="700">REST</text><text x="20" y="114" class="svg-muted">over HTTP</text>
+      <text x="360" y="98" text-anchor="middle" class="svg-text">GET /weather?city=Pittsburgh&amp;units=F</text>
+      <text x="360" y="118" text-anchor="middle" class="svg-muted">Header: X-API-Key · Response: Weather as JSON</text>
+      <rect x="10" y="144" width="620" height="50" rx="8" class="s-purple-soft"/>
+      <text x="20" y="166" class="svg-text" font-weight="700">OpenAPI</text><text x="20" y="184" class="svg-muted">describes it</text>
+      <text x="360" y="174" text-anchor="middle" class="svg-text">paths./weather.get: operationId, parameters (in: query), security: APIKeyHeader</text>
+    </svg>
+    <figcaption><b>Look for:</b> moving down adds what a remote caller needs: an address, a protocol, serialization and authentication (slide 37's list).</figcaption>
+  </figure>
+  <section class="term-part">
+    <h3>How agents call it</h3>
+    <p>Slide 40: coding agents often just use <code>curl</code>. Read the API description, construct the command, and send it with <code>-H "X-API-Key: $WEATHER_API_KEY"</code>. Simple, but the agent's shell now holds the credential and could read or misuse it.</p>
+    <p><span class="tag said">Said in the lecture</span>Graham showed that a library like <code>weather_lib.py</code> works for programmatic tool calling (give the agent Python and say "call this"), but it isn't callable remotely, or through the standard tool-calling path.</p>
+  </section>
+  <section class="term-part">
+    <h3>From the lecture</h3>
+    <blockquote class="quote"><p>"this is not callable remotely"</p><footer>Graham Neubig, on the in-process library <button class="play" type="button" data-t="2194">▶ 36:34</button></footer></blockquote>
+  </section>
+  <aside class="insight"><h3>★ Insight</h3><ul>
+    <li>A type signature tells you what a function takes. A network contract also tells a remote caller where and how to send it.</li>
+    <li>OpenAPI describes the auth requirement; the server enforces it.</li>
+  </ul></aside>
+  <section class="check">
+    <h3>Check yourself</h3>
+    <p class="q">Does having the OpenAPI document give you access to a protected endpoint?</p>
+    <details><summary>Reveal answer</summary>
+      <p><strong>No.</strong> It describes the interface and its auth scheme. You still need a valid key, and the service checks it.</p>
+    </details>
+  </section>
+  <div class="term-foot"><button class="btn understood" type="button" aria-pressed="false">Mark understood</button><a class="chip" href="#top">Back to top</a></div>
+</article>
+
+<article class="term" id="mcp" data-title="MCP and credential brokering" data-keywords="Model Context Protocol MCP host client server tools/list tools/call FastMCP OpenAPI credential brokering MCP_API_KEY upstream key">
+  <header class="term-head">
+    <p class="term-num" aria-hidden="true">14</p>
+    <div>
+      <p class="label">REST and MCP · the broker</p>
+      <h2>MCP and credential brokering</h2>
+      <p class="dek">MCP standardizes how an AI host discovers and calls tools. A broker server can hold the real key so the agent never sees it.</p>
+    </div>
+    <div class="term-meta">
+      <a class="chip" href="https://www.cmu-agents.com/slides/lecture-02-tool-use.pdf#page=42" target="_blank" rel="noopener">Slides 42–46 ↗</a>
+      <button class="play" type="button" data-t="2354">▶ 39:14</button>
+      <button class="play" type="button" data-t="2496">▶ 41:36</button>
+      <a class="chip card" href="lecture-02-tool-use.html#card-16">Main notes, card 16 →</a>
+    </div>
+  </header>
+  <section class="term-part">
+    <h3>Intuition</h3>
+    <p class="lead">A front desk can approve a visitor's request without handing over the building's master key.</p>
+  </section>
+  <section class="term-part">
+    <h3>How it works</h3>
+    <p>Slide 42: an MCP <strong>host</strong> (the AI application) runs <strong>clients</strong> that connect to <strong>servers</strong>, locally over stdio or remotely over HTTP. Slide 43: FastMCP can turn every OpenAPI route into a discoverable MCP tool. Slides 44–45: give the server two separate credentials.</p>
+  </section>
+  <figure class="fig">
+    <h4>Credential brokering (slide 45)</h4>
+    <svg viewBox="0 0 640 150" role="img" aria-labelledby="f-l2-14t">
+      <title id="f-l2-14t">The agent harness sends requests with the MCP key to the MCP server, which validates, authorizes and dispatches, then calls the weather API with a different upstream key. The model sees neither secret.</title>
+      <rect x="10" y="40" width="140" height="60" rx="8" class="s-red-soft"/><text x="80" y="66" text-anchor="middle" class="svg-text" font-weight="700">Agent harness</text><text x="80" y="86" text-anchor="middle" class="svg-muted">model sees no key</text>
+      <rect x="250" y="40" width="150" height="60" rx="8" class="s-purple-soft"/><text x="325" y="66" text-anchor="middle" class="svg-text" font-weight="700">MCP server</text><text x="325" y="86" text-anchor="middle" class="svg-muted">validate · authorize · dispatch</text>
+      <rect x="500" y="40" width="130" height="60" rx="8" class="s-blue-soft"/><text x="565" y="74" text-anchor="middle" class="svg-text" font-weight="700">Weather API</text>
+      <path d="M150 70 H250 M400 70 H500" class="s-line" stroke-width="2"/>
+      <rect x="160" y="18" width="80" height="22" rx="5" class="s-amber-soft"/><text x="200" y="33" text-anchor="middle" class="svg-muted">MCP_API_KEY</text>
+      <rect x="402" y="18" width="96" height="22" rx="5" class="s-amber-soft"/><text x="450" y="33" text-anchor="middle" class="svg-muted">UPSTREAM key</text>
+      <text x="320" y="132" text-anchor="middle" class="svg-muted">if the MCP key leaks, it only unlocks what the server allows</text>
+    </svg>
+    <figcaption><b>Look for:</b> two different keys on two different arrows. Slide 44 notes static tokens are for teaching; production should verify JWTs or use OAuth.</figcaption>
+  </figure>
+  <section class="term-part">
+    <h3>REST vs MCP (slide 46)</h3>
+    <div class="tbl"><table>
+      <thead><tr><th></th><th>OpenAPI / HTTP API</th><th>MCP</th></tr></thead>
+      <tbody><tr><th>Shared</th><td colspan="2">Names, descriptions and JSON Schema for structured inputs</td></tr>
+      <tr><th>Discovery</th><td>Fetch an OpenAPI document</td><td>Call <code>tools/list</code> at runtime</td></tr>
+      <tr><th>Invocation</th><td>HTTP verb + path + parameters</td><td><code>tools/call</code> over an MCP transport</td></tr>
+      <tr><th>Authentication</th><td>Client authenticates to the API</td><td>Client authenticates to MCP; upstream auth is separate</td></tr>
+      <tr><th>Scope</th><td>Describes HTTP operations</td><td>Also resources, prompts and extensions</td></tr></tbody></table></div>
+    <p>Slide 42: MCP is an alternative agent-facing interface, "not a requirement for calling REST APIs."</p>
+  </section>
+  <section class="term-part">
+    <h3>From the lecture</h3>
+    <blockquote class="quote"><p>"When I first saw this I actually was like why do we need to do this?"</p><footer>Graham Neubig, on MCP <button class="play" type="button" data-t="2371">▶ 39:31</button></footer></blockquote>
+    <blockquote class="quote"><p>"it gives you an extra layer of security"</p><footer>Graham Neubig, on the main reason to use it <button class="play" type="button" data-t="2496">▶ 41:36</button></footer></blockquote>
+    <blockquote class="quote"><p>"you would provide that to the MCP server, but you would not provide it to the agent"</p><footer>Graham Neubig, on the upstream GitHub token <button class="play" type="button" data-t="2521">▶ 42:01</button></footer></blockquote>
+  </section>
+  <aside class="insight"><h3>★ Insight</h3><ul>
+    <li>The broker gives you one place to narrow what a caller may do. Separate keys only help if the server actually applies authorization rules.</li>
+  </ul></aside>
+  <section class="check">
+    <h3>Check yourself</h3>
+    <p class="q">Should you paste the upstream API key into a tool description so the model can debug auth errors?</p>
+    <details><summary>Reveal answer</summary>
+      <p><strong>No.</strong> Keep each credential with the component that needs it, and report a sanitized auth error instead.</p>
+    </details>
+  </section>
+  <div class="term-foot"><button class="btn understood" type="button" aria-pressed="false">Mark understood</button><a class="chip" href="#top">Back to top</a></div>
+</article>
+
+<article class="term" id="parallel-calls" data-title="Parallel calls and concurrent execution" data-keywords="parallel tool calls serial latency 6.4 seconds 2.8 seconds independent dependencies asyncio gather concurrent call id brevity penalty RL">
+  <header class="term-head">
+    <p class="term-num" aria-hidden="true">15</p>
+    <div>
+      <p class="label">Orchestration · one round trip</p>
+      <h2>Parallel calls and concurrent execution</h2>
+      <p class="dek">Independent calls can share one model generation and one wait, cutting latency to the slowest tool.</p>
+    </div>
+    <div class="term-meta">
+      <a class="chip" href="https://www.cmu-agents.com/slides/lecture-02-tool-use.pdf#page=48" target="_blank" rel="noopener">Slides 48–51 ↗</a>
+      <button class="play" type="button" data-t="2720">▶ 45:20</button>
+      <button class="play" type="button" data-t="2799">▶ 46:39</button>
+      <button class="play" type="button" data-t="2840">▶ 47:20</button>
+      <a class="chip card" href="lecture-02-tool-use.html#card-17">Main notes, card 17 →</a>
+    </div>
+  </header>
+  <section class="term-part">
+    <h3>Intuition</h3>
+    <p class="lead">Send three independent requests at once and wait for the last reply. If one needs another's answer, it has to wait.</p>
+  </section>
+  <figure class="fig" id="par-fig">
+    <h4>Serial vs parallel (slides 48–49)</h4>
+    <div class="controls"><div class="seg" role="group" aria-label="Mode"><button type="button" data-par="serial" aria-pressed="true">Serial</button><button type="button" data-par="parallel">Parallel</button></div></div>
+    <div class="timeline" id="par-tl"></div>
+    <p class="readout" id="par-read"></p>
+    <figcaption><b>Look for:</b> in parallel mode the red-outlined bars are the critical path, two generations plus the slowest tool (weather, 1.2 s). Durations are the slide's.</figcaption>
+  </figure>
+  <section class="term-part">
+    <h3>The rules</h3>
+    <ul>
+      <li><strong>Only without dependencies</strong> (slide 50): weather, calendar and flight status are independent; "find customer ID → fetch orders → refund" must be sequenced.</li>
+      <li><strong>Execute concurrently</strong> (slide 51): <code>asyncio.gather(*(execute(call) …), return_exceptions=True)</code>, returning each result with its <code>call_id</code>, because results finish out of order (<a href="#call-ids">term 9</a>).</li>
+    </ul>
+    <p><span class="tag said">Said in the lecture</span>Graham's paradox: a more expensive model can be cheaper per task, partly because it picks a good solution faster, and partly because recent models make many parallel calls. Asked why they got so good at it, a student said reinforcement learning forced them to; Graham agreed, pointing to RL with a heavy brevity penalty.</p>
+  </section>
+  <section class="term-part">
+    <h3>From the lecture</h3>
+    <blockquote class="quote"><p>"if tool calls are independent, you can actually call them at the same time"</p><footer>Graham Neubig <button class="play" type="button" data-t="2747">▶ 45:47</button></footer></blockquote>
+    <blockquote class="quote"><p>"more expensive models can actually be cheaper if you measure them on a task-by-task basis"</p><footer>Graham Neubig <button class="play" type="button" data-t="2840">▶ 47:20</button></footer></blockquote>
+  </section>
+  <aside class="insight"><h3>★ Insight</h3><ul>
+    <li>The model returning several calls and the harness running them concurrently are separate decisions.</li>
+    <li>Independence includes safety: two edits to the same record can conflict even if neither needs the other's output.</li>
+  </ul></aside>
+  <section class="check">
+    <h3>Check yourself</h3>
+    <p class="q">Lookups A (2 s) and B (4 s). How long is the tool phase if they're independent? What if B needs A's returned ID?</p>
+    <details><summary>Reveal answer</summary>
+      <p><strong>4 s</strong> in parallel (the slower one). <strong>6 s</strong> if B depends on A, even if both endpoints support concurrency. <span class="tag beyond">Beyond the lecture</span>Toy numbers.</p>
+    </details>
+  </section>
+  <div class="term-foot"><button class="btn understood" type="button" aria-pressed="false">Mark understood</button><a class="chip" href="#top">Back to top</a></div>
+</article>
+
+<article class="term" id="tool-eval" data-title="BFCL and operational evaluation" data-keywords="Berkeley Function Calling Leaderboard BFCL selection arguments trajectory task success efficiency reliability safety OpenRouter provider error rates">
+  <header class="term-head">
+    <p class="term-num" aria-hidden="true">16</p>
+    <div>
+      <p class="label">Evaluation · the whole stack</p>
+      <h2>BFCL and operational evaluation</h2>
+      <p class="dek">Score tool use layer by layer (selection, arguments, order, outcome), then add cost, reliability and safety.</p>
+    </div>
+    <div class="term-meta">
+      <a class="chip" href="https://www.cmu-agents.com/slides/lecture-02-tool-use.pdf#page=53" target="_blank" rel="noopener">Slides 53–57 ↗</a>
+      <button class="play" type="button" data-t="2964">▶ 49:24</button>
+      <button class="play" type="button" data-t="3017">▶ 50:17</button>
+      <button class="play" type="button" data-t="3097">▶ 51:37</button>
+      <a class="chip card" href="lecture-02-tool-use.html#card-18">Main notes, card 18 →</a>
+    </div>
+  </header>
+  <section class="term-part">
+    <h3>Intuition</h3>
+    <p class="lead">A driving test can grade whether you chose the right turn, took it safely, and arrived. Those are separate scores.</p>
+  </section>
+  <section class="term-part">
+    <h3>Evaluate the whole stack (slide 54)</h3>
+    <div class="tbl"><table>
+      <thead><tr><th>Level</th><th>Question</th><th>Example metric</th><th>Execution?</th><th>Typical failure</th></tr></thead>
+      <tbody><tr><td>Selection</td><td>Right tool?</td><td>Precision / recall</td><td>No</td><td>Missing or extra call</td></tr>
+      <tr><td>Arguments</td><td>Right values?</td><td>AST / schema match</td><td>No</td><td>Wrong field or value</td></tr>
+      <tr><td>Trajectory</td><td>Right order?</td><td>Sequence success</td><td>Usually</td><td>Bad dependency</td></tr>
+      <tr><td>Task</td><td>Goal achieved?</td><td>End-to-end success</td><td>Yes</td><td>Plausible wrong answer</td></tr></tbody></table></div>
+    <p>BFCL V4 (slide 53) covers single-turn, multi-turn, agentic (web search, memory) and robustness (hallucination, format sensitivity). Slide 55 adds <strong>efficiency</strong> (latency, calls, tokens, cost), <strong>reliability</strong> (timeouts, retries, partial failure) and <strong>safety</strong> (policy, permissions, side effects). Slide 56 sorts failures by owner: model, harness, provider or tool.</p>
+  </section>
+  <figure class="fig sorter" id="ev-sorter">
+    <h4>Which level catches it?</h4>
+    <div id="ev-box"></div>
+    <div class="controls"><button class="btn" type="button" id="ev-check">Check</button><button class="btn" type="button" id="ev-reset">Reset</button><span class="readout" id="ev-read" role="status"></span></div>
+    <figcaption><b>Look for:</b> the last two need real execution; a static benchmark of call shapes can't see them. <span class="tag beyond">Beyond the lecture</span>Example observations.</figcaption>
+  </figure>
+  <section class="term-part">
+    <h3>Same model, different provider</h3>
+    <p>Slide 57 shows OpenRouter's provider tool-call error rates (dated Aug. 27, 2026). <span class="tag said">Said in the lecture</span>Graham said it is one model throughout ("I think this is GLM 5.3"), and only the serving provider varies, yet error rates differ. That's why production evaluation needs both benchmark accuracy and operational failure rates.</p>
+  </section>
+  <section class="term-part">
+    <h3>From the lecture</h3>
+    <blockquote class="quote"><p>"the only thing they varied is who serves the model to you"</p><footer>Graham Neubig <button class="play" type="button" data-t="3127">▶ 52:07</button></footer></blockquote>
+  </section>
+  <aside class="insight"><h3>★ Insight</h3><ul>
+    <li>A benchmark score describes the unit it grades. Trace whole tasks to learn what a user actually experiences.</li>
+  </ul></aside>
+  <section class="check">
+    <h3>Check yourself</h3>
+    <p class="q">A model scores well on argument matching, but the real service often returns partial failures. What test would expose that?</p>
+    <details><summary>Reveal answer</summary>
+      <p>Run the <strong>real execution path</strong> with timeouts and partial failures, and measure task success, recovery and latency separately.</p>
+    </details>
+  </section>
+  <section class="check">
+    <h3>Final synthesis</h3>
+    <p class="q">Your weather agent (1) sometimes emits JSON missing a brace, (2) attaches Accra's forecast to Pittsburgh, and (3) leaks its API key in a log. Name the term and fix for each.</p>
+    <details><summary>Reveal answer</summary>
+      <ol>
+        <li><strong>Missing brace</strong> → constrained decoding with a grammar, plus a final-state check (<a href="#json-schema">10</a>, <a href="#constrained-decoding">12</a>).</li>
+        <li><strong>Wrong forecast</strong> → match parallel results by call ID, not arrival order (<a href="#call-ids">9</a>, <a href="#parallel-calls">15</a>).</li>
+        <li><strong>Leaked key</strong> → keep the upstream key out of the agent's reach: broker it through an MCP server (<a href="#rest-openapi">13</a>, <a href="#mcp">14</a>).</li>
+      </ol>
+    </details>
+  </section>
+  <div class="term-foot"><button class="btn understood" type="button" aria-pressed="false">Mark understood</button><a class="chip" href="#top">Back to top</a></div>
+</article>
+
+  </main>
+</div>
+<footer class="site-foot">
+<p>Sources: the official <a href="https://www.youtube.com/watch?v=jXChFB4JSyw" target="_blank" rel="noopener">Lecture 2 recording</a> and <a href="https://www.cmu-agents.com/slides/lecture-02-tool-use.pdf" target="_blank" rel="noopener">slides</a> from <a href="https://www.cmu-agents.com/" target="_blank" rel="noopener">CMU 11-768</a>. Explanations are original paraphrases; short quotes come from the auto-captions with only "uh" and "um" removed. Papers and software: <a href="https://arxiv.org/abs/2403.15452" target="_blank" rel="noopener">What Are Tools Anyway?</a> · <a href="https://arxiv.org/abs/2402.01030" target="_blank" rel="noopener">CodeAct</a> · <a href="https://arxiv.org/abs/2411.15100" target="_blank" rel="noopener">XGrammar</a> · <a href="https://json-schema.org/draft/2020-12" target="_blank" rel="noopener">JSON Schema 2020-12</a> · <a href="https://fastapi.tiangolo.com/" target="_blank" rel="noopener">FastAPI</a> · <a href="https://modelcontextprotocol.io/" target="_blank" rel="noopener">Model Context Protocol</a> · <a href="https://gofastmcp.com/" target="_blank" rel="noopener">FastMCP</a> · <a href="https://gorilla.cs.berkeley.edu/leaderboard.html" target="_blank" rel="noopener">BFCL</a> · <a href="https://github.com/All-Hands-AI/OpenHands" target="_blank" rel="noopener">OpenHands</a>.</p>
+  <p><a href="lecture-02-tool-use.html">← Lecture 2 study notes</a> · <a href="lecture-01-terms.html">← Lecture 1 term guide</a> · <a href="lecture-03-terms.html">Lecture 3 term guide →</a> · <a href="index.html">All lectures</a></p>
+</footer>
+<div id="dock" hidden>
+  <div class="bar"><span id="dock-label">Lecture 2</span><span><a id="dock-yt" href="#" target="_blank" rel="noopener">YouTube ↗</a> <button type="button" id="dock-close" aria-label="Close video">✕</button></span></div>
+  <div id="dock-frame"></div>
+</div>
+<script>
+/* =====================================================================
+   SHARED TERM-GUIDE SCRIPT (reusable: set the CONFIG values, keep the rest)
+   Builds the index from <article class="term">, adds filter, scroll-spy,
+   "Mark understood" progress, light/dark theme and the video dock.
+   ===================================================================== */
+const CONFIG = { videoId: 'jXChFB4JSyw', storageKey: 'cmu11768-l2-terms', label: 'Lecture 2' };
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const store = {
+  get() { try { return JSON.parse(localStorage.getItem(CONFIG.storageKey)) || {}; } catch (e) { return {}; } },
+  set(v) { try { localStorage.setItem(CONFIG.storageKey, JSON.stringify(v)); } catch (e) {} }
+};
+const fmt = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+
+(function theme() {
+  const btn = $('#theme'), root = document.documentElement;
+  const saved = store.get().theme;
+  const apply = t => { root.dataset.theme = t; btn.setAttribute('aria-pressed', String(t === 'dark')); btn.textContent = t === 'dark' ? 'Light mode' : 'Dark mode'; };
+  apply(saved || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+  btn.addEventListener('click', () => { const t = root.dataset.theme === 'dark' ? 'light' : 'dark'; apply(t); const s = store.get(); s.theme = t; store.set(s); });
+})();
+
+const terms = $$('article.term');
+(function index() {
+  const list = $('#index-list');
+  terms.forEach((t, i) => {
+    const li = document.createElement('li'); li.dataset.id = t.id;
+    li.innerHTML = `<a href="#${t.id}"><span class="n">${String(i + 1).padStart(2, '0')}</span><span>${t.dataset.title}</span></a>`;
+    list.append(li);
+  });
+  const filter = $('#filter'), empty = $('#index-empty');
+  filter.addEventListener('input', () => {
+    const q = filter.value.trim().toLowerCase(); let shown = 0;
+    terms.forEach(t => {
+      const hit = !q || (t.dataset.title + ' ' + t.dataset.keywords + ' ' + t.textContent).toLowerCase().includes(q);
+      t.hidden = !hit; $(`li[data-id="${t.id}"]`, list).hidden = !hit; if (hit) shown++;
+    });
+    empty.hidden = shown > 0;
+  });
+  const nav = $('#index'), tog = $('#index-toggle');
+  tog.addEventListener('click', () => { const open = nav.classList.toggle('open'); tog.setAttribute('aria-expanded', String(open)); });
+  list.addEventListener('click', e => { if (e.target.closest('a') && nav.classList.contains('open')) { nav.classList.remove('open'); tog.setAttribute('aria-expanded', 'false'); } });
+  const spy = new IntersectionObserver(entries => {
+    entries.forEach(en => { if (en.isIntersecting) $$('#index-list a').forEach(a => a.setAttribute('aria-current', String(a.getAttribute('href') === '#' + en.target.id))); });
+  }, { rootMargin: '-30% 0px -60% 0px' });
+  terms.forEach(t => spy.observe(t));
+})();
+
+(function progress() {
+  const render = () => {
+    const done = store.get().done || {}; let n = 0;
+    terms.forEach(t => {
+      const on = !!done[t.id]; if (on) n++;
+      const b = $('.term-foot .understood', t); b.setAttribute('aria-pressed', String(on)); b.textContent = on ? 'Understood' : 'Mark understood';
+      const li = $(`#index-list li[data-id="${t.id}"]`); if (li) li.classList.toggle('done', on);
+    });
+    $('#meter-fill').style.width = (100 * n / terms.length) + '%';
+    $('#meter').setAttribute('aria-valuemax', terms.length); $('#meter').setAttribute('aria-valuenow', n);
+    $('#meter-label').textContent = `${n} / ${terms.length} understood`;
+  };
+  terms.forEach(t => $('.term-foot .understood', t).addEventListener('click', () => {
+    const s = store.get(); s.done = s.done || {}; s.done[t.id] = !s.done[t.id]; store.set(s); render();
+  }));
+  render();
+})();
+
+(function video() {
+  const dock = $('#dock'), frame = $('#dock-frame');
+  const play = s => {
+    const watch = `https://www.youtube.com/watch?v=${CONFIG.videoId}&t=${s}s`;
+    if (location.protocol === 'file:') { window.open(watch, '_blank', 'noopener'); return; }
+    frame.innerHTML = `<iframe src="https://www.youtube.com/embed/${CONFIG.videoId}?start=${s}&autoplay=1&rel=0" title="${CONFIG.label} recording at ${fmt(s)}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
+    $('#dock-yt').href = watch; $('#dock-label').textContent = `${CONFIG.label} · ${fmt(s)}`; dock.hidden = false;
+  };
+  $$('button.play[data-t]').forEach(b => { const s = +b.dataset.t; b.setAttribute('aria-label', `Play the recording from ${fmt(s)}`); b.addEventListener('click', () => play(s)); });
+  $('#dock-close').addEventListener('click', () => { frame.innerHTML = ''; dock.hidden = true; });
+})();
+
+/* Segmented buttons: [data-*] groups with aria-pressed. */
+function bindSeg(group, attr, on) {
+  const btns = $$(`button[data-${attr}]`, group);
+  const pick = b => { btns.forEach(x => x.setAttribute('aria-pressed', String(x === b))); on(b.dataset[attr]); };
+  btns.forEach(b => b.addEventListener('click', () => pick(b)));
+  pick(btns.find(b => b.getAttribute('aria-pressed') === 'true') || btns[0]);
+}
+const svgNS = 'http://www.w3.org/2000/svg';
+function el(tag, attrs = {}, text) { const e = document.createElementNS(svgNS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text != null) e.textContent = text; return e; }
+/* ===================== END SHARED TERM-GUIDE SCRIPT ===================== */
+
+/* ---------------------------------------------------------------------
+   LECTURE 2 WIDGETS
+   --------------------------------------------------------------------- */
+/* Reusable radio sorter: items = [[label, answer, why], ...] */
+function radioSorter(boxId, checkId, resetId, readId, opts, items) {
+  const box = $('#' + boxId), read = $('#' + readId);
+  items.forEach(([t], i) => {
+    const fs = document.createElement('fieldset');
+    fs.innerHTML = `<legend>${t}</legend>` + opts.map(o => `<label><input type="radio" name="${boxId}${i}" value="${o}"> ${o}</label>`).join('') + '<p></p>';
+    box.append(fs);
+  });
+  $('#' + checkId).addEventListener('click', () => {
+    let right = 0;
+    items.forEach(([, a, why], i) => {
+      const fs = box.children[i], pick = (fs.querySelector('input:checked') || {}).value;
+      fs.classList.toggle('ok', pick === a); fs.classList.toggle('bad', !!pick && pick !== a);
+      fs.querySelector('p').textContent = pick ? (pick === a ? '✓ ' + why : `✗ It's ${a}. ${why}`) : '';
+      if (pick === a) right++;
+    });
+    read.textContent = `${right} / ${items.length} correct.`;
+  });
+  $('#' + resetId).addEventListener('click', () => { box.querySelectorAll('input').forEach(x => x.checked = false); [...box.children].forEach(fs => { fs.className = ''; fs.querySelector('p').textContent = ''; }); read.textContent = ''; });
+}
+const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+// Term 1: extend / facilitate
+radioSorter('ef-box', 'ef-check', 'ef-reset', 'ef-read', ['Extend', 'Facilitate', 'No tool needed'], [
+  ['What is my flight\'s departure gate right now?', 'Extend', 'Current information is not in the model\'s parameters.'],
+  ['Sum these 40 exact invoice totals', 'Facilitate', 'The model could try, but a calculator is more reliable.'],
+  ['Show my account\'s order history', 'Extend', 'Private state needs an authorized API (slide 5).'],
+  ['Explain what a departure gate is', 'No tool needed', 'General knowledge; a call would only add latency and cost.']
+]);
+
+// Term 3: model turns, one call per turn vs CodeAct
+(function turns() {
+  const log = $('#turns-log'), read = $('#turns-read'), nIn = $('#turns-n'); let style = 'json';
+  const draw = () => {
+    const n = Math.max(1, Math.min(20, +nIn.value || 1));
+    if (style === 'json') {
+      const lines = []; for (let i = 1; i <= n; i++) { lines.push(`model → get_price(item_${i})`, `model → convert(price_${i}, "USD")`); }
+      lines.push('model → answer');
+      log.textContent = lines.map((l, i) => `turn ${i + 1}: ${l}`).join('\n');
+      read.innerHTML = `<strong>${2 * n + 1}</strong> model turns, ${2 * n} tool calls.`;
+    } else {
+      log.textContent = `turn 1: model → execute_code("""\n  prices = [convert(get_price(i), "USD") for i in items]\n  best = min(prices)\n""")\nturn 2: model → answer`;
+      read.innerHTML = `<strong>2</strong> model turns, 1 execution call; the program still makes ${2 * n} tool calls inside.`;
+    }
+  };
+  bindSeg($('#turns-fig .seg'), 'style', s => { style = s; draw(); }); nIn.addEventListener('input', draw);
+})();
+
+// Term 6: three views of one request
+(function views() {
+  const H = s => s.replace(/Pittsburgh/g, '<span class="hl">Pittsburgh</span>');
+  const V = {
+    api: ['messages = [\n  {"role": "system", "content": "Be concise."},\n  {"role": "user", "content": "Weather in Pittsburgh?"}]\ntools = [{"type": "function", "function": {\n  "name": "get_weather",\n  "parameters": {"type": "object",\n    "properties": {"city": {"type": "string"}},\n    "required": ["city"]}}}]', 'Structured data your code sends: roles and a tool schema (slides 20–21).'],
+    tpl: ['<|im_start|>system\nBe concise.\n<tools>\n{"name":"get_weather", ...}\n</tools><|im_end|>\n<|im_start|>user\nWeather in Pittsburgh?<|im_end|>\n<|im_start|>assistant', 'The chat template serializes everything into one Qwen-style sequence (slides 20, 22). Where the tool block goes is template-specific.'],
+    out: ['<tool_call>\n{"name":"get_weather",\n "arguments":{"city":"Pittsburgh"}}\n</tool_call>\n\n→ API response: tool_calls[0] = {id: "call_…", name: "get_weather", arguments: {...}}', 'The model emits the call content; the API parses it and attaches a unique call ID (slide 22).']
+  };
+  bindSeg($('#views-fig .seg'), 'view', v => { $('#views-log').innerHTML = H(esc(V[v][0])); $('#views-read').textContent = V[v][1]; });
+})();
+
+// Term 7: protocols (slide 23)
+(function proto() {
+  const P = {
+    qwen: '<|im_start|>assistant\n<tool_call>\n<function=get_weather>\n<parameter=city>\nPittsburgh\n</parameter>\n</function>\n</tool_call><|im_end|>',
+    mistral: '[TOOL_CALLS] [{"name": "get_weather",\n  "arguments": {"city": "Pittsburgh"},\n  "id": "abc123xyz"}]</s>',
+    deepseek: '<｜DSML｜function_calls>\n<｜DSML｜invoke name="get_weather">\n<｜DSML｜parameter name="city" string="true">Pittsburgh</｜DSML｜parameter>\n</｜DSML｜invoke>\n</｜DSML｜function_calls>'
+  };
+  const T = { qwen: 'Raw output: function + parameter tags', mistral: 'Raw output: control token + call ID', deepseek: 'Raw output: DSML invocation block' };
+  bindSeg($('#proto-fig .seg'), 'proto', p => { $('#proto-raw').textContent = P[p]; $('#proto-h').textContent = T[p]; });
+})();
+
+// Term 8: dispatch walkthrough
+(function dispatch() {
+  const stages = ['Parse', 'Lookup', 'Validate', 'Execute', 'Return'];
+  const C = {
+    ok: ['{"name":"get_weather","arguments":{"city":"Pittsburgh"}}', 5, 'All stages pass. ObservationEvent(call_id) carries "72°F · sunny" back to the model.'],
+    parse: ['{"name":"get_weather","arguments":{"city":"Pittsburgh"}', 0, 'Parse fails: the JSON is never closed, so there is no name or args to look up.'],
+    lookup: ['{"name":"get_weather2","arguments":{"city":"Pittsburgh"}}', 1, 'Lookup fails: tools_map has no "get_weather2". Return an unknown-tool observation; don\'t guess.'],
+    validate: ['{"name":"get_weather","arguments":{"city":42}}', 2, 'Validate fails: action_from_arguments rejects city = 42, which is not a string.'],
+    exec: ['{"name":"get_weather","arguments":{"city":"Pittsburgh"}}', 3, 'Execute fails: the call was valid, but the weather service timed out. Return an error observation with the same call_id.']
+  };
+  bindSeg($('#disp-fig .seg'), 'case', k => {
+    const [call, fail, msg] = C[k];
+    $('#disp-call').textContent = 'model output: ' + call;
+    $('#disp-chain').innerHTML = stages.map((s, i) => `${i ? '<i>→</i>' : ''}<span class="${i < fail ? 'done' : i === fail ? 'fail' : 'skip'}">${s}</span>`).join('');
+    const r = $('#disp-read'); r.className = 'verdict ' + (fail === 5 ? 'ok' : 'bad'); r.textContent = msg;
+  });
+})();
+
+// Term 9: call IDs
+(function ids() {
+  const tb = $('#ids-table tbody');
+  bindSeg($('#ids-fig .seg'), 'match', m => {
+    const rows = m === 'id'
+      ? [['call_a: get_weather("Pittsburgh")', 'call_a → 72°F · sunny', true], ['call_b: get_weather("Accra")', 'call_b → 86°F · humid', true]]
+      : [['call_a: get_weather("Pittsburgh")', '1st arrival → 86°F · humid (Accra\'s!)', false], ['call_b: get_weather("Accra")', '2nd arrival → 72°F · sunny (Pittsburgh\'s!)', false]];
+    tb.innerHTML = rows.map(([c, r, ok]) => `<tr><td><code>${c}</code></td><td>${r}</td><td>${ok ? '✓' : '✗'}</td></tr>`).join('');
+  });
+})();
+
+// Term 10: validation levels
+(function val() {
+  const L = ['Syntax', 'Shape', 'Types', 'Values', 'Truth / permission'];
+  const C = [
+    [5, 'Passes all four levels. Whether "Pgh" is right is outside the schema.', 'ok'],
+    [0, 'Syntax: the object is never closed, so it doesn\'t parse.', 'bad'],
+    [1, 'Shape: required "city" is missing.', 'bad'],
+    [2, 'Types: city must be a string.', 'bad'],
+    [3, 'Values: "K" is not in the enum ["C", "F"] (slide 30).', 'bad'],
+    [4, 'Passes all four schema levels, but Atlantis is not a real city. Only a lookup can catch that.', 'bad']
+  ];
+  bindSeg($('#val-fig .seg'), 'val', i => {
+    const [f, msg, c] = C[+i];
+    $('#val-chain').innerHTML = L.map((s, j) => `${j ? '<i>→</i>' : ''}<span class="${j < f ? 'done' : j === f ? 'fail' : 'skip'}">${s}</span>`).join('');
+    const r = $('#val-read'); r.className = 'verdict ' + c; r.textContent = msg;
+  });
+})();
+
+// Term 11: pushdown automaton
+(function pda() {
+  let input = '{"a":[1,2]}', k = 0;
+  const box = $('#pda-input'), st = $('#pda-stack'), read = $('#pda-read');
+  const run = n => {
+    const stack = []; let err = null, note = 'Empty stack: expecting a value.';
+    for (let i = 0; i < n; i++) {
+      const ch = input[i];
+      if (ch === '{') { stack.push('object'); note = 'push object'; }
+      else if (ch === '[') { stack.push('array'); note = 'push array'; }
+      else if (ch === '}' || ch === ']') {
+        const want = ch === '}' ? 'object' : 'array', top = stack[stack.length - 1];
+        if (top !== want) { err = `"${ch}" tries to close an ${want}, but the top of the stack is ${top}. Rejected.`; break; }
+        stack.pop(); note = `pop ${want}` + (stack.length ? `; back inside the ${stack[stack.length - 1]}` : '; stack empty: accept');
+      } else note = ch === ',' ? 'separator inside the ' + stack[stack.length - 1] : ch === ':' ? 'separator: now expect a value' : `"${ch}": local state only, stack unchanged`;
+    }
+    return { stack, err, note };
+  };
+  const draw = () => {
+    const { stack, err, note } = run(k);
+    box.innerHTML = [...input].map((c, i) => `<span class="tok${i < k ? ' prompt' : ''}${i === k - 1 ? ' new' : ''}${err && i === k - 1 ? ' no' : ''}">${esc(c)}</span>`).join('');
+    st.innerHTML = '<em>stack (bottom → top):</em> ' + (stack.length ? stack.map(s => `<span>${s}</span>`).join('') : '<em>empty</em>');
+    read.textContent = k === 0 ? 'Press "Next char".' : err || note;
+    $('#pda-prev').disabled = k === 0; $('#pda-next').disabled = k === input.length || !!err;
+  };
+  $('#pda-next').addEventListener('click', () => { k++; draw(); }); $('#pda-prev').addEventListener('click', () => { k--; draw(); });
+  bindSeg($('#pda-fig .seg'), 'pda', v => { input = v === 'good' ? '{"a":[1,2]}' : '{"a":[1}'; k = 0; draw(); });
+})();
+
+// Term 12: token masking
+(function mask() {
+  const C = [['F"}', .30, true, 'F, closing quote and brace in one token: all bytes valid'], ['C', .20, true, 'valid unit'], ['F', .15, true, 'valid unit'], ['K', .20, false, 'not derivable from unit → "C" | "F"'], ['Kelvin', .10, false, 'not an allowed unit'], ['"', .05, false, 'would close an empty string; "" is not a unit']];
+  let stage = 0; const box = $('#mask-tokens'), bar = $('#mask-bar'), read = $('#mask-read');
+  const draw = () => {
+    box.innerHTML = C.map(([t, , ok]) => `<span class="tok ${stage ? (ok ? 'ok' : 'no') : ''}">${esc(t)}</span>`).join('');
+    const z = C.filter(c => !stage || c[2]).reduce((a, c) => a + c[1], 0);
+    bar.innerHTML = C.filter(c => !stage || c[2]).map(([t, p, ok]) => `<span class="${ok ? 'b-model' : 'b-tool'}" style="flex:${p}">${esc(t)} ${(100 * p / z).toFixed(0)}%</span>`).join('');
+    read.textContent = stage === 0 ? 'Raw model probabilities: 35% of the mass is on tokens the grammar rejects.'
+      : stage === 1 ? 'Invalid logits set to −∞ and renormalized: ' + C.filter(c => !c[2]).map(c => `${c[0]} (${c[3]})`).join('; ') + '.'
+      : 'Sampled F"} (the most likely valid token). The automaton advances through all three bytes and reaches an accepting state.';
+    $('#mask-apply').disabled = stage > 0; $('#mask-sample').disabled = stage !== 1;
+  };
+  $('#mask-apply').addEventListener('click', () => { stage = 1; draw(); });
+  $('#mask-sample').addEventListener('click', () => { stage = 2; draw(); });
+  $('#mask-reset').addEventListener('click', () => { stage = 0; draw(); });
+  draw();
+})();
+
+// Term 15: serial vs parallel timeline (slide 48-49 durations)
+(function par() {
+  const tl = $('#par-tl'), read = $('#par-read');
+  bindSeg($('#par-fig .seg'), 'par', m => {
+    const rows = m === 'serial'
+      ? [['Generate', 0, .8, 'b-model'], ['Weather', .8, 1.2, 'b-tool'], ['Generate', 2.0, .8, 'b-model'], ['Calendar', 2.8, .9, 'b-tool'], ['Generate', 3.7, .8, 'b-model'], ['Flight', 4.5, 1.1, 'b-tool'], ['Generate', 5.6, .8, 'b-model']]
+      : [['Generate', 0, .8, 'b-model', 1], ['Weather', .8, 1.2, 'b-tool', 1], ['Calendar', .8, .9, 'b-tool'], ['Flight', .8, 1.1, 'b-tool'], ['Generate', 2.0, .8, 'b-model', 1]];
+    const T = 6.4;
+    tl.innerHTML = rows.map(([n, s, d, c, crit]) => `<span>${n}</span><div class="track"><div class="seg-b ${c}${crit ? ' crit' : ''}" style="left:${100 * s / T}%;width:${100 * d / T}%">${d}s</div></div>`).join('');
+    read.innerHTML = m === 'serial' ? 'Total ≈ <strong>6.4 s</strong>: four generations (4 × 0.8) plus 1.2 + 0.9 + 1.1 of tool time, one after another.'
+      : 'Total ≈ <strong>2.8 s</strong> = 2 × 0.8 + max(1.2, 0.9, 1.1). The three tools overlap; only the slowest one counts.';
+  });
+})();
+
+// Term 16: evaluation level sorter
+radioSorter('ev-box', 'ev-check', 'ev-reset', 'ev-read', ['Selection', 'Arguments', 'Trajectory', 'Task / operational'], [
+  ['Called search_web when get_weather was needed (perfect JSON)', 'Selection', 'Wrong tool, regardless of form.'],
+  ['Right tool, but city = "Philadelphia"', 'Arguments', 'Wrong value: an AST / schema match against the expected call catches it.'],
+  ['Fetched orders before looking up the customer ID', 'Trajectory', 'A bad dependency: the order is wrong.'],
+  ['Every call correct, but the provider timed out and the task never finished', 'Task / operational', 'Only running the real path shows reliability and end-to-end success.']
+]);
+</script>
+</body>
+</html>
