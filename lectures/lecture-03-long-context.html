@@ -474,18 +474,18 @@ A\u1d62\u2c7c = softmax\u2c7c\u2208S\u1d62(q\u1d62\u1d40k\u2c7c/\u221ad\u2096)  
       </tbody></table></div>
       <p class="meta">Out of scope: asked about sub-agents as a context tool, the instructor said yes but deferred them to a later lecture (around 74:44).</p>`,
     idea:'Cache to avoid redoing work on unchanged text. Compact when the visible history itself must shrink, then test what the agent does next.',
-    visual:`<div class="visual"><h3>Glossary</h3><dl>
-      <dt>Effective context</dt><dd>How much of the input a model uses reliably for a given task, as opposed to how much it accepts.</dd>
-      <dt>Prefill / decode</dt><dd>Parallel pass over the prompt that builds the KV cache / one-token-at-a-time generation that reads and extends it.</dd>
-      <dt>TTFT / TPOT</dt><dd>Arrival to first output token / gap between later output tokens.</dd>
-      <dt>KV cache</dt><dd>Per-layer keys and values (or a compressed latent) for earlier positions.</dd>
-      <dt>Hybrid model</dt><dd>A stack mixing cheap local or recurrent layers with periodic global layers.</dd>
-      <dt>Linear attention / delta rule</dt><dd>Attention read from a fixed-size state matrix / a write that adds only the prediction error.</dd>
-      <dt>Sparse attention</dt><dd>Exact attention over a fixed or selected subset of keys.</dd>
-      <dt>GQA / MLA</dt><dd>Query heads share KV heads / cache a small per-token latent and reconstruct K and V.</dd>
-      <dt>RoPE / NoPE</dt><dd>Rotate q and k by position / use no explicit position encoding.</dd>
-      <dt>Anchor / checkpoint / recent tail</dt><dd>Verbatim goal or constraint / encoded decisions, progress and IDs / latest turns kept exact.</dd>
-      <dt>Drift</dt><dd>Gradual loss of detail when summaries are built from earlier summaries.</dd>
+    visual:`<div class="visual"><h3>Glossary</h3><p class="meta">Each term links to its full explanation in the <a href="lecture-03-terms.html">Lecture 3 term guide</a>.</p><dl>
+      <dt><a href="lecture-03-terms.html#effective-context">Effective context</a></dt><dd>How much of the input a model uses reliably for a given task, as opposed to how much it accepts.</dd>
+      <dt><a href="lecture-03-terms.html#prefill">Prefill / decode</a></dt><dd>Parallel pass over the prompt that builds the KV cache / one-token-at-a-time generation that reads and extends it.</dd>
+      <dt><a href="lecture-03-terms.html#latency-metrics">TTFT / TPOT</a></dt><dd>Arrival to first output token / gap between later output tokens.</dd>
+      <dt><a href="lecture-03-terms.html#kv-cache">KV cache</a></dt><dd>Per-layer keys and values (or a compressed latent) for earlier positions.</dd>
+      <dt><a href="lecture-03-terms.html#window-hybrid-sparse">Hybrid model</a></dt><dd>A stack mixing cheap local or recurrent layers with periodic global layers.</dd>
+      <dt><a href="lecture-03-terms.html#linear-attention">Linear attention / delta rule</a></dt><dd>Attention read from a fixed-size state matrix / a write that adds only the prediction error.</dd>
+      <dt><a href="lecture-03-terms.html#window-hybrid-sparse">Sparse attention</a></dt><dd>Exact attention over a fixed or selected subset of keys.</dd>
+      <dt><a href="lecture-03-terms.html#kv-cache">GQA / MLA</a></dt><dd>Query heads share KV heads / cache a small per-token latent and reconstruct K and V.</dd>
+      <dt><a href="lecture-03-terms.html#positional-encoding">RoPE / NoPE</a></dt><dd>Rotate q and k by position / use no explicit position encoding.</dd>
+      <dt><a href="lecture-03-terms.html#compaction">Anchor / checkpoint / recent tail</a></dt><dd>Verbatim goal or constraint / encoded decisions, progress and IDs / latest turns kept exact.</dd>
+      <dt><a href="lecture-03-terms.html#evidence-drift">Drift</a></dt><dd>Gradual loss of detail when summaries are built from earlier summaries.</dd>
     </dl></div>
     <h3>Readings and references</h3>
     <div id="refs"></div>
@@ -500,6 +500,8 @@ const REFS = [
   ['DistServe','https://arxiv.org/abs/2401.09670'],['Needle in a Haystack','https://github.com/gkamradt/LLMTest_NeedleInAHaystack'],['Attention Is All You Need','https://arxiv.org/abs/1706.03762'],['Longformer','https://arxiv.org/abs/2004.05150'],['Transformers are RNNs','https://arxiv.org/abs/2006.16236'],['Linear Transformers Are Secretly Fast Weight Programmers','https://arxiv.org/abs/2102.11174'],['Gated Delta Networks','https://arxiv.org/abs/2412.06464'],['Kimi Linear','https://arxiv.org/abs/2510.26692'],['DeepSeek Sparse Attention','https://arxiv.org/abs/2512.02556'],['Grouped-Query Attention','https://arxiv.org/abs/2305.13245'],['DeepSeek-V2','https://arxiv.org/abs/2405.04434'],['RoFormer','https://arxiv.org/abs/2104.09864'],['NoPE Length Generalization','https://arxiv.org/abs/2305.19466'],['Position Interpolation','https://arxiv.org/abs/2306.15595'],['YaRN','https://arxiv.org/abs/2309.00071'],['Qwen3.8-Flash-Next','https://qwen.ai/blog?id=qwen3.8-flash-next'],['GLM-5','https://arxiv.org/abs/2602.15763'],['GLM-5.3-Flash','https://huggingface.co/zai-org/GLM-5.3-Flash'],['Kimi K3','https://arxiv.org/abs/2607.24653'],['Nemotron 3 Ultra','https://research.nvidia.com/labs/nemotron/files/NVIDIA-Nemotron-3-Ultra-Technical-Report.pdf'],['Inkling','https://thinkingmachines.ai/news/introducing-inkling/'],['DeepSeek V4','https://arxiv.org/abs/2606.19348'],['Ring Attention','https://arxiv.org/abs/2310.01889'],['Megatron Context Parallelism','https://docs.nvidia.com/megatron-core/developer-guide/latest/user-guide/features/context_parallel.html'],['Prompt Cache','https://arxiv.org/abs/2311.04934'],['Can I Buy Your KV Cache?','https://arxiv.org/abs/2606.13361'],['DeepSeek API Pricing','https://api-docs.deepseek.com/quick_start/pricing/'],['Z.AI API Pricing','https://docs.z.ai/guides/overview/pricing'],['Kimi K3 Pricing','https://www.kimi.ai/resources/kimi-k3-pricing'],['OpenAI Model Pricing','https://developers.openai.com/api/docs/models/compare'],['Anthropic Prompt Caching','https://platform.claude.com/docs/en/build-with-claude/prompt-caching'],['PagedAttention / vLLM','https://arxiv.org/abs/2309.06180'],['SGLang / RadixAttention','https://arxiv.org/abs/2312.07104'],['SGLang Cache-Aware Load Balancing','https://lmsys.org/blog/2024-12-04-sglang-v0-4/'],['MemGPT','https://arxiv.org/abs/2310.08560'],['LongLLMLingua','https://aclanthology.org/2024.acl-long.91/'],['Codex','https://github.com/openai/codex'],['OpenCode','https://github.com/anomalyco/opencode'],['Pi','https://github.com/badlogic/pi-mono'],['Hermes Agent','https://github.com/NousResearch/hermes-agent'],['OpenHands','https://github.com/All-Hands-AI/OpenHands'],['ReSum','https://arxiv.org/abs/2509.13313']
 ];
 
+const TERM_LINKS = {1:[['effective-context','Effective context']],2:[['prefill','Prefill'],['decode','Decode'],['latency-metrics','TTFT / TPOT']],3:[['effective-context','Effective context']],4:[['window-hybrid-sparse','Window, hybrid, sparse']],5:[['window-hybrid-sparse','Hybrids']],6:[['window-hybrid-sparse','Sliding windows']],7:[['linear-attention','Linear attention']],8:[['linear-attention','DeltaNet to KDA']],9:[['window-hybrid-sparse','Sparse attention']],10:[['kv-cache','KV cache, GQA, MLA']],11:[['positional-encoding','RoPE, NoPE, YaRN']],12:[['context-parallelism','Context parallelism']],13:[['prompt-caching','Prompt caching']],14:[['paged-radix-routing','Paged, radix, routing']],15:[['prompt-caching','Prompt caching']],16:[['compaction','Compaction']],17:[['compaction','Compaction'],['evidence-drift','Evidence and drift']],18:[['evidence-drift','Drift'],['continuation-eval','Continuation eval']],19:[['effective-context','All 14 terms']]};
+const termLinks = i => (TERM_LINKS[i] || []).map(([id, label]) => `<a class="meta" href="lecture-03-terms.html#${id}">Term guide: ${label} &rarr;</a>`).join('');
 const watchUrl = s => `https://www.youtube.com/watch?v=${VID}&t=${s}s`;
 const quizHTML = ([question, choices], k) => `<div class="quiz" data-q="${k}"><div class="kicker">Quick check</div>
   <p class="q">${question}</p>${choices.map(choice => `<button type="button" class="opt">${choice}</button>`).join('')}<p class="why" role="status"></p></div>`;
@@ -511,7 +513,7 @@ $('cards').innerHTML = cards.map((card, i) => {
     <div class="kicker">${card.part} &middot; Card ${i + 1}</div>
     <${level} id="heading-${i}" tabindex="-1">${card.heading}</${level}>
     ${card.text}<p class="big-idea">${card.idea}</p>${card.visual}
-    <div class="sources">${watch(card.time)}<a class="meta" href="${SLIDES}#page=${first}">${pageLabel}</a></div>
+    <div class="sources">${watch(card.time)}<a class="meta" href="${SLIDES}#page=${first}">${pageLabel}</a>${termLinks(i)}</div>
     ${(card.quizzes || []).map(quizHTML).join('')}</section>`;
 }).join('');
 $('refs').innerHTML = `<p>The <a href="https://www.cmu-agents.com/">official schedule</a> lists no separate required readings for this lecture, only the ${REFS.length} references below, in lecture order. Good first picks: Needle in a Haystack, Gated Delta Networks, DeepSeek-V2 (MLA), Prompt Cache, SGLang / RadixAttention and ReSum.</p>
@@ -830,7 +832,9 @@ sorter('sort-state', ['Anchor (exact)','Checkpoint','Evidence store','Discard'],
 
 $('highlight').value = state.highlight;
 $('highlight').oninput = event => { state.highlight = event.target.value; save(); };
-go(state.i);
+const cardFromHash = () => { const m = location.hash.match(/^#card-(\d+)$/); return m ? Math.max(0, Math.min(steps.length - 1, +m[1] - 1)) : null; };
+window.addEventListener('hashchange', () => { const n = cardFromHash(); if (n !== null) go(n, true); });
+go(cardFromHash() ?? state.i);
 </script>
 </body>
 </html>
