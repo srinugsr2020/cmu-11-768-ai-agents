@@ -4,13 +4,27 @@ Personal study repo for [CMU 11-768 AI Agents (Fall 2026)](https://www.cmu-agent
 
 ## Lecture notes
 
+Start at the [study dashboard](https://srinugsr2020.github.io/cmu-11-768-ai-agents/): it lists each lecture with your saved progress, a search across every term, and the lectures still to come.
+
 | # | Lecture | Notes | Recording |
 |---|---|---|---|
-| 1 | What are agents and how do they work? | [Open notes](https://srinugsr2020.github.io/cmu-11-768-ai-agents/lecture-01-what-is-an-agent.html) · [term guide](https://srinugsr2020.github.io/cmu-11-768-ai-agents/lecture-01-terms.html) · [review](lectures/lecture-01-review.md) | [YouTube](https://www.youtube.com/watch?v=UwfjzyLnvMg) |
-| 2 | Agent Capabilities 1: Tool use for language model agents | [Open notes](https://srinugsr2020.github.io/cmu-11-768-ai-agents/lecture-02-tool-use.html) · [term guide](https://srinugsr2020.github.io/cmu-11-768-ai-agents/lecture-02-terms.html) | [YouTube](https://www.youtube.com/watch?v=jXChFB4JSyw) |
-| 3 | Context Management for Long-Context Agents | [Open notes](https://srinugsr2020.github.io/cmu-11-768-ai-agents/lecture-03-long-context.html) · [term guide](https://srinugsr2020.github.io/cmu-11-768-ai-agents/lecture-03-terms.html) | [YouTube](https://www.youtube.com/watch?v=AiwCCvFW1uE) |
+| 1 | Course Overview: What Is an Agent? | [Open notes](https://srinugsr2020.github.io/cmu-11-768-ai-agents/01-what-is-an-agent/) · [term guide](https://srinugsr2020.github.io/cmu-11-768-ai-agents/01-what-is-an-agent/terms.html) · [review](lectures/01-what-is-an-agent/review.md) | [YouTube](https://www.youtube.com/watch?v=UwfjzyLnvMg) |
+| 2 | Agent Capabilities 1: Tool Use | [Open notes](https://srinugsr2020.github.io/cmu-11-768-ai-agents/02-tool-use/) · [term guide](https://srinugsr2020.github.io/cmu-11-768-ai-agents/02-tool-use/terms.html) | [YouTube](https://www.youtube.com/watch?v=jXChFB4JSyw) |
+| 3 | Agent Capabilities 2: Context Management for Long-Context Agents | [Open notes](https://srinugsr2020.github.io/cmu-11-768-ai-agents/03-long-context/) · [term guide](https://srinugsr2020.github.io/cmu-11-768-ai-agents/03-long-context/terms.html) | [YouTube](https://www.youtube.com/watch?v=AiwCCvFW1uE) |
 
 The notes are published to GitHub Pages, where the ▶ timestamp buttons play inline. Opened from disk, they open YouTube in a new tab instead.
+
+### Adding a lecture
+
+Each lecture gets its own folder, `lectures/NN-slug/`, holding:
+
+- `index.html`: the step-by-step notes. Cards are reachable as `#card-N`.
+- `terms.html`: the term guide. Copy the shared style and script blocks from an existing guide and change only `CONFIG`. Each term is an `<article class="term" id data-title data-keywords>`, reachable as `terms.html#<id>`.
+- `review.md` (optional): the fact-check report.
+
+Link between pages with relative paths (`terms.html`, `../index.html` for the dashboard). Then add the lecture to `LECTURES` in `scripts/build_dashboard.py` (title, summary, key ideas, video, slides and progress keys), remove it from `UPCOMING`, and run `python3 scripts/build_dashboard.py`. It rebuilds `lectures/index.html`, including the term search index and card counts, from the lecture folders.
+
+The old flat URLs (`lecture-01-what-is-an-agent.html`, `lecture-01-terms.html`, …) are kept as redirect stubs that preserve the `#` fragment, so older links still work.
 
 ## Assignments
 
