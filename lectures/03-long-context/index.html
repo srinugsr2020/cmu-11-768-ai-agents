@@ -141,7 +141,7 @@ details.refs ul { columns:2 16rem; margin:8px 0 }
   <div class="brand"><span>11-768</span> &middot; Lecture 3</div>
   <div class="progress" id="progress" role="progressbar" aria-label="Cards visited" aria-valuemin="0"><div id="bar"></div></div>
   <span id="count"></span>
-  <a class="btn" href="index.html">All lectures</a>
+  <a class="btn" href="../index.html">All lectures</a>
   <button class="btn" id="video" type="button">Video</button>
 </div></header>
 <div class="layout">
@@ -474,18 +474,18 @@ A\u1d62\u2c7c = softmax\u2c7c\u2208S\u1d62(q\u1d62\u1d40k\u2c7c/\u221ad\u2096)  
       </tbody></table></div>
       <p class="meta">Out of scope: asked about sub-agents as a context tool, the instructor said yes but deferred them to a later lecture (around 74:44).</p>`,
     idea:'Cache to avoid redoing work on unchanged text. Compact when the visible history itself must shrink, then test what the agent does next.',
-    visual:`<div class="visual"><h3>Glossary</h3><p class="meta">Each term links to its full explanation in the <a href="lecture-03-terms.html">Lecture 3 term guide</a>.</p><dl>
-      <dt><a href="lecture-03-terms.html#effective-context">Effective context</a></dt><dd>How much of the input a model uses reliably for a given task, as opposed to how much it accepts.</dd>
-      <dt><a href="lecture-03-terms.html#prefill">Prefill / decode</a></dt><dd>Parallel pass over the prompt that builds the KV cache / one-token-at-a-time generation that reads and extends it.</dd>
-      <dt><a href="lecture-03-terms.html#latency-metrics">TTFT / TPOT</a></dt><dd>Arrival to first output token / gap between later output tokens.</dd>
-      <dt><a href="lecture-03-terms.html#kv-cache">KV cache</a></dt><dd>Per-layer keys and values (or a compressed latent) for earlier positions.</dd>
-      <dt><a href="lecture-03-terms.html#window-hybrid-sparse">Hybrid model</a></dt><dd>A stack mixing cheap local or recurrent layers with periodic global layers.</dd>
-      <dt><a href="lecture-03-terms.html#linear-attention">Linear attention / delta rule</a></dt><dd>Attention read from a fixed-size state matrix / a write that adds only the prediction error.</dd>
-      <dt><a href="lecture-03-terms.html#window-hybrid-sparse">Sparse attention</a></dt><dd>Exact attention over a fixed or selected subset of keys.</dd>
-      <dt><a href="lecture-03-terms.html#kv-cache">GQA / MLA</a></dt><dd>Query heads share KV heads / cache a small per-token latent and reconstruct K and V.</dd>
-      <dt><a href="lecture-03-terms.html#positional-encoding">RoPE / NoPE</a></dt><dd>Rotate q and k by position / use no explicit position encoding.</dd>
-      <dt><a href="lecture-03-terms.html#compaction">Anchor / checkpoint / recent tail</a></dt><dd>Verbatim goal or constraint / encoded decisions, progress and IDs / latest turns kept exact.</dd>
-      <dt><a href="lecture-03-terms.html#evidence-drift">Drift</a></dt><dd>Gradual loss of detail when summaries are built from earlier summaries.</dd>
+    visual:`<div class="visual"><h3>Glossary</h3><p class="meta">Each term links to its full explanation in the <a href="terms.html">Lecture 3 term guide</a>.</p><dl>
+      <dt><a href="terms.html#effective-context">Effective context</a></dt><dd>How much of the input a model uses reliably for a given task, as opposed to how much it accepts.</dd>
+      <dt><a href="terms.html#prefill">Prefill / decode</a></dt><dd>Parallel pass over the prompt that builds the KV cache / one-token-at-a-time generation that reads and extends it.</dd>
+      <dt><a href="terms.html#latency-metrics">TTFT / TPOT</a></dt><dd>Arrival to first output token / gap between later output tokens.</dd>
+      <dt><a href="terms.html#kv-cache">KV cache</a></dt><dd>Per-layer keys and values (or a compressed latent) for earlier positions.</dd>
+      <dt><a href="terms.html#window-hybrid-sparse">Hybrid model</a></dt><dd>A stack mixing cheap local or recurrent layers with periodic global layers.</dd>
+      <dt><a href="terms.html#linear-attention">Linear attention / delta rule</a></dt><dd>Attention read from a fixed-size state matrix / a write that adds only the prediction error.</dd>
+      <dt><a href="terms.html#window-hybrid-sparse">Sparse attention</a></dt><dd>Exact attention over a fixed or selected subset of keys.</dd>
+      <dt><a href="terms.html#kv-cache">GQA / MLA</a></dt><dd>Query heads share KV heads / cache a small per-token latent and reconstruct K and V.</dd>
+      <dt><a href="terms.html#positional-encoding">RoPE / NoPE</a></dt><dd>Rotate q and k by position / use no explicit position encoding.</dd>
+      <dt><a href="terms.html#compaction">Anchor / checkpoint / recent tail</a></dt><dd>Verbatim goal or constraint / encoded decisions, progress and IDs / latest turns kept exact.</dd>
+      <dt><a href="terms.html#evidence-drift">Drift</a></dt><dd>Gradual loss of detail when summaries are built from earlier summaries.</dd>
     </dl></div>
     <h3>Readings and references</h3>
     <div id="refs"></div>
@@ -501,7 +501,7 @@ const REFS = [
 ];
 
 const TERM_LINKS = {1:[['effective-context','Effective context']],2:[['prefill','Prefill'],['decode','Decode'],['latency-metrics','TTFT / TPOT']],3:[['effective-context','Effective context']],4:[['window-hybrid-sparse','Window, hybrid, sparse']],5:[['window-hybrid-sparse','Hybrids']],6:[['window-hybrid-sparse','Sliding windows']],7:[['linear-attention','Linear attention']],8:[['linear-attention','DeltaNet to KDA']],9:[['window-hybrid-sparse','Sparse attention']],10:[['kv-cache','KV cache, GQA, MLA']],11:[['positional-encoding','RoPE, NoPE, YaRN']],12:[['context-parallelism','Context parallelism']],13:[['prompt-caching','Prompt caching']],14:[['paged-radix-routing','Paged, radix, routing']],15:[['prompt-caching','Prompt caching']],16:[['compaction','Compaction']],17:[['compaction','Compaction'],['evidence-drift','Evidence and drift']],18:[['evidence-drift','Drift'],['continuation-eval','Continuation eval']],19:[['effective-context','All 14 terms']]};
-const termLinks = i => (TERM_LINKS[i] || []).map(([id, label]) => `<a class="meta" href="lecture-03-terms.html#${id}">Term guide: ${label} &rarr;</a>`).join('');
+const termLinks = i => (TERM_LINKS[i] || []).map(([id, label]) => `<a class="meta" href="terms.html#${id}">Term guide: ${label} &rarr;</a>`).join('');
 const watchUrl = s => `https://www.youtube.com/watch?v=${VID}&t=${s}s`;
 const quizHTML = ([question, choices], k) => `<div class="quiz" data-q="${k}"><div class="kicker">Quick check</div>
   <p class="q">${question}</p>${choices.map(choice => `<button type="button" class="opt">${choice}</button>`).join('')}<p class="why" role="status"></p></div>`;

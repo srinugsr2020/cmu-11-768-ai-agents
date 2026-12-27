@@ -1,6 +1,6 @@
 # Lecture 1 study page: audit report
 
-Page: `lecture-01-what-is-an-agent.html` · Recording: https://www.youtube.com/watch?v=UwfjzyLnvMg · Slides: lecture-01-agents.pdf (39 pages)
+Page: `index.html` · Recording: https://www.youtube.com/watch?v=UwfjzyLnvMg · Slides: lecture-01-agents.pdf (39 pages)
 
 ## Sources
 - I fetched the transcript again with youtube-transcript `get_timed_transcript` (1,648 snippets, about 67:50 long). Its text matches the saved `sources/lecture-01-transcript.txt`; only the timestamp format differs, so I kept the saved file.

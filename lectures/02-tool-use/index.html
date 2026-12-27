@@ -138,7 +138,7 @@ kbd{border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;paddi
   <div class="brand"><span>11-768</span> · Lecture 2: Tool Use</div>
   <div class="progress"><div id="bar"></div></div>
   <div class="count" id="count"></div>
-  <a class="btn sm" href="index.html" style="text-decoration:none;color:inherit">All lectures</a>
+  <a class="btn sm" href="../index.html" style="text-decoration:none;color:inherit">All lectures</a>
   <button class="btn sm" onclick="playAt(0)">🎬 Video</button>
 </div></header>
 <div class="layout">
@@ -592,18 +592,18 @@ results = <span class="k">await</span> asyncio.<span class="f">gather</span>(*(<
     <li><b>Systems:</b> parallelize only independent calls, and evaluate selection, arguments, trajectory, task success, cost and operational failure rates.</li>
   </ol>
   <h3>Glossary</h3>
-  <p style="font-size:14px;color:var(--muted);margin-top:0">Linked terms open their full explanation in the <a href="lecture-02-terms.html">Lecture 2 term guide</a> (16 terms, with diagrams, widgets and check questions).</p>
+  <p style="font-size:14px;color:var(--muted);margin-top:0">Linked terms open their full explanation in the <a href="terms.html">Lecture 2 term guide</a> (16 terms, with diagrams, widgets and check questions).</p>
   <table class="t">
-    <tr><td><b><a href="lecture-02-terms.html#tool-extend-facilitate">Extend / facilitate</a></b></td><td>Tools that add abilities the model lacks / do what it could do, but faster or more reliably.</td></tr>
-    <tr><td><b><a href="lecture-02-terms.html#codeact">CodeAct</a></b></td><td>Using executable code as the action format instead of JSON or text tool calls.</td></tr>
-    <tr><td><b><a href="lecture-02-terms.html#template-schema">Tool schema</a></b></td><td>JSON Schema description of a tool's name, parameters, types and allowed values.</td></tr>
+    <tr><td><b><a href="terms.html#tool-extend-facilitate">Extend / facilitate</a></b></td><td>Tools that add abilities the model lacks / do what it could do, but faster or more reliably.</td></tr>
+    <tr><td><b><a href="terms.html#codeact">CodeAct</a></b></td><td>Using executable code as the action format instead of JSON or text tool calls.</td></tr>
+    <tr><td><b><a href="terms.html#template-schema">Tool schema</a></b></td><td>JSON Schema description of a tool's name, parameters, types and allowed values.</td></tr>
     <tr><td><b>Mid-training</b></td><td>Training stage between pretraining and RL, on moderately large data in the target format (e.g. tool calls).</td></tr>
-    <tr><td><b><a href="lecture-02-terms.html#call-ids">Call ID</a></b></td><td>Identifier linking each tool call to its result; essential for parallel calls.</td></tr>
-    <tr><td><b><a href="lecture-02-terms.html#constrained-decoding">Constrained decoding</a></b></td><td>Masking invalid next tokens (logits → −∞) so output always fits a grammar.</td></tr>
-    <tr><td><b><a href="lecture-02-terms.html#pushdown-automaton">Pushdown automaton</a></b></td><td>State machine plus stack; recognizes context-free grammars such as JSON.</td></tr>
-    <tr><td><b><a href="lecture-02-terms.html#rest-openapi">OpenAPI</a></b></td><td>Machine-readable description of an HTTP API, with JSON Schema for its values.</td></tr>
-    <tr><td><b><a href="lecture-02-terms.html#mcp">MCP</a></b></td><td>Model Context Protocol: standard way for an AI host to discover (<code>tools/list</code>) and invoke (<code>tools/call</code>) server capabilities.</td></tr>
-    <tr><td><b><a href="lecture-02-terms.html#mcp">Credential brokering</a></b></td><td>Server accepts one credential from the agent and uses a different one upstream.</td></tr>
+    <tr><td><b><a href="terms.html#call-ids">Call ID</a></b></td><td>Identifier linking each tool call to its result; essential for parallel calls.</td></tr>
+    <tr><td><b><a href="terms.html#constrained-decoding">Constrained decoding</a></b></td><td>Masking invalid next tokens (logits → −∞) so output always fits a grammar.</td></tr>
+    <tr><td><b><a href="terms.html#pushdown-automaton">Pushdown automaton</a></b></td><td>State machine plus stack; recognizes context-free grammars such as JSON.</td></tr>
+    <tr><td><b><a href="terms.html#rest-openapi">OpenAPI</a></b></td><td>Machine-readable description of an HTTP API, with JSON Schema for its values.</td></tr>
+    <tr><td><b><a href="terms.html#mcp">MCP</a></b></td><td>Model Context Protocol: standard way for an AI host to discover (<code>tools/list</code>) and invoke (<code>tools/call</code>) server capabilities.</td></tr>
+    <tr><td><b><a href="terms.html#mcp">Credential brokering</a></b></td><td>Server accepts one credential from the agent and uses a different one upstream.</td></tr>
     <tr><td><b>Quantization (FP8/FP4)</b></td><td>Lower-precision weights to cut serving cost; aggressive FP4 tends to hurt tool-call accuracy.</td></tr>
   </table>
   <h3>Readings for this lecture</h3>
@@ -795,7 +795,7 @@ drawPar('s');toggle('parToggle',null,drawPar);
 // Highlight box
 const hl=document.getElementById('hl');hl.value=localStorage.getItem(KEY+'-hl')||'';hl.oninput=()=>localStorage.setItem(KEY+'-hl',hl.value);
 
-const TERM_GUIDE='lecture-02-terms.html';
+const TERM_GUIDE='terms.html';
 const TERM_LINKS={"2": [["tool-extend-facilitate", "Tool, extend, facilitate"]], "3": [["tool-extend-facilitate", "Tool, extend, facilitate"]], "4": [["finish-vs-tools", "External tools vs. finish"]], "5": [["codeact", "CodeAct"]], "6": [["high-power", "High-power tools"]], "7": [["calls-as-tokens", "Tool calls as tokens"]], "8": [["template-schema", "Chat template and tool schema"]], "9": [["protocols", "Model-specific protocols"]], "10": [["dispatch", "Registration, dispatch, validation"]], "11": [["call-ids", "Call IDs"]], "12": [["json-schema", "JSON Schema and validation levels"]], "13": [["pushdown-automaton", "Pushdown automaton"], ["constrained-decoding", "Token masks"]], "14": [["constrained-decoding", "Constrained decoding"]], "15": [["rest-openapi", "Library API, REST, OpenAPI"]], "16": [["mcp", "MCP and credential brokering"]], "17": [["parallel-calls", "Parallel calls"]], "18": [["tool-eval", "BFCL and operational evaluation"]], "19": [["tool-extend-facilitate", "All 16 terms"]]};
 steps.forEach((s,i)=>{const L=TERM_LINKS[i+1];if(!L)return;const html=L.map(([id,label])=>`<a class="termlink" href="${TERM_GUIDE}#${id}">Term guide: ${label} &rarr;</a>`).join('');const w=s.querySelectorAll(':scope > .watch');if(w.length)w[w.length-1].insertAdjacentHTML('afterend',html);else s.querySelector('h2').insertAdjacentHTML('afterend','<div>'+html+'</div>');});
 const cardFromHash=()=>{const m=location.hash.match(/^#card-(\d+)$/);return m?Math.max(0,Math.min(steps.length-1,+m[1]-1)):null;};
