@@ -159,10 +159,14 @@ td.num, th.num { text-align:right; font-variant-numeric:tabular-nums }
 @media print { .top, .index, #dock, .term-foot, .controls { display:none !important } .layout { display:block } .check details { display:block } }
 /* ===================== END SHARED TERM-GUIDE STYLES ===================== */
 
-.term-flow { display:flex; flex-wrap:wrap; align-items:center; gap:6px; padding:0; margin:0; list-style:none }
-.term-flow li { display:flex; align-items:center; gap:6px; max-width:100%; padding:5px 9px; background:var(--hover); border:1px solid var(--line); border-radius:6px; overflow-wrap:anywhere }
-.term-flow li:not(:last-child)::after { content:"→"; color:var(--muted) }
-.term-branches { display:grid; gap:6px }
+.clarity-figure svg { display:block; width:100%; max-width:440px; height:auto; margin-inline:auto; font:12px var(--sans); fill:var(--ink) }
+.clarity-lane { fill:var(--paper); stroke:var(--line-strong) }
+.clarity-label { font-weight:700 }
+.clarity-dot { fill:var(--red) }
+.clarity-connector { fill:none; stroke:var(--line-strong); stroke-linecap:round; stroke-linejoin:round }
+.term :is(th, td) { overflow-wrap:anywhere }
+.term .steps { margin-top:12px }
+.term .tbl { margin-bottom:14px }
 </style>
 </head>
 <body>
@@ -216,43 +220,94 @@ td.num, th.num { text-align:right; font-variant-numeric:tabular-nums }
       <a class="chip card" href="index.html#card-2">Main notes, card 2 →</a>
     </div>
   </header>
-  <section class="term-part"><h3>Intuition</h3><p>When you learn that the shipping report must exclude refunds, you can keep that note on today’s desk, save it for the next shift, or teach everyone a new habit. Each choice carries the instruction a different distance.</p></section>
-  <section class="term-part"><h3>How it works</h3><p>Working context holds the visible task state and history. An external artifact persists outside that context and can be inspected and changed; the agent must still select and load it. Changing weights changes the model through training. Slide 3 compares the tradeoffs: context preserves detail, artifacts can be edited, weights change behavior more broadly but are harder to inspect.</p></section>
-  <figure class="fig"><div class="term-branches">
-    <ul class="term-flow"><li>Current turn</li><li>Visible history</li></ul>
-    <ul class="term-flow"><li>External artifact</li><li>Selected for a later run</li></ul>
-    <ul class="term-flow"><li>Trained weights</li><li>Behavior on model calls</li></ul>
-  </div><figcaption><b>Look for:</b> Where change lives determines how easily you can inspect it and carry it to the next task.</figcaption></figure>
-  <section class="term-part"><h3>Worked example</h3><div class="tbl"><table>
+  <section class="term-part"><h3>Intuition</h3><p>Your manager says, “The shipping report must exclude refunds.” A sticky note on today’s desk helps during this shift: that is <strong>context</strong>. A page in the team handbook can be edited and handed to the next shift: that is an <strong>external artifact</strong>. Retraining everyone’s habits changes how they work even when the handbook is closed: think <strong>weights</strong>.</p></section>
+  <section class="term-part"><h3>How it works</h3><ol class="steps">
+<li>Locate the rule in the current prompt.</li>
+<li>Save the scoped rule outside the prompt if it must persist.</li>
+<li>Verify the next run actually loads it.</li>
+</ol></section>
+  <figure class="fig clarity-figure">
+    <svg viewBox="0 0 288 340" role="img" aria-labelledby="agent-updates-diagram-title" aria-describedby="agent-updates-diagram-caption">
+      <title id="agent-updates-diagram-title">Context: one working prompt, System rules, Task, Tool results, Exclude refunds; External artifacts: selected by the harness, Team policy file, Saved facts, Load when relevant; Weights: shape every call, Model parameters, Changed through training</title>
+      <rect class="clarity-lane" x="5" y="4" width="278" height="122" rx="9"/>
+      <text class="clarity-label" x="16" y="22">Context: one working prompt</text>
+      <circle class="clarity-dot" cx="22" cy="40" r="3"/>
+      <text x="34" y="45">System rules</text>
+      <path class="clarity-connector" d="M22 42v22m-3 -3 3 3 3-3"/>
+      <circle class="clarity-dot" cx="22" cy="63" r="3"/>
+      <text x="34" y="68">Task</text>
+      <path class="clarity-connector" d="M22 65v22m-3 -3 3 3 3-3"/>
+      <circle class="clarity-dot" cx="22" cy="86" r="3"/>
+      <text x="34" y="91">Tool results</text>
+      <path class="clarity-connector" d="M22 88v22m-3 -3 3 3 3-3"/>
+      <circle class="clarity-dot" cx="22" cy="109" r="3"/>
+      <text x="34" y="114">Exclude refunds</text>
+      <rect class="clarity-lane" x="5" y="135" width="278" height="115" rx="9"/>
+      <text class="clarity-label" x="16" y="153">External artifacts: selected by the</text>
+      <text class="clarity-label" x="16" y="169">harness</text>
+      <circle class="clarity-dot" cx="22" cy="187" r="3"/>
+      <text x="34" y="192">Team policy file</text>
+      <path class="clarity-connector" d="M22 189v22m-3 -3 3 3 3-3"/>
+      <circle class="clarity-dot" cx="22" cy="210" r="3"/>
+      <text x="34" y="215">Saved facts</text>
+      <path class="clarity-connector" d="M22 212v22m-3 -3 3 3 3-3"/>
+      <circle class="clarity-dot" cx="22" cy="233" r="3"/>
+      <text x="34" y="238">Load when relevant</text>
+      <rect class="clarity-lane" x="5" y="259" width="278" height="76" rx="9"/>
+      <text class="clarity-label" x="16" y="277">Weights: shape every call</text>
+      <circle class="clarity-dot" cx="22" cy="295" r="3"/>
+      <text x="34" y="300">Model parameters</text>
+      <path class="clarity-connector" d="M22 297v22m-3 -3 3 3 3-3"/>
+      <circle class="clarity-dot" cx="22" cy="318" r="3"/>
+      <text x="34" y="323">Changed through training</text>
+    </svg>
+    <figcaption id="agent-updates-diagram-caption"><b>Look for:</b> Only the middle row needs a load step to bring a saved rule into a later prompt.</figcaption>
+  </figure>
+  <section class="term-part"><h3>Worked example</h3><p>At <a href="https://www.youtube.com/watch?v=6zigF2a-2Pw&amp;t=280s">4:40</a>, slide 3 asks where experience should live. The running history contains observations and actions in detail; <a href="../03-long-context/terms.html#compaction">Lecture 3 compaction</a> is about what stays visible <strong>within</strong> a run. At 5:20 the lecture moves outside that window, to a file or database the agent can consult <strong>after</strong> the run.</p>
+<div class="tbl"><table>
 <thead>
 <tr>
-<th>Beyond the lecture: report example</th>
-<th>Place it here</th>
-<th>Catch</th>
+<th>Property</th>
+<th>Context</th>
+<th>External artifact</th>
+<th>Weights</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>This run already loaded August’s records</td>
-<td>Context</td>
-<td>Keep the pointer through compaction if needed later.</td>
+<td>Lasts</td>
+<td>As long as it remains in the prompt</td>
+<td>Across runs, if retained</td>
+<td>Until the model is updated or replaced</td>
 </tr>
 <tr>
-<td>This team excludes refunds from net shipments</td>
-<td>External policy artifact</td>
-<td>Scope it to that team and load it for the right report.</td>
+<td>Reaches model</td>
+<td>Visible on that call</td>
+<td>Only if selected and loaded</td>
+<td>Shapes every call</td>
 </tr>
 <tr>
-<td>Improve report reasoning across customers</td>
-<td>Weights, if justified by the training objective</td>
-<td>Inspect behavior with evaluation rather than editing one policy row.</td>
+<td>Fix a mistake</td>
+<td>Correct what is visible</td>
+<td>Edit the scoped policy or record</td>
+<td>Change the model through training</td>
 </tr>
 </tbody>
-</table></div></section>
-  <section class="term-part"><h3>From the lecture</h3><blockquote class="quote"><p>Slide 3: “External artifacts”. The recording introduces the three paths at <a href="https://www.youtube.com/watch?v=6zigF2a-2Pw&amp;t=280s">4:40</a>; at <a href="https://www.youtube.com/watch?v=6zigF2a-2Pw&amp;t=323s">5:23</a>, the caption reads “storing things outside of the context”.</p></blockquote></section>
-  <aside class="insight"><h3>★ Insight</h3><p>Where a rule lives determines how quickly you can correct it and how it reaches the next model call.</p></aside>
-  <section class="check"><h3>Check yourself</h3><p>A team changes its refund policy tomorrow. Do you need to retrain the model to persist the change?</p>
-    <details><summary>Reveal answer</summary><p>No. Update the scoped policy artifact and make the report workflow retrieve it. Also replace any outdated copy still visible to the agent.</p></details>
+</table></div>
+<p>Work through the manager’s request: first keep this run’s current inputs visible. Next, put the durable policy in the team’s report instructions. Finally, make the harness load those instructions for the right team. If the rule never enters the prompt, the file can be perfectly correct and still have no effect.</p></section>
+  <section class="term-part"><h3>From the lecture</h3>
+    <blockquote class="quote"><p>Today, we&#x27;re going to be focusing on storing things outside of the context window.</p><footer><span class="tag said">Said in the lecture</span>
+      <button class="play" type="button" data-t="320">▶ 5:20</button>
+      <a href="https://www.youtube.com/watch?v=6zigF2a-2Pw&amp;t=320s">5:20 transcript cue</a>
+    </footer></blockquote>
+  </section>
+  <aside class="insight"><h3>★ Insight</h3><ul>
+<li>Put easily changed rules in something you can inspect and edit.</li>
+<li>“Saved” and “used” are two different observations; verify both.</li>
+<li>Prefer an artifact for a narrow policy before considering a weight update.</li>
+</ul></aside>
+  <section class="check"><h3>Check yourself</h3><p class="q">Team B now includes refunds. Where should the update go, and what other copies can still cause the old behavior?</p>
+    <details><summary>Reveal answer</summary><p>Update Team B’s policy artifact. Keep Team A’s policy unchanged and scope the new rule to Team B’s reports. Tell agents already running about the update if their prompts still show the old rule. Update stale fact records and review retrieved examples, which may still demonstrate the previous behavior. See <a href="#mem0">T06</a> for conflicts and <a href="#reflexion-trajectories">T07</a> for retrieved episodes. A tempting fix is to write “include refunds” as a universal instruction. That is wrong because the new policy does not apply to Team A; no model retraining is needed to override this scoped rule.</p></details>
   </section>
   <div class="term-foot"><button class="btn understood" type="button" aria-pressed="false">Mark understood</button><a class="chip" href="#top">Back to top</a></div>
 </article>
@@ -266,38 +321,119 @@ td.num, th.num { text-align:right; font-variant-numeric:tabular-nums }
       <a class="chip card" href="index.html#card-3">Main notes, card 3 →</a>
     </div>
   </header>
-  <section class="term-part"><h3>Intuition</h3><p>A shopping receipt tells you what happened. A store note tells you what is true. A search recipe tells you what to do next time.</p></section>
-  <section class="term-part"><h3>How it works</h3><p>An episode preserves a sequence of actions and observations. A fact states some reusable information. A skill encodes a reusable action pattern and could be text, code, or both. In the lecture’s terminology, memory is saved from the agent’s interaction. A human-written release checklist can be a skill without being memory in that sense; an induced search routine fits both categories.</p></section>
-  <figure class="fig"><div class="term-branches">
-    <ul class="term-flow"><li>Past interaction</li><li>Episode, fact, or induced skill</li></ul>
-    <ul class="term-flow"><li>Human policy</li><li>Authored skill</li></ul>
-  </div><figcaption><b>Look for:</b> The induced skill comes from a past interaction and tells the agent how to act. The authored skill does only the second.</figcaption></figure>
-  <section class="term-part"><h3>Worked example</h3><div class="tbl"><table>
+  <section class="term-part"><h3>Intuition</h3><p>After a shopping trip, your <strong>receipt</strong> tells you what happened, your <strong>store note</strong> tells you what is true, and your <strong>recipe card</strong> tells you what to do next time. The receipt keeps specific actions and prices. The note might remind you where the prices are displayed. The recipe can use a different item tomorrow.</p></section>
+  <section class="term-part"><h3>How it works</h3><ol class="steps">
+<li>Identify who or what produced the artifact.</li>
+<li>Distinguish a record of events from a claim or procedure.</li>
+<li>For a procedure, parameterize the shared actions and drop task-specific endings.</li>
+</ol></section>
+  <figure class="fig clarity-figure">
+    <svg viewBox="0 0 288 294" role="img" aria-labelledby="memory-vs-skill-diagram-title" aria-describedby="memory-vs-skill-diagram-caption">
+      <title id="memory-vs-skill-diagram-title">Run A: headphones, Search with item name, First finish: save item; Run B: keyboards, Search with item name, Second finish: report price range; Provenance and use, Own run: episode or fact, Both: induced skill, Human policy: authored skill</title>
+      <rect class="clarity-lane" x="5" y="4" width="278" height="76" rx="9"/>
+      <text class="clarity-label" x="16" y="22">Run A: headphones</text>
+      <circle class="clarity-dot" cx="22" cy="40" r="3"/>
+      <text x="34" y="45">Search with item name</text>
+      <path class="clarity-connector" d="M22 42v22m-3 -3 3 3 3-3"/>
+      <circle class="clarity-dot" cx="22" cy="63" r="3"/>
+      <text x="34" y="68">First finish: save item</text>
+      <rect class="clarity-lane" x="5" y="89" width="278" height="92" rx="9"/>
+      <text class="clarity-label" x="16" y="107">Run B: keyboards</text>
+      <circle class="clarity-dot" cx="22" cy="125" r="3"/>
+      <text x="34" y="130">Search with item name</text>
+      <path class="clarity-connector" d="M22 127v22m-3 -3 3 3 3-3"/>
+      <circle class="clarity-dot" cx="22" cy="148" r="3"/>
+      <text x="34" y="153">Second finish: report price</text>
+      <text x="34" y="169">range</text>
+      <rect class="clarity-lane" x="5" y="190" width="278" height="99" rx="9"/>
+      <text class="clarity-label" x="16" y="208">Provenance and use</text>
+      <circle class="clarity-dot" cx="22" cy="226" r="3"/>
+      <text x="34" y="231">Own run: episode or fact</text>
+      <path class="clarity-connector" d="M22 228v22m-3 -3 3 3 3-3"/>
+      <circle class="clarity-dot" cx="22" cy="249" r="3"/>
+      <text x="34" y="254">Both: induced skill</text>
+      <path class="clarity-connector" d="M22 251v22m-3 -3 3 3 3-3"/>
+      <circle class="clarity-dot" cx="22" cy="272" r="3"/>
+      <text x="34" y="277">Human policy: authored skill</text>
+    </svg>
+    <figcaption id="memory-vs-skill-diagram-caption"><b>Look for:</b> Both runs share the search step, but the last step stays specific to each task.</figcaption>
+  </figure>
+  <section class="term-part"><h3>Worked example</h3><p>At <a href="https://www.youtube.com/watch?v=6zigF2a-2Pw&amp;t=120s">2:00</a>, the lecture compares a request to save Sony headphones to a wish list with one asking for the price range of wireless keyboards (slide 2). Line the runs up. Both go to the shop, find its search field, enter a query and submit. After that they split. Keep the common search, replace the fixed query with an input, and let each caller choose what happens after the results appear.</p>
+<div class="tbl"><table>
 <thead>
 <tr>
-<th>Lecture’s shop</th>
-<th>Retention decision</th>
+<th>Property</th>
+<th>Episode</th>
+<th>Fact</th>
+<th>Skill</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Later you need the exact prices and clicks</td>
-<td>Preserve a trace with the observations.</td>
+<td>Answers</td>
+<td>What happened?</td>
+<td>What is true?</td>
+<td>How do I act?</td>
 </tr>
 <tr>
-<td>Later you need to know where prices are shown</td>
-<td>Preserve the fact, with scope.</td>
+<td>Keep</td>
+<td>Ordered actions and observations</td>
+<td>Scoped claim</td>
+<td>Procedure and inputs</td>
 </tr>
 <tr>
-<td>Later you will look up a different item</td>
-<td>Preserve the search procedure and take a query parameter.</td>
+<td>Test</td>
+<td>Can I reconstruct that run?</td>
+<td>Is the claim still true?</td>
+<td>Does the procedure work on a new input?</td>
 </tr>
 </tbody>
-</table></div></section>
-  <section class="term-part"><h3>From the lecture</h3><blockquote class="quote"><p>Slides 4–5: “Episode”, “Fact”, “Skill”. At <a href="https://www.youtube.com/watch?v=6zigF2a-2Pw&amp;t=718s">11:58</a>, the caption reads “A skill would be reusable knowledge”.</p></blockquote></section>
-  <aside class="insight"><h3>★ Insight</h3><p>Ask two questions: where did this come from, and what job will it do next time?</p></aside>
-  <section class="check"><h3>Check yourself</h3><p>A person writes the same search steps the agent could have learned. Which label changes?</p>
-    <details><summary>Reveal answer</summary><p>It is still a skill. It is not an induced memory from the agent’s own run. The procedure can be identical even when its provenance differs.</p></details>
+</table></div>
+<p>At <a href="https://www.youtube.com/watch?v=6zigF2a-2Pw&amp;t=704s">11:44</a>, the instructor distinguishes two axes: <strong>origin</strong> defines memory in this diagram; <strong>use</strong> defines skill. A checkout checklist a person wrote sits on the skill side. A search routine induced from an agent’s own run sits in the overlap. Don’t make the two labels mutually exclusive.</p></section>
+  <section class="term-part"><h3>From the lecture</h3>
+    <blockquote class="quote"><p>A skill would be reusable knowledge about how to act in an environment, um, which could be represented in one of a variety of ways.</p><footer><span class="tag said">Said in the lecture</span>
+      <button class="play" type="button" data-t="718">▶ 11:58</button>
+      <a href="https://www.youtube.com/watch?v=6zigF2a-2Pw&amp;t=718s">11:58 transcript cue</a>
+    </footer></blockquote>
+  </section>
+  <aside class="insight"><h3>★ Insight</h3><ul>
+<li>Ask where it came from and what it will do next time.</li>
+<li>Extract the repeated steps, not the task-specific ending.</li>
+<li>Keep the full episode when replay or audit needs exact evidence.</li>
+</ul></aside>
+  <section class="check"><h3>Check yourself</h3><p class="q">Classify the four flight-booking artifacts. Which belong in memory and skill at the same time?</p>
+    <details><summary>Reveal answer</summary><div class="tbl"><table>
+<thead>
+<tr>
+<th>Artifact</th>
+<th>What is it?</th>
+<th>Memory in the lecture’s sense?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Full flight-booking log</td>
+<td>Episode</td>
+<td>Yes, if saved from the run</td>
+</tr>
+<tr>
+<td>Baggage fees appear at checkout</td>
+<td>Fact</td>
+<td>Yes, if the agent learned it</td>
+</tr>
+<tr>
+<td><code>book_flight(origin, destination, date)</code> induced from five runs</td>
+<td>Skill</td>
+<td>Yes: overlap</td>
+</tr>
+<tr>
+<td>A hand-written <code>SKILL.md</code></td>
+<td>Skill</td>
+<td>No, if it came from a person’s policy</td>
+</tr>
+</tbody>
+</table></div>
+<p>Calling the flight routine a fact mixes up a description of the world with a recipe for action. Changing the input changes which booking the procedure attempts. A fact might <em>inform</em> that procedure, but it cannot perform it.</p></details>
   </section>
   <div class="term-foot"><button class="btn understood" type="button" aria-pressed="false">Mark understood</button><a class="chip" href="#top">Back to top</a></div>
 </article>
@@ -311,39 +447,106 @@ td.num, th.num { text-align:right; font-variant-numeric:tabular-nums }
       <a class="chip card" href="index.html#card-5">Main notes, card 5 →</a>
     </div>
   </header>
-  <section class="term-part"><h3>Intuition</h3><p>A cookbook index tells you which recipe to open. You do not read every recipe to find the one for soup.</p></section>
-  <section class="term-part"><h3>How it works</h3><p>In the slides’ skill package, the harness exposes the name and description first. When the skill applies, the agent loads the Markdown body. Bundled references, templates, or scripts can be brought in when needed. In the Hermes example, running the script adds its output to context; reading the script is a different action.</p></section>
-  <figure class="fig"><ul class="term-flow"><li>index [find it]</li><li>body [follow it]</li><li>optional reference [read] OR script [run</li><li>output]</li></ul><figcaption><b>Look for:</b> Expose just enough to choose a skill, then load its instructions and resources on demand.</figcaption></figure>
-  <section class="term-part"><h3>Worked example</h3><div class="tbl"><table>
+  <section class="term-part"><h3>Intuition</h3><p>A cookbook has an index. Scan the titles, open the recipe you need, and look up the sauce chart only when the recipe calls for it. If you keep asking an agent to run the same linters, add type hints, use the same docstring style, and test new functions, put those rules in a skill instead of typing them into every review request.</p></section>
+  <section class="term-part"><h3>How it works</h3><ol class="steps">
+<li>Match the description in the index to the task.</li>
+<li>Open the matching skill and read its instructions.</li>
+<li>Load a reference or run a script only when the current step needs it.</li>
+</ol></section>
+  <figure class="fig clarity-figure">
+    <svg viewBox="0 0 288 232" role="img" aria-labelledby="progressive-disclosure-diagram-title" aria-describedby="progressive-disclosure-diagram-caption">
+      <title id="progressive-disclosure-diagram-title">1. Index: name + description, Is python-review relevant?; 2. Body: tool returns SKILL.md, Read how to review; 3. Optional resources, Run checker: output, Read reference: text, Open template: content</title>
+      <rect class="clarity-lane" x="5" y="4" width="278" height="53" rx="9"/>
+      <text class="clarity-label" x="16" y="22">1. Index: name + description</text>
+      <circle class="clarity-dot" cx="22" cy="40" r="3"/>
+      <text x="34" y="45">Is python-review relevant?</text>
+      <rect class="clarity-lane" x="5" y="66" width="278" height="53" rx="9"/>
+      <text class="clarity-label" x="16" y="84">2. Body: tool returns SKILL.md</text>
+      <circle class="clarity-dot" cx="22" cy="102" r="3"/>
+      <text x="34" y="107">Read how to review</text>
+      <rect class="clarity-lane" x="5" y="128" width="278" height="99" rx="9"/>
+      <text class="clarity-label" x="16" y="146">3. Optional resources</text>
+      <circle class="clarity-dot" cx="22" cy="164" r="3"/>
+      <text x="34" y="169">Run checker: output</text>
+      <path class="clarity-connector" d="M22 166v22m-3 -3 3 3 3-3"/>
+      <circle class="clarity-dot" cx="22" cy="187" r="3"/>
+      <text x="34" y="192">Read reference: text</text>
+      <path class="clarity-connector" d="M22 189v22m-3 -3 3 3 3-3"/>
+      <circle class="clarity-dot" cx="22" cy="210" r="3"/>
+      <text x="34" y="215">Open template: content</text>
+    </svg>
+    <figcaption id="progressive-disclosure-diagram-caption"><b>Look for:</b> The index helps the agent choose. The body and the optional files arrive only after a request.</figcaption>
+  </figure>
+  <section class="term-part"><h3>Worked example</h3><p>At <a href="https://www.youtube.com/watch?v=6zigF2a-2Pw&amp;t=915s">15:15</a> the lecturer explains when to use a skill. Slide 9’s <code>python-review/</code> package has a required <code>SKILL.md</code> with name and description in the metadata and instructions in the body. Optional <code>scripts/</code>, <code>references/</code>, and <code>assets/</code> supply tools, docs and templates. In the Hermes walkthrough at <a href="https://www.youtube.com/watch?v=6zigF2a-2Pw&amp;t=1478s">24:38</a>, the index is visible first. The model requests <code>skill_view("python-review")</code>; the body comes back as a result. The agent can then call a script or read a specific file. A checker returning three errors has supplied three errors, not its implementation.</p>
+<div class="tbl"><table>
 <thead>
 <tr>
-<th>Beyond the lecture: report checker</th>
-<th>New evidence in context</th>
+<th>Property</th>
+<th>Index</th>
+<th>Body</th>
+<th>Resources</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>See <code>report-check</code> in the index</td>
-<td>Name and description.</td>
+<td>Explains</td>
+<td>When</td>
+<td>How</td>
+<td>Details or executable support</td>
 </tr>
 <tr>
-<td>Activate <code>report-check</code></td>
-<td>Workflow instructions.</td>
+<td>Loaded</td>
+<td>Up front, for indexed skills</td>
+<td>When selected</td>
+<td>When requested or run</td>
 </tr>
 <tr>
-<td>Run the checker and get <code>missing totals</code></td>
-<td>Checker output, not its source.</td>
-</tr>
-<tr>
-<td>Open the totals reference</td>
-<td>The requested reference text.</td>
+<td>Inspect</td>
+<td>Name and description</td>
+<td>Workflow instructions</td>
+<td>Output or file contents, depending on action</td>
 </tr>
 </tbody>
-</table></div></section>
-  <section class="term-part"><h3>From the lecture</h3><blockquote class="quote"><p>Slide 9: “Progressive disclosure”. At <a href="https://www.youtube.com/watch?v=6zigF2a-2Pw&amp;t=1064s">17:44</a>, “progressive disclosure, which is going”; see slides 10–11 and the result entering context at <a href="https://www.youtube.com/watch?v=6zigF2a-2Pw&amp;t=1564s">26:04</a>. The live discussion about an overlong index is <strong>Said in the lecture</strong> at <a href="https://www.youtube.com/watch?v=6zigF2a-2Pw&amp;t=1161s">19:21</a>.</p></blockquote></section>
-  <aside class="insight"><h3>★ Insight</h3><p>Short metadata still needs to distinguish your skill from its neighbors. Otherwise a small index entry can still trigger the wrong workflow.</p></aside>
-  <section class="check"><h3>Check yourself</h3><p>A result says the checker failed, but the model cannot explain how the checker decides failure. Why?</p>
-    <details><summary>Reveal answer</summary><p>The command returned its result. That alone supplies no rule implementation. Read the relevant source or reference if the implementation is needed.</p></details>
+</table></div><h3>Said in the lecture: student Q&amp;A</h3>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Can even a short description add up across many skills? <a href="https://www.youtube.com/watch?v=6zigF2a-2Pw&amp;t=1161s">19:21</a></td>
+<td>Yes. The instructor gave about 3,000 tokens as a Hermes example, not a budget for other installations. Load conditionally and evaluate relevance.</td>
+</tr>
+<tr>
+<td>How sensitive are triggers? <a href="https://www.youtube.com/watch?v=6zigF2a-2Pw&amp;t=1220s">20:20</a></td>
+<td>The model decides whether to make the tool call. Both its behavior and the description matter; test them.</td>
+</tr>
+<tr>
+<td>Does Markdown limit what a skill can express? <a href="https://www.youtube.com/watch?v=6zigF2a-2Pw&amp;t=1331s">22:11</a></td>
+<td>It offers readable directions; other files can provide things the text only references. A second speaker distinguished textual and programmatic skills.</td>
+</tr>
+<tr>
+<td>Can you retrieve from a large skill library? <a href="https://www.youtube.com/watch?v=6zigF2a-2Pw&amp;t=1441s">24:01</a></td>
+<td>The instructor described research using text embeddings or domain conditions, such as loading site-specific skills for the current site.</td>
+</tr>
+</tbody>
+</table></div>
+<p>This is another <a href="../02-tool-use/index.html">Lecture 2 tool call</a>; the returned body is an observation. <a href="../03-long-context/terms.html#prompt-caching">Lecture 3 on prefix reuse</a> explains why a stable index can be cheaper to reuse without ceasing to occupy context.</p></section>
+  <section class="term-part"><h3>From the lecture</h3>
+    <blockquote class="quote"><p>So, you should reach for a skill when you want to do something repeatedly following kind of like a fixed specification.</p><footer><span class="tag said">Said in the lecture</span>
+      <button class="play" type="button" data-t="915">▶ 15:15</button>
+      <a href="https://www.youtube.com/watch?v=6zigF2a-2Pw&amp;t=915s">15:15 transcript cue</a>
+    </footer></blockquote>
+  </section>
+  <aside class="insight"><h3>★ Insight</h3><ul>
+<li>The description is a routing decision, so specificity matters as much as length.</li>
+<li>Executing a script and reading its source put different evidence in context.</li>
+</ul></aside>
+  <section class="check"><h3>Check yourself</h3><p class="q">An agent loads “Deploy the app” instead of “Deploy to staging” for staging requests. What would you change and how would you test it?</p>
+    <details><summary>Reveal answer</summary><p>Change the first description to “Deploy to production only when production is explicitly requested; requires confirmation.” Give staging a separate description scoped to staging or preview requests. Test staging requests, explicit production requests, and ambiguous ones, and record which tool is actually selected. Putting the restriction only in the production body is tempting, but the model has already chosen the wrong skill by the time it reads that body.</p></details>
   </section>
   <div class="term-foot"><button class="btn understood" type="button" aria-pressed="false">Mark understood</button><a class="chip" href="#top">Back to top</a></div>
 </article>
@@ -357,35 +560,90 @@ td.num, th.num { text-align:right; font-variant-numeric:tabular-nums }
       <a class="chip card" href="index.html#card-6">Main notes, card 6 →</a>
     </div>
   </header>
-  <section class="term-part"><h3>Intuition</h3><p>A good checklist improves a shift, but you need comparable shifts to know what the checklist did. One favorable average can hide a routine that makes a particular task worse.</p></section>
-  <section class="term-part"><h3>How it works</h3><p>Slide 12 compares matched no-skill and curated-skill conditions on 87 tasks across eight domains and 18 model–harness configurations. Slide 13 shows higher average pass rate with curated skills and reports regressions on 13 tasks. Smaller or shorter bundles correlate with larger gains in the reported comparison. Slide 15 shows a separate OpenHands maintenance loop: log reviews, score acceptance, inspect recurrent errors, then patch the skill.</p></section>
-  <figure class="fig"><ul class="term-flow"><li>matched tasks</li><li>[no skill | curated skill]</li><li>same verifier</li><li>aggregate + task regressions</li><li>inspect and patch</li></ul><figcaption><b>Look for:</b> Compare the same tasks with and without a skill before you trust an average gain.</figcaption></figure>
-  <section class="term-part"><h3>Worked example</h3><div class="tbl"><table>
+  <section class="term-part"><h3>Intuition</h3><p>Picture two cooks preparing the same orders, one with a recipe card and one without. Count orders finished correctly, then look at the order where the card told a cook to do something unnecessary. The average says whether the change helped overall. The individual case tells you what to repair.</p></section>
+  <section class="term-part"><h3>How it works</h3><ol class="steps">
+<li>Pair each task with the same verifier and configuration in both conditions.</li>
+<li>Compare pass rates and inspect tasks that regressed.</li>
+<li>Patch the offending instructions and rerun the paired tasks.</li>
+</ol></section>
+  <figure class="fig clarity-figure">
+    <svg viewBox="0 0 288 363" role="img" aria-labelledby="skillsbench-diagram-title" aria-describedby="skillsbench-diagram-caption">
+      <title id="skillsbench-diagram-title">Matched comparison, Same tasks, Same model and harness, Same verifier; No skills, Average pass rate: 33.9%; Curated skills, Average pass rate: 50.5%, 13 tasks hurt; Maintenance, Inspect bad cases, Patch guidance, Rerun paired checks</title>
+      <rect class="clarity-lane" x="5" y="4" width="278" height="99" rx="9"/>
+      <text class="clarity-label" x="16" y="22">Matched comparison</text>
+      <circle class="clarity-dot" cx="22" cy="40" r="3"/>
+      <text x="34" y="45">Same tasks</text>
+      <path class="clarity-connector" d="M22 42v22m-3 -3 3 3 3-3"/>
+      <circle class="clarity-dot" cx="22" cy="63" r="3"/>
+      <text x="34" y="68">Same model and harness</text>
+      <path class="clarity-connector" d="M22 65v22m-3 -3 3 3 3-3"/>
+      <circle class="clarity-dot" cx="22" cy="86" r="3"/>
+      <text x="34" y="91">Same verifier</text>
+      <rect class="clarity-lane" x="5" y="112" width="278" height="53" rx="9"/>
+      <text class="clarity-label" x="16" y="130">No skills</text>
+      <circle class="clarity-dot" cx="22" cy="148" r="3"/>
+      <text x="34" y="153">Average pass rate: 33.9%</text>
+      <rect class="clarity-lane" x="5" y="174" width="278" height="76" rx="9"/>
+      <text class="clarity-label" x="16" y="192">Curated skills</text>
+      <circle class="clarity-dot" cx="22" cy="210" r="3"/>
+      <text x="34" y="215">Average pass rate: 50.5%</text>
+      <path class="clarity-connector" d="M22 212v22m-3 -3 3 3 3-3"/>
+      <circle class="clarity-dot" cx="22" cy="233" r="3"/>
+      <text x="34" y="238">13 tasks hurt</text>
+      <rect class="clarity-lane" x="5" y="259" width="278" height="99" rx="9"/>
+      <text class="clarity-label" x="16" y="277">Maintenance</text>
+      <circle class="clarity-dot" cx="22" cy="295" r="3"/>
+      <text x="34" y="300">Inspect bad cases</text>
+      <path class="clarity-connector" d="M22 297v22m-3 -3 3 3 3-3"/>
+      <circle class="clarity-dot" cx="22" cy="318" r="3"/>
+      <text x="34" y="323">Patch guidance</text>
+      <path class="clarity-connector" d="M22 320v22m-3 -3 3 3 3-3"/>
+      <circle class="clarity-dot" cx="22" cy="341" r="3"/>
+      <text x="34" y="346">Rerun paired checks</text>
+    </svg>
+    <figcaption id="skillsbench-diagram-caption"><b>Look for:</b> Read the two rates only after checking what stays fixed. The losses show why the mean is not enough.</figcaption>
+  </figure>
+  <section class="term-part"><h3>Worked example</h3><p>At <a href="https://www.youtube.com/watch?v=6zigF2a-2Pw&amp;t=1599s">26:39</a>, the lecturer introduces SkillsBench’s paired runs. Hold the task and verifier constant. Repeat for the model–harness configurations on slide 12. Then subtract the rates: <code>50.5 − 33.9 = 16.6</code> percentage points. At <a href="https://www.youtube.com/watch?v=6zigF2a-2Pw&amp;t=1847s">30:47</a>, the OpenHands example moves from measuring to maintenance: use a model to score which review comments survive, identify repeated errors, and patch the guidance rather than starting over.</p>
+<div class="tbl"><table>
 <thead>
 <tr>
-<th>Worked comparison</th>
-<th>Reading</th>
+<th>Question</th>
+<th>No skills</th>
+<th>Curated skills</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Average pass rate: 33.9% → 50.5%</td>
-<td><code>50.5 − 33.9 = 16.6</code> percentage points.</td>
+<td>What does the run receive?</td>
+<td>No curated bundle</td>
+<td>Human-paired skill bundle</td>
 </tr>
 <tr>
-<td>Harm on 13 of 87 tasks</td>
-<td>A positive average does not guarantee a gain on any particular task.</td>
+<td>What is kept fixed?</td>
+<td>Task, verifier and matched configuration</td>
+<td>Same</td>
 </tr>
 <tr>
-<td>Accepted review suggestions</td>
-<td>A useful signal, but acceptance alone cannot count defects the agent missed.</td>
+<td>What could go wrong?</td>
+<td>Agent lacks a useful procedure</td>
+<td>Skill displaces a better default</td>
 </tr>
 </tbody>
-</table></div></section>
-  <section class="term-part"><h3>From the lecture</h3><blockquote class="quote"><p>Slide 13: “Gains and limits of human-authored skills”. At <a href="https://www.youtube.com/watch?v=6zigF2a-2Pw&amp;t=1700s">28:20</a> the lecturer starts explaining the bars; <a href="https://www.youtube.com/watch?v=6zigF2a-2Pw&amp;t=1847s">30:47</a> introduces the OpenHands case study. <a href="https://arxiv.org/abs/2602.12670">SkillsBench</a> · <a href="https://www.openhands.dev/blog/20260227-creating-effective-agent-skills">OpenHands</a>.</p></blockquote></section>
-  <aside class="insight"><h3>★ Insight</h3><p>Test where a skill makes an agent change course. That is where it can replace a working default as well as where it can fix a bad one.</p></aside>
-  <section class="check"><h3>Check yourself</h3><p>A 1–3-skill group improves more than a ≥4-skill group. Does that show that removing one skill improves a four-skill task?</p>
-    <details><summary>Reveal answer</summary><p>No. The groups can differ in task difficulty and content. Test removal on the same tasks with the same harness and verifier, and inspect which tasks regress.</p></details>
+</table></div>
+<p>In the OpenHands case, an accepted suggestion is evidence that the feedback was useful. A missed critical problem could still be absent from the acceptance count. A separate audit for missed defects would answer that different question.</p>
+<p>SkillsBench covers 87 tasks across eight domains and compares 18 model–harness configurations (slides 12–13). Curated skills hurt on 13 tasks. Imagine one agent already knows an efficient workflow, but the added skill sends it through unnecessary steps and it times out. Inspect both runs for that task before editing the skill. You want to know which instruction changed the decision, not just that one run failed.</p></section>
+  <section class="term-part"><h3>From the lecture</h3>
+    <blockquote class="quote"><p>So, this kind of motivates the importance of like checking to see if the skills that you wrote are actually making your outputs better.</p><footer><span class="tag said">Said in the lecture</span>
+      <button class="play" type="button" data-t="1765">▶ 29:25</button>
+      <a href="https://www.youtube.com/watch?v=6zigF2a-2Pw&amp;t=1765s">29:25 transcript cue</a>
+    </footer></blockquote><p class="clarity-refs">Further reading: <a href="https://arxiv.org/abs/2602.12670">SkillsBench</a> · <a href="https://www.openhands.dev/blog/20260227-creating-effective-agent-skills">OpenHands</a></p>
+  </section>
+  <aside class="insight"><h3>★ Insight</h3><ul>
+<li>Report the average and the losses; one cannot stand in for the other.</li>
+<li>Re-test the same tasks after an edit to separate the patch from a change in task mix.</li>
+</ul></aside>
+  <section class="check"><h3>Check yourself</h3><p class="q">You cut six skills down to two and get a better score on a different task set. What can you conclude?</p>
+    <details><summary>Reveal answer</summary><p>The new condition scored better on the tasks you happened to try. You cannot tell whether the smaller bundle caused it. Rerun the same tasks with both bundles, keep the verifier and model fixed, and inspect where the smaller bundle loses capabilities as well as where it helps. The benchmark’s observed group difference motivates that experiment; it does not replace it.</p></details>
   </section>
   <div class="term-foot"><button class="btn understood" type="button" aria-pressed="false">Mark understood</button><a class="chip" href="#top">Back to top</a></div>
 </article>
@@ -399,14 +657,72 @@ td.num, th.num { text-align:right; font-variant-numeric:tabular-nums }
       <a class="chip card" href="index.html#card-7">Main notes, card 7 →</a>
     </div>
   </header>
-  <section class="term-part"><h3>Intuition</h3><p>A filing cabinet extends what you can look up. It does not make every file available on the desk at once.</p></section>
-  <section class="term-part"><h3>How it works</h3><p>MemGPT manages tiers beyond the limited active context. The agent uses function calls to read or write memory. When it needs an older interaction, a search can return selected evidence to the working context; the model can then use that evidence to respond.</p></section>
-  <figure class="fig"><ul class="term-flow"><li>question</li><li>search call</li><li>external store</li><li>selected records</li><li>working context</li><li>response</li></ul><figcaption><b>Look for:</b> A function call can bring an older record into the model’s active working context.</figcaption></figure>
-  <section class="term-part"><h3>Worked example</h3><p><strong>Worked example.</strong> In the recording’s Six Flags example, separate the user prompt, the search for past mentions, and the selected prior text returned. A successful store write in a previous session is only the first prerequisite: the current search still has to find the right record and surface it.</p></section>
-  <section class="term-part"><h3>From the lecture</h3><blockquote class="quote"><p>Slide 17: “Managing an external memory”. The paper is introduced at <a href="https://www.youtube.com/watch?v=6zigF2a-2Pw&amp;t=1971s">32:51</a>; at <a href="https://www.youtube.com/watch?v=6zigF2a-2Pw&amp;t=2079s">34:39</a> the caption says “the system could produce a tool call”. <a href="https://arxiv.org/abs/2310.08560">MemGPT</a>.</p></blockquote></section>
-  <aside class="insight"><h3>★ Insight</h3><p>Debug “the agent forgot” in two steps: was it saved, and did the right record reach this turn?</p></aside>
-  <section class="check"><h3>Check yourself</h3><p>Search retrieves a mention of the wrong park. Does a bigger context window necessarily fix the answer?</p>
-    <details><summary>Reveal answer</summary><p>No. First check the search query, available records, and which record was returned. More room does not supply a missing result.</p></details>
+  <section class="term-part"><h3>Intuition</h3><p>You have a filing cabinet beside a desk. A folder can have the answer, but it will not help you write the reply until you find it, open it and put the relevant page where you can see it. A larger desk will not locate the right folder for you.</p></section>
+  <section class="term-part"><h3>How it works</h3><ol class="steps">
+<li>Notice that the current prompt lacks the past interaction.</li>
+<li>Search external memory for the missing evidence.</li>
+<li>Check what came back before using it in the answer.</li>
+</ol></section>
+  <figure class="fig clarity-figure">
+    <svg viewBox="0 0 288 218" role="img" aria-labelledby="memgpt-diagram-title" aria-describedby="memgpt-diagram-caption">
+      <title id="memgpt-diagram-title">1. User mentions Six Flags, Current prompt lacks the past visit; 2. Agent calls memory search, External store finds older mentions; 3. Tool returns selected evidence, Working context now contains it</title>
+      <rect class="clarity-lane" x="5" y="4" width="278" height="69" rx="9"/>
+      <text class="clarity-label" x="16" y="22">1. User mentions Six Flags</text>
+      <circle class="clarity-dot" cx="22" cy="40" r="3"/>
+      <text x="34" y="45">Current prompt lacks the past</text>
+      <text x="34" y="61">visit</text>
+      <rect class="clarity-lane" x="5" y="82" width="278" height="69" rx="9"/>
+      <text class="clarity-label" x="16" y="100">2. Agent calls memory search</text>
+      <circle class="clarity-dot" cx="22" cy="118" r="3"/>
+      <text x="34" y="123">External store finds older</text>
+      <text x="34" y="139">mentions</text>
+      <rect class="clarity-lane" x="5" y="160" width="278" height="53" rx="9"/>
+      <text class="clarity-label" x="16" y="178">3. Tool returns selected evidence</text>
+      <circle class="clarity-dot" cx="22" cy="196" r="3"/>
+      <text x="34" y="201">Working context now contains it</text>
+    </svg>
+    <figcaption id="memgpt-diagram-caption"><b>Look for:</b> The last row is where selected older evidence becomes visible on the current turn.</figcaption>
+  </figure>
+  <section class="term-part"><h3>Worked example</h3><p>At <a href="https://www.youtube.com/watch?v=6zigF2a-2Pw&amp;t=2079s">34:39</a>, the instructor walks through the Six Flags example. First, the current turn has a reference to the park but not all the history. Next, the model can issue a search for past mentions. The store returns matching records, and those results enter the working context where the model writes its response. The point of slide 17’s tiered design is to move relevant material between limited active space and storage, not to make the full archive visible.</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Property</th>
+<th>External store</th>
+<th>Working context</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Contains</td>
+<td>Records kept for possible later use</td>
+<td>Information visible on the current call</td>
+</tr>
+<tr>
+<td>Needs</td>
+<td>Save, search and fetch operations</td>
+<td>Selection of what matters now</td>
+</tr>
+<tr>
+<td>Failure to inspect</td>
+<td>Missing or stale record</td>
+<td>Correct record was not surfaced or used</td>
+</tr>
+</tbody>
+</table></div>
+<p>Compare <a href="../03-long-context/terms.html#compaction">Lecture 3 compaction</a>: it decides what to keep visible as a run gets longer. Looking something up outside that working state is an additional operation, not an automatic consequence of compacting the history.</p></section>
+  <section class="term-part"><h3>From the lecture</h3>
+    <blockquote class="quote"><p>And those reads and writes are going to be controlled by tool calls from the model.</p><footer><span class="tag said">Said in the lecture</span>
+      <button class="play" type="button" data-t="2047">▶ 34:07</button>
+      <a href="https://www.youtube.com/watch?v=6zigF2a-2Pw&amp;t=2047s">34:07 transcript cue</a>
+    </footer></blockquote><p class="clarity-refs">Further reading: <a href="https://arxiv.org/abs/2310.08560">MemGPT</a></p>
+  </section>
+  <aside class="insight"><h3>★ Insight</h3><ul>
+<li>Debug the write, the search, and the tool result separately. Suppose the user asks who went with them. If the old record only says “Six Flags,” the search can be correct without answering the question. Try a narrower query about companions, then state what you could not confirm if it returns nothing. If the right record is visible but the model names someone else, fix how the response uses evidence rather than increasing storage.</li>
+<li>A matching mention is evidence; it may not answer the current question by itself.</li>
+</ul></aside>
+  <section class="check"><h3>Check yourself</h3><p class="q">The park visit exists in storage, but the answer mentions a different trip. What order would you debug in?</p>
+    <details><summary>Reveal answer</summary><p>Check what the agent searched for, which records ranked high, and whether the intended record was returned into the call. If it appeared alongside an unrelated trip, test whether the model distinguishes dates and locations. Increasing the context window first is the common wrong move: it does not add an omitted result or fix a query that returns the wrong event.</p></details>
   </section>
   <div class="term-foot"><button class="btn understood" type="button" aria-pressed="false">Mark understood</button><a class="chip" href="#top">Back to top</a></div>
 </article>
@@ -420,39 +736,94 @@ td.num, th.num { text-align:right; font-variant-numeric:tabular-nums }
       <a class="chip card" href="index.html#card-7">Main notes, card 7 →</a>
     </div>
   </header>
-  <section class="term-part"><h3>Intuition</h3><p>When someone says they changed jobs, add a new entry only if it belongs alongside the old one. If you keep two contradictory answers to “current employer,” both can show up later.</p></section>
-  <section class="term-part"><h3>How it works</h3><p>Extract fact candidates from the new message. Retrieve related stored items. Compare the candidates to those items before deciding to add, update, delete, or do nothing. Similarity finds records worth comparing; it does not settle whether they conflict.</p></section>
-  <figure class="fig"><ul class="term-flow"><li>new message</li><li>fact candidate</li><li>nearby stored facts</li><li>ADD / UPDATE / DELETE / NOOP</li></ul><figcaption><b>Look for:</b> Find related records before deciding whether to add, update, delete, or leave them alone.</figcaption></figure>
-  <section class="term-part"><h3>Worked example</h3><div class="tbl"><table>
+  <section class="term-part"><h3>Intuition</h3><p>Think of a notebook with a field titled “Current employer.” Adding a new company on the next line without changing that field produces two incompatible answers. A dated note about your first job belongs somewhere else and can remain true simultaneously.</p></section>
+  <section class="term-part"><h3>How it works</h3><ol class="steps">
+<li>Extract what the new message actually says.</li>
+<li>Retrieve likely matches and compare subject and time scope.</li>
+<li>Add, update, delete, or leave the stored facts unchanged.</li>
+</ol></section>
+  <figure class="fig clarity-figure">
+    <svg viewBox="0 0 288 255" role="img" aria-labelledby="mem0-diagram-title" aria-describedby="mem0-diagram-caption">
+      <title id="mem0-diagram-title">1. New message, Extract candidate fact; 2. Find related records, Compare subject and time scope; 3. Choose operation, ADD, UPDATE, DELETE, NOOP</title>
+      <rect class="clarity-lane" x="5" y="4" width="278" height="53" rx="9"/>
+      <text class="clarity-label" x="16" y="22">1. New message</text>
+      <circle class="clarity-dot" cx="22" cy="40" r="3"/>
+      <text x="34" y="45">Extract candidate fact</text>
+      <rect class="clarity-lane" x="5" y="66" width="278" height="53" rx="9"/>
+      <text class="clarity-label" x="16" y="84">2. Find related records</text>
+      <circle class="clarity-dot" cx="22" cy="102" r="3"/>
+      <text x="34" y="107">Compare subject and time scope</text>
+      <rect class="clarity-lane" x="5" y="128" width="278" height="122" rx="9"/>
+      <text class="clarity-label" x="16" y="146">3. Choose operation</text>
+      <circle class="clarity-dot" cx="22" cy="164" r="3"/>
+      <text x="34" y="169">ADD</text>
+      <path class="clarity-connector" d="M22 166v22m-3 -3 3 3 3-3"/>
+      <circle class="clarity-dot" cx="22" cy="187" r="3"/>
+      <text x="34" y="192">UPDATE</text>
+      <path class="clarity-connector" d="M22 189v22m-3 -3 3 3 3-3"/>
+      <circle class="clarity-dot" cx="22" cy="210" r="3"/>
+      <text x="34" y="215">DELETE</text>
+      <path class="clarity-connector" d="M22 212v22m-3 -3 3 3 3-3"/>
+      <circle class="clarity-dot" cx="22" cy="233" r="3"/>
+      <text x="34" y="238">NOOP</text>
+    </svg>
+    <figcaption id="mem0-diagram-caption"><b>Look for:</b> The middle row compares meaning and time scope; the last row changes the store only when warranted.</figcaption>
+  </figure>
+  <section class="term-part"><h3>Worked example</h3><p>At <a href="https://www.youtube.com/watch?v=6zigF2a-2Pw&amp;t=2106s">35:06</a>, the lecturer motivates updating stored facts. In the example, a person says they work at a company, then tells the agent they were laid off. First extract the candidate fact. Then find similar stored facts, including the old employment statement. Compare what the two statements say about the <em>present</em>. If the person supplies no replacement employer, the old current-employer record can be removed. If they supply a new one, the current field can be updated. Do not erase a separate historical fact merely because the words overlap.</p>
+<div class="tbl"><table>
 <thead>
 <tr>
-<th>Beyond the lecture: preference records</th>
-<th>Decision for current preference</th>
+<th>Property</th>
+<th>ADD</th>
+<th>UPDATE</th>
+<th>DELETE</th>
+<th>NOOP</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>No record; “Use weekly reports”</td>
-<td>ADD.</td>
+<td>Trigger</td>
+<td>New fact</td>
+<td>Same slot, changed value</td>
+<td>Fact negated</td>
+<td>Duplicate or irrelevant</td>
 </tr>
 <tr>
-<td>Was weekly; “Switch these to monthly”</td>
-<td>UPDATE.</td>
+<td>Result</td>
+<td>Another record</td>
+<td>Replacement value</td>
+<td>Remove stale claim</td>
+<td>No change</td>
 </tr>
+</tbody>
+</table></div>
+<p>Similarity retrieval puts candidates on the table, but only the comparison justifies any write. A miss in retrieval can make a correction look like a brand-new fact, so test retrieval on paraphrases as well as exact wording.</p><h3>Said in the lecture: classroom exchange</h3>
+<div class="tbl"><table>
+<thead>
 <tr>
-<td>Was monthly; “I don’t want these reports anymore”</td>
-<td>DELETE the stored cadence if no scheduler cadence applies. Handle any distinct cancellation record separately.</td>
+<th>Question</th>
+<th>Answer</th>
 </tr>
+</thead>
+<tbody>
 <tr>
-<td>Was monthly; “Yes, monthly”</td>
-<td>NOOP.</td>
+<td>What from Lecture 3 had a similar goal? <a href="https://www.youtube.com/watch?v=6zigF2a-2Pw&amp;t=2238s">37:18</a></td>
+<td>A student suggested hashing. The instructor pointed to <a href="../03-long-context/terms.html#linear-attention">DeltaNet</a>, contrasting updates to internal vectors with updates to external text facts.</td>
 </tr>
 </tbody>
 </table></div></section>
-  <section class="term-part"><h3>From the lecture</h3><blockquote class="quote"><p>Slide 18 labels “ADD”, “UPDATE”, “DELETE”, and “NOOP”. At <a href="https://www.youtube.com/watch?v=6zigF2a-2Pw&amp;t=2106s">35:06</a>, “But, it's important to be able to do” starts the explanation about more than adding. <a href="https://arxiv.org/abs/2504.19413">Mem0</a>.</p></blockquote></section>
-  <aside class="insight"><h3>★ Insight</h3><p>Compare subject and time scope before treating one memory as a correction to another.</p></aside>
-  <section class="check"><h3>Check yourself</h3><p>“I worked for X in 2023” and “I work for Y now” match semantically. Should the first record be deleted?</p>
-    <details><summary>Reveal answer</summary><p>Not just because the records are similar. The first is a historical claim. Update an existing <em>current employer</em> field to Y if needed and preserve the distinct historical fact if it is worth keeping.</p></details>
+  <section class="term-part"><h3>From the lecture</h3>
+    <blockquote class="quote"><p>Um or if it&#x27;s not relevant at all, you would just ignore it.</p><footer><span class="tag said">Said in the lecture</span>
+      <button class="play" type="button" data-t="2215">▶ 36:55</button>
+      <a href="https://www.youtube.com/watch?v=6zigF2a-2Pw&amp;t=2215s">36:55 transcript cue</a>
+    </footer></blockquote><p class="clarity-refs">Further reading: <a href="https://arxiv.org/abs/2504.19413">Mem0</a></p>
+  </section>
+  <aside class="insight"><h3>★ Insight</h3><ul>
+<li>“Related” is not the same as “contradictory.” Try two separate lookups: “where do I work now?” and “where did I work last year?” A record that is unsafe as an answer to the first can still be accurate for the second. Dates and field names make the distinction visible when a future query retrieves both.</li>
+<li>If two records conflict only because a field has no date, fix the scope before trusting either.</li>
+</ul></aside>
+  <section class="check"><h3>Check yourself</h3><p class="q">The store holds “works at X now” and “worked at X during 2023.” The user says they now work at Y. What changes?</p>
+    <details><summary>Reveal answer</summary><p>Update the current employer to Y; leave the 2023 event as history if relevant. If the new message only negated current employment at X, removing that current claim could be appropriate instead. A tempting alternative is to delete both records because they mention X. That loses a true record and hides the distinction between fact identity and text similarity.</p></details>
   </section>
   <div class="term-foot"><button class="btn understood" type="button" aria-pressed="false">Mark understood</button><a class="chip" href="#top">Back to top</a></div>
 </article>
@@ -466,31 +837,98 @@ td.num, th.num { text-align:right; font-variant-numeric:tabular-nums }
       <a class="chip card" href="index.html#card-8">Main notes, card 8 →</a>
     </div>
   </header>
-  <section class="term-part"><h3>Intuition</h3><p>On a retry, one coach’s note may be enough. On a new course, you may need to see how another runner took every turn.</p></section>
-  <section class="term-part"><h3>How it works</h3><p>Slide 19’s Reflexion loop takes an attempt, evaluates the outcome, generates textual feedback, and tries the same task again with that feedback. Slide 20 describes a different pattern: retrieve similar past trajectories as few-shot examples for a new task, potentially with annotations. A trace preserves specific actions but gives the agent more details to sift through.</p></section>
-  <figure class="fig"><ul class="term-flow"><li>attempt</li><li>judge</li><li>reflection</li><li>same task again vs. new task</li><li>retrieve from pool</li><li>examples</li><li>new attempt</li></ul><figcaption><b>Look for:</b> A retry can use the lesson from a mistake; a new task can use the trace of another run.</figcaption></figure>
-  <section class="term-part"><h3>Worked example</h3><div class="tbl"><table>
+  <section class="term-part"><h3>Intuition</h3><p>When you miss your turn on a bike route, a note saying “turn before the bridge” is enough to retry. If you want to lead someone on a different route, seeing how a previous rider handled crossings and landmarks may help more than that one note.</p></section>
+  <section class="term-part"><h3>How it works</h3><ol class="steps">
+<li>Check whether the agent is retrying one task or starting a new one.</li>
+<li>For a retry, turn judged feedback into a specific change.</li>
+<li>For a new task, select a relevant trace and distinguish its evidence from its site-specific actions.</li>
+</ol></section>
+  <figure class="fig clarity-figure">
+    <svg viewBox="0 0 288 239" role="img" aria-labelledby="reflexion-trajectories-diagram-title" aria-describedby="reflexion-trajectories-diagram-caption">
+      <title id="reflexion-trajectories-diagram-title">Reflexion: same task, Attempt 1, Judge, Written feedback, Attempt 2; Similar trajectory: new task, New task description, Retrieve old run, Read actions and observations</title>
+      <rect class="clarity-lane" x="5" y="4" width="278" height="122" rx="9"/>
+      <text class="clarity-label" x="16" y="22">Reflexion: same task</text>
+      <circle class="clarity-dot" cx="22" cy="40" r="3"/>
+      <text x="34" y="45">Attempt 1</text>
+      <path class="clarity-connector" d="M22 42v22m-3 -3 3 3 3-3"/>
+      <circle class="clarity-dot" cx="22" cy="63" r="3"/>
+      <text x="34" y="68">Judge</text>
+      <path class="clarity-connector" d="M22 65v22m-3 -3 3 3 3-3"/>
+      <circle class="clarity-dot" cx="22" cy="86" r="3"/>
+      <text x="34" y="91">Written feedback</text>
+      <path class="clarity-connector" d="M22 88v22m-3 -3 3 3 3-3"/>
+      <circle class="clarity-dot" cx="22" cy="109" r="3"/>
+      <text x="34" y="114">Attempt 2</text>
+      <rect class="clarity-lane" x="5" y="135" width="278" height="99" rx="9"/>
+      <text class="clarity-label" x="16" y="153">Similar trajectory: new task</text>
+      <circle class="clarity-dot" cx="22" cy="171" r="3"/>
+      <text x="34" y="176">New task description</text>
+      <path class="clarity-connector" d="M22 173v22m-3 -3 3 3 3-3"/>
+      <circle class="clarity-dot" cx="22" cy="194" r="3"/>
+      <text x="34" y="199">Retrieve old run</text>
+      <path class="clarity-connector" d="M22 196v22m-3 -3 3 3 3-3"/>
+      <circle class="clarity-dot" cx="22" cy="217" r="3"/>
+      <text x="34" y="222">Read actions and observations</text>
+    </svg>
+    <figcaption id="reflexion-trajectories-diagram-caption"><b>Look for:</b> The first path feeds back into a retry. The second starts with a different task and retrieves an example.</figcaption>
+  </figure>
+  <section class="term-part"><h3>Worked example</h3><p>Slide 19’s example asks for a <em>series</em> of battles. Naming one battle is judged wrong. At <a href="https://www.youtube.com/watch?v=6zigF2a-2Pw&amp;t=2433s">40:33</a>, the lecturer describes feedback about the scope mismatch. The next attempt uses a campaign name. Slide 20 does something different. Give the agent a new task, use its description to find a similar prior task, and show the associated run as a few-shot example. This can preserve which action led to an observation, while also exposing details specific to a different site.</p>
+<div class="tbl"><table>
 <thead>
 <tr>
-<th>Lecture source</th>
-<th>What to retain</th>
+<th>Property</th>
+<th>Reflection</th>
+<th>Retrieved trajectory</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Reflexion: one battle was offered where a series was requested</td>
-<td>A lesson about matching the scope of the question before retrying.</td>
+<td>Unit</td>
+<td>A lesson about an attempt</td>
+<td>A concrete sequence of actions and observations</td>
 </tr>
 <tr>
-<td>Similar-trajectory methods</td>
-<td>Prior action sequence and useful observations; select a relevant run as an example.</td>
+<td>Next use here</td>
+<td>Retry the same task</td>
+<td>Guide a new, related task</td>
+</tr>
+<tr>
+<td>Risk</td>
+<td>Lesson misses the true cause</td>
+<td>Agent imitates obsolete details</td>
+</tr>
+</tbody>
+</table></div><h3>Said in the lecture: student Q&amp;A</h3>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Is a trajectory just tool calls? <a href="https://www.youtube.com/watch?v=6zigF2a-2Pw&amp;t=2558s">42:38</a></td>
+<td>The instructor includes observations and actions, not only the calls.</td>
+</tr>
+<tr>
+<td>How would you find a similar trajectory? <a href="https://www.youtube.com/watch?v=6zigF2a-2Pw&amp;t=2602s">43:22</a></td>
+<td>One option is to embed task descriptions and retrieve the associated runs, optionally restricting the domain.</td>
 </tr>
 </tbody>
 </table></div></section>
-  <section class="term-part"><h3>From the lecture</h3><blockquote class="quote"><p>Slide 19: “GENERATED FEEDBACK”; slide 20: “Similar-trajectory conditioning”. The same-task distinction appears at <a href="https://www.youtube.com/watch?v=6zigF2a-2Pw&amp;t=2460s">41:00</a>: “improving on the same task, but you”. The recording shifts to whole traces at <a href="https://www.youtube.com/watch?v=6zigF2a-2Pw&amp;t=2483s">41:23</a>. <a href="https://arxiv.org/abs/2303.11366">Reflexion</a> · <a href="https://arxiv.org/abs/2308.10144">ExpeL</a>.</p></blockquote></section>
-  <aside class="insight"><h3>★ Insight</h3><p>Choose the smallest unit that preserves the signal the next agent needs: the mistake, or the actions and observations that expose it.</p></aside>
-  <section class="check"><h3>Check yourself</h3><p>The old task succeeds by using a control absent from the new site. What could still transfer?</p>
-    <details><summary>Reveal answer</summary><p>The lesson or intent behind the action might transfer, such as reducing the result set before scanning it. The specific control and click sequence should be treated as examples tied to the old site.</p></details>
+  <section class="term-part"><h3>From the lecture</h3>
+    <blockquote class="quote"><p>Um and the paper shows that, you know, conditioning on this natural language description of what went wrong can be really helpful.</p><footer><span class="tag said">Said in the lecture</span>
+      <button class="play" type="button" data-t="2446">▶ 40:46</button>
+      <a href="https://www.youtube.com/watch?v=6zigF2a-2Pw&amp;t=2446s">40:46 transcript cue</a>
+    </footer></blockquote><p class="clarity-refs">Further reading: <a href="https://arxiv.org/abs/2303.11366">Reflexion</a> · <a href="https://arxiv.org/abs/2308.10144">ExpeL</a></p>
+  </section>
+  <aside class="insight"><h3>★ Insight</h3><ul>
+<li>Use a trace when the next agent needs the evidence behind an action. In a toy case, a search returns several similarly named campaigns. A trace can show which page established the dates and why the agent trusted it. A concise reflection can say to check the date range, but it does not preserve the pages needed to confirm which answer matched. Pick the format based on which of those jobs the next run needs.</li>
+<li>Be explicit when a reflection is a hypothesis about failure rather than a verified cause.</li>
+</ul></aside>
+  <section class="check"><h3>Check yourself</h3><p class="q">A trace shows one site’s success using a filter absent on the new site. What could you reuse?</p>
+    <details><summary>Reveal answer</summary><p>Reuse the idea of narrowing results before scanning them, then inspect the new site for a supported filter or narrower query. Keep the old trace if you need to understand the idea or its original conditions. Copying its exact control names would be the wrong answer because the current site offers different actions.</p></details>
   </section>
   <div class="term-foot"><button class="btn understood" type="button" aria-pressed="false">Mark understood</button><a class="chip" href="#top">Back to top</a></div>
 </article>
@@ -504,14 +942,85 @@ td.num, th.num { text-align:right; font-variant-numeric:tabular-nums }
       <a class="chip card" href="index.html#card-9">Main notes, card 9 →</a>
     </div>
   </header>
-  <section class="term-part"><h3>Intuition</h3><p>Two errands start at the same front desk. Learn how to get there once, then leave the rest of each errand to the caller.</p></section>
-  <section class="term-part"><h3>How it works</h3><p>Find the repeated action span and identify inputs that vary. Online evaluation presents tasks sequentially; eligible runs may update the library only for later tasks. The cumulative success rate at task <code>i</code> is successes through <code>i</code> divided by <code>i</code>, not the pass rate of the last task alone.</p></section>
-  <figure class="fig"><ul class="term-flow"><li>find(query)</li><li>choose result</li><li>wish list or find(query)</li><li>read results</li><li>min/max</li></ul><figcaption><b>Look for:</b> Reuse a shared action pattern on later tasks, then measure results in task order.</figcaption></figure>
-  <section class="term-part"><h3>Worked example</h3><p><strong>Worked example, Beyond the lecture.</strong> Outcomes by task are <code>pass, fail, pass, pass</code>. The cumulative rates are <code>1/1, 1/2, 2/3, 3/4</code>. If task 1 produced search guidance used in task 3, record that use separately. The cumulative curve alone cannot show which task used it or what would have happened without it.</p></section>
-  <section class="term-part"><h3>From the lecture</h3><blockquote class="quote"><p>Slide 22: “Skills as reusable chunks of a task”. Slide 24: “Inducing skills online”. At <a href="https://www.youtube.com/watch?v=6zigF2a-2Pw&amp;t=2908s">48:28</a>, “A typical way that will evaluate systems” begins the explanation of sequential evaluation.</p></blockquote></section>
-  <aside class="insight"><h3>★ Insight</h3><p>Task order is part of the experiment. Give two agents the same sequence when comparing whether their libraries help.</p></aside>
-  <section class="check"><h3>Check yourself</h3><p>Can the verifier for the current evaluation task provide a skill before you score that task’s first attempt?</p>
-    <details><summary>Reveal answer</summary><p>Not under the sequential protocol shown in slide 24. Score the attempt, then update memory for later tasks. Changing that order tests a different setting.</p></details>
+  <section class="term-part"><h3>Intuition</h3><p>The first time you visit a library, finding the catalog takes effort. Next time you already know how to look up a book, but you still have to find the new book. The route to the catalog is the reusable subroutine; the book you carry out is the task-specific result.</p></section>
+  <section class="term-part"><h3>How it works</h3><ol class="steps">
+<li>Run and score the task with memory from earlier tasks only.</li>
+<li>Save an eligible routine for a later task.</li>
+<li>Record pass rate through the current task and whether any saved routine ran.</li>
+</ol></section>
+  <figure class="fig clarity-figure">
+    <svg viewBox="0 0 288 301" role="img" aria-labelledby="online-evaluation-diagram-title" aria-describedby="online-evaluation-diagram-caption">
+      <title id="online-evaluation-diagram-title">Task 1, Search for headphones, Add to wish list, Judge and extract search; Library between tasks, search(query), No stored answer; Task 3, Search for keyboards, Read current prices, Report current range</title>
+      <rect class="clarity-lane" x="5" y="4" width="278" height="99" rx="9"/>
+      <text class="clarity-label" x="16" y="22">Task 1</text>
+      <circle class="clarity-dot" cx="22" cy="40" r="3"/>
+      <text x="34" y="45">Search for headphones</text>
+      <path class="clarity-connector" d="M22 42v22m-3 -3 3 3 3-3"/>
+      <circle class="clarity-dot" cx="22" cy="63" r="3"/>
+      <text x="34" y="68">Add to wish list</text>
+      <path class="clarity-connector" d="M22 65v22m-3 -3 3 3 3-3"/>
+      <circle class="clarity-dot" cx="22" cy="86" r="3"/>
+      <text x="34" y="91">Judge and extract search</text>
+      <rect class="clarity-lane" x="5" y="112" width="278" height="76" rx="9"/>
+      <text class="clarity-label" x="16" y="130">Library between tasks</text>
+      <circle class="clarity-dot" cx="22" cy="148" r="3"/>
+      <text x="34" y="153">search(query)</text>
+      <path class="clarity-connector" d="M22 150v22m-3 -3 3 3 3-3"/>
+      <circle class="clarity-dot" cx="22" cy="171" r="3"/>
+      <text x="34" y="176">No stored answer</text>
+      <rect class="clarity-lane" x="5" y="197" width="278" height="99" rx="9"/>
+      <text class="clarity-label" x="16" y="215">Task 3</text>
+      <circle class="clarity-dot" cx="22" cy="233" r="3"/>
+      <text x="34" y="238">Search for keyboards</text>
+      <path class="clarity-connector" d="M22 235v22m-3 -3 3 3 3-3"/>
+      <circle class="clarity-dot" cx="22" cy="256" r="3"/>
+      <text x="34" y="261">Read current prices</text>
+      <path class="clarity-connector" d="M22 258v22m-3 -3 3 3 3-3"/>
+      <circle class="clarity-dot" cx="22" cy="279" r="3"/>
+      <text x="34" y="284">Report current range</text>
+    </svg>
+    <figcaption id="online-evaluation-diagram-caption"><b>Look for:</b> The library carries a procedure from the earlier task, not an answer to the later one.</figcaption>
+  </figure>
+  <section class="term-part"><h3>Worked example</h3><p>In slide 22 the search field and submit action appear in both the shop search and the price-range workflow. Generalize the query, leave the outcome outside the function, and test it when a later task arrives. At <a href="https://www.youtube.com/watch?v=6zigF2a-2Pw&amp;t=2908s">48:28</a>, slide 24 treats this as a sequential evaluation. The current task contributes an experience <em>after</em> it has run. That experience can shape later attempts. Use the first <code>i</code> outcomes to compute the cumulative rate at <code>i</code>.</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Property</th>
+<th>Sequential reuse evaluation</th>
+<th>Use current result before scoring</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Task runs with</td>
+<td>Memory from earlier tasks</td>
+<td>Information from the task being scored</td>
+</tr>
+<tr>
+<td>What the score asks</td>
+<td>Can experience help later requests?</td>
+<td>Can the agent use feedback for the current request?</td>
+</tr>
+<tr>
+<td>Fair comparison</td>
+<td>Same sequence and update policy across systems</td>
+<td>Report separately as a different protocol</td>
+</tr>
+</tbody>
+</table></div>
+<p>On slide 28, a map-task comparison follows outcomes in fixed order. A cumulative curve may fall after a failure even if more knowledge has been stored. It does not show by itself which skill was used or which past example created it.</p></section>
+  <section class="term-part"><h3>From the lecture</h3>
+    <blockquote class="quote"><p>So what we&#x27;re interested in is if we can measure success on each of these tasks, is our success rate like getting better and better?</p><footer><span class="tag said">Said in the lecture</span>
+      <button class="play" type="button" data-t="2986">▶ 49:46</button>
+      <a href="https://www.youtube.com/watch?v=6zigF2a-2Pw&amp;t=2986s">49:46 transcript cue</a>
+    </footer></blockquote>
+  </section>
+  <aside class="insight"><h3>★ Insight</h3><ul>
+<li>Keep the task order fixed when comparing memory policies. Suppose run A succeeds on the first and third tasks and fails the second. Its cumulative rate after each task is <code>1/1</code>, <code>1/2</code>, and <code>2/3</code>. Reordering those same outcomes to put the failure first changes the early curve. Neither curve tells you whether the agent used the skill, so record the calls next to the curve.</li>
+<li>Log reuse separately from success; an agent can solve a task without its library.</li>
+</ul></aside>
+  <section class="check"><h3>Check yourself</h3><p class="q">Tasks pass, fail, pass, pass. A search routine was saved after task 1 and called in task 3. What does the rate show, and what does it leave unknown?</p>
+    <details><summary>Reveal answer</summary><p>The rates are 100%, 50%, about 67%, then 75%. That tells you how many tasks have passed through each prefix. The log identifies one reuse, but neither it nor the curve proves the routine caused success. Compare with a matched run without the routine. Reporting 100% after task 4 just because that single task passed would confuse the latest outcome with the cumulative measure.</p></details>
   </section>
   <div class="term-foot"><button class="btn understood" type="button" aria-pressed="false">Mark understood</button><a class="chip" href="#top">Back to top</a></div>
 </article>
@@ -525,35 +1034,92 @@ td.num, th.num { text-align:right; font-variant-numeric:tabular-nums }
       <a class="chip card" href="index.html#card-9">Main notes, card 9 →</a>
     </div>
   </header>
-  <section class="term-part"><h3>Intuition</h3><p>A recipe file needs a decision about what goes in, a way to find the right recipe, and review when ingredients or equipment change.</p></section>
-  <section class="term-part"><h3>How it works</h3><p>Learn: judge the episode, induce a candidate, and admit it if appropriate. Use: select or retrieve, act, and observe outcomes. Maintain: add, repair, or retire based on the evidence those outcomes provide. The three stages give different explanations for the same outward mistake.</p></section>
-  <figure class="fig"><ul class="term-flow"><li>episode</li><li>judge</li><li>induce</li><li>admit</li><li>library</li><li>select</li><li>act</li><li>outcome ↺ repair / retire</li></ul><figcaption><b>Look for:</b> Learning, retrieval, and maintenance can each go wrong in different ways.</figcaption></figure>
-  <section class="term-part"><h3>Worked example</h3><div class="tbl"><table>
+  <section class="term-part"><h3>Intuition</h3><p>Imagine a shared repair binder. A mechanic writes a page after a fix. Another mechanic chooses a page the next morning. A third removes an instruction after a tool is replaced. Writing, finding, and keeping a page current are three different jobs.</p></section>
+  <section class="term-part"><h3>How it works</h3><ol class="steps">
+<li>Judge the episode before admitting a candidate.</li>
+<li>Check whether a later run selects and executes it.</li>
+<li>Use the resulting evidence to keep, repair, or retire it.</li>
+</ol></section>
+  <figure class="fig clarity-figure">
+    <svg viewBox="0 0 288 324" role="img" aria-labelledby="skill-lifecycle-diagram-title" aria-describedby="skill-lifecycle-diagram-caption">
+      <title id="skill-lifecycle-diagram-title">Learn, Judge episode, Induce candidate, Admit if justified; Use, Select from memory, Act, Record outcome; Maintain, Add, Repair, Retire</title>
+      <rect class="clarity-lane" x="5" y="4" width="278" height="99" rx="9"/>
+      <text class="clarity-label" x="16" y="22">Learn</text>
+      <circle class="clarity-dot" cx="22" cy="40" r="3"/>
+      <text x="34" y="45">Judge episode</text>
+      <path class="clarity-connector" d="M22 42v22m-3 -3 3 3 3-3"/>
+      <circle class="clarity-dot" cx="22" cy="63" r="3"/>
+      <text x="34" y="68">Induce candidate</text>
+      <path class="clarity-connector" d="M22 65v22m-3 -3 3 3 3-3"/>
+      <circle class="clarity-dot" cx="22" cy="86" r="3"/>
+      <text x="34" y="91">Admit if justified</text>
+      <rect class="clarity-lane" x="5" y="112" width="278" height="99" rx="9"/>
+      <text class="clarity-label" x="16" y="130">Use</text>
+      <circle class="clarity-dot" cx="22" cy="148" r="3"/>
+      <text x="34" y="153">Select from memory</text>
+      <path class="clarity-connector" d="M22 150v22m-3 -3 3 3 3-3"/>
+      <circle class="clarity-dot" cx="22" cy="171" r="3"/>
+      <text x="34" y="176">Act</text>
+      <path class="clarity-connector" d="M22 173v22m-3 -3 3 3 3-3"/>
+      <circle class="clarity-dot" cx="22" cy="194" r="3"/>
+      <text x="34" y="199">Record outcome</text>
+      <rect class="clarity-lane" x="5" y="220" width="278" height="99" rx="9"/>
+      <text class="clarity-label" x="16" y="238">Maintain</text>
+      <circle class="clarity-dot" cx="22" cy="256" r="3"/>
+      <text x="34" y="261">Add</text>
+      <path class="clarity-connector" d="M22 258v22m-3 -3 3 3 3-3"/>
+      <circle class="clarity-dot" cx="22" cy="279" r="3"/>
+      <text x="34" y="284">Repair</text>
+      <path class="clarity-connector" d="M22 281v22m-3 -3 3 3 3-3"/>
+      <circle class="clarity-dot" cx="22" cy="302" r="3"/>
+      <text x="34" y="307">Retire</text>
+    </svg>
+    <figcaption id="skill-lifecycle-diagram-caption"><b>Look for:</b> The use stage feeds evidence back into maintenance, which changes the library available next time.</figcaption>
+  </figure>
+  <section class="term-part"><h3>Worked example</h3><p>At <a href="https://www.youtube.com/watch?v=6zigF2a-2Pw&amp;t=3033s">50:33</a>, the instructor walks through slide 25. Start from a judged episode, make a candidate, and decide whether it belongs in the library. A later request selects from the library and produces a visible outcome. That outcome feeds maintenance: add something missing, repair a rule that no longer works, or retire it. Apply this to slide 24’s shopping sequence: first a run gives you a candidate search routine; later a different product query shows whether the agent can choose and use it. One episode is evidence to start the loop, not proof every branch is solved.</p>
+<div class="tbl"><table>
 <thead>
 <tr>
-<th>Beyond the lecture: a bad report</th>
-<th>Inspect first</th>
+<th>Property</th>
+<th>Learn</th>
+<th>Use</th>
+<th>Maintain</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Wrong workflow was stored as approved</td>
-<td>Admission and supporting evidence.</td>
+<td>Main decision</td>
+<td>Is this candidate worth saving?</td>
+<td>Is this the right artifact now?</td>
+<td>Keep, repair, or retire?</td>
 </tr>
 <tr>
-<td>Right report skill exists but a different one ran</td>
-<td>Selection and routing.</td>
+<td>Useful evidence</td>
+<td>Judge and admission test</td>
+<td>Retrieval and call logs</td>
+<td>Outcomes across uses</td>
 </tr>
 <tr>
-<td>Right skill ran, but input columns changed</td>
-<td>Maintenance: inspect failure, then repair or retire.</td>
+<td>Typical miss</td>
+<td>Bad rule approved</td>
+<td>Good rule never selected</td>
+<td>Once-good rule drifts</td>
 </tr>
 </tbody>
-</table></div></section>
-  <section class="term-part"><h3>From the lecture</h3><blockquote class="quote"><p>Slide 25: “The lifecycle of an induced skill”. At <a href="https://www.youtube.com/watch?v=6zigF2a-2Pw&amp;t=3033s">50:33</a>, “generally like a learning step where” starts the lifecycle walkthrough.</p></blockquote></section>
-  <aside class="insight"><h3>★ Insight</h3><p>Give use and maintenance their own measurements. A count of admitted skills cannot tell you whether the agent selected them well.</p></aside>
-  <section class="check"><h3>Check yourself</h3><p>The right workflow never reached the prompt. Rewriting it has no effect. What would you inspect?</p>
-    <details><summary>Reveal answer</summary><p>Check the index description, retrieval results and routing rule. A write-stage change helps only if it fixes the actual selection problem.</p></details>
+</table></div>
+<p>Look at the failure before changing a policy. A retrieval log that never mentions the skill points to selection. A log with the correct tool call and a wrong output points inside the implementation or to the tool’s assumptions.</p></section>
+  <section class="term-part"><h3>From the lecture</h3>
+    <blockquote class="quote"><p>There&#x27;s um the step of like actually using this memory of skills to potentially improve performance on the tasks that we&#x27;re carrying out.</p><footer><span class="tag said">Said in the lecture</span>
+      <button class="play" type="button" data-t="3044">▶ 50:44</button>
+      <a href="https://www.youtube.com/watch?v=6zigF2a-2Pw&amp;t=3044s">50:44 transcript cue</a>
+    </footer></blockquote>
+  </section>
+  <aside class="insight"><h3>★ Insight</h3><ul>
+<li>Trace an outcome back to the stage that produced it. Imagine the search skill was saved after a successful headphone task, selected for a keyboard task, and called correctly, but now looks for a field that the site renamed. That is evidence for repair. If the skill was never saved, the same missing price-range answer would instead send you back to induction or admission. Keep the evidence for those decisions separate.</li>
+<li>Library size is not a substitute for evidence of successful use.</li>
+</ul></aside>
+  <section class="check"><h3>Check yourself</h3><p class="q">A report job ignored the right tool. How can you distinguish a routing failure from a stale tool?</p>
+    <details><summary>Reveal answer</summary><p>Look for the tool in the index or retrieval results, then see whether the agent called it. If it never had or chose the tool, fix routing and test the trigger. If it called the tool and produced the wrong report, replay against the current inputs and repair or retire it. Rewriting the implementation immediately could change nothing if the correct function never runs.</p></details>
   </section>
   <div class="term-foot"><button class="btn understood" type="button" aria-pressed="false">Mark understood</button><a class="chip" href="#top">Back to top</a></div>
 </article>
@@ -567,35 +1133,89 @@ td.num, th.num { text-align:right; font-variant-numeric:tabular-nums }
       <a class="chip card" href="index.html#card-10">Main notes, card 10 →</a>
     </div>
   </header>
-  <section class="term-part"><h3>Intuition</h3><p>A useful recipe says “add your chosen fruit,” not “use the three pears I had yesterday.”</p></section>
-  <section class="term-part"><h3>How it works</h3><p>In the slide example, the agent uses a successful natural-language request and action trace to induce a text workflow with example actions. It replaces the search term with a variable while retaining repeated actions. The agent still interprets the workflow and issues actions on the new task. Slide 27’s example prompt asks for non-overlapping routines of at least two steps and descriptive variable names.</p></section>
-  <figure class="fig"><ul class="term-flow"><li>request + review-search trace + judged outcome</li><li>reusable recipe with {term}</li><li>next agent emits actions</li></ul><figcaption><b>Look for:</b> A text workflow keeps the common steps and replaces yesterday’s inputs with variables.</figcaption></figure>
-  <section class="term-part"><h3>Worked example</h3><div class="tbl"><table>
+  <section class="term-part"><h3>Intuition</h3><p>A recipe says “add your chosen fruit,” not “use the three pears I had yesterday.” The fruit is an input and the baked cake is an outcome. Keeping both as fixed instructions means the recipe can never handle a different kitchen request.</p></section>
+  <section class="term-part"><h3>How it works</h3><ol class="steps">
+<li>Find a reusable sequence in a judged episode.</li>
+<li>Replace the old query with a named input.</li>
+<li>Drop the old answer; let the new run observe its own result.</li>
+</ol></section>
+  <figure class="fig clarity-figure">
+    <svg viewBox="0 0 288 340" role="img" aria-labelledby="awm-diagram-title" aria-describedby="awm-diagram-caption">
+      <title id="awm-diagram-title">Episode, Request: reviews mentioning satisfied, Actions: open, fill, search, Answer: 2; Induced workflow, Keep repeated action pattern, Substitute {term}, Drop old answer; Later request, New term, Agent issues actions, Read new result</title>
+      <rect class="clarity-lane" x="5" y="4" width="278" height="115" rx="9"/>
+      <text class="clarity-label" x="16" y="22">Episode</text>
+      <circle class="clarity-dot" cx="22" cy="40" r="3"/>
+      <text x="34" y="45">Request: reviews mentioning</text>
+      <text x="34" y="61">satisfied</text>
+      <path class="clarity-connector" d="M22 58v22m-3 -3 3 3 3-3"/>
+      <circle class="clarity-dot" cx="22" cy="79" r="3"/>
+      <text x="34" y="84">Actions: open, fill, search</text>
+      <path class="clarity-connector" d="M22 81v22m-3 -3 3 3 3-3"/>
+      <circle class="clarity-dot" cx="22" cy="102" r="3"/>
+      <text x="34" y="107">Answer: 2</text>
+      <rect class="clarity-lane" x="5" y="128" width="278" height="99" rx="9"/>
+      <text class="clarity-label" x="16" y="146">Induced workflow</text>
+      <circle class="clarity-dot" cx="22" cy="164" r="3"/>
+      <text x="34" y="169">Keep repeated action pattern</text>
+      <path class="clarity-connector" d="M22 166v22m-3 -3 3 3 3-3"/>
+      <circle class="clarity-dot" cx="22" cy="187" r="3"/>
+      <text x="34" y="192">Substitute {term}</text>
+      <path class="clarity-connector" d="M22 189v22m-3 -3 3 3 3-3"/>
+      <circle class="clarity-dot" cx="22" cy="210" r="3"/>
+      <text x="34" y="215">Drop old answer</text>
+      <rect class="clarity-lane" x="5" y="236" width="278" height="99" rx="9"/>
+      <text class="clarity-label" x="16" y="254">Later request</text>
+      <circle class="clarity-dot" cx="22" cy="272" r="3"/>
+      <text x="34" y="277">New term</text>
+      <path class="clarity-connector" d="M22 274v22m-3 -3 3 3 3-3"/>
+      <circle class="clarity-dot" cx="22" cy="295" r="3"/>
+      <text x="34" y="300">Agent issues actions</text>
+      <path class="clarity-connector" d="M22 297v22m-3 -3 3 3 3-3"/>
+      <circle class="clarity-dot" cx="22" cy="318" r="3"/>
+      <text x="34" y="323">Read new result</text>
+    </svg>
+    <figcaption id="awm-diagram-caption"><b>Look for:</b> The term becomes an input and the old answer disappears. The next run must obtain its own result.</figcaption>
+  </figure>
+  <section class="term-part"><h3>Worked example</h3><p>At <a href="https://www.youtube.com/watch?v=6zigF2a-2Pw&amp;t=3105s">51:45</a>, the review task asks how many reviews mention <code>satisfied</code>. The episode includes navigation, filling the box and clicking search, then the answer <code>2</code>. In the slide 26 workflow, the term becomes <code>{term}</code>, the search actions remain available as guidance, and the old answer disappears. A judged outcome helps determine whether to store the candidate. The new agent still reads the text and emits individual tool calls. Slide 27’s prompt, which the lecturer skips at <a href="https://www.youtube.com/watch?v=6zigF2a-2Pw&amp;t=3261s">54:21</a>, asks for at least two steps, descriptive variable names and no overlapping workflows.</p>
+<div class="tbl"><table>
 <thead>
 <tr>
-<th>Worked example from slide 26</th>
-<th>Treatment</th>
+<th>Property</th>
+<th>Full episode</th>
+<th>AWM workflow</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Open the reviews page and search</td>
-<td>Keep the repeated structure.</td>
+<td>Search input</td>
+<td><code>satisfied</code></td>
+<td><code>{term}</code></td>
 </tr>
 <tr>
-<td>Search term <code>satisfied</code></td>
-<td>Turn into <code>{term}</code>.</td>
+<td>Prior answer</td>
+<td><code>2</code></td>
+<td>Omitted</td>
 </tr>
 <tr>
-<td>Prior answer <code>2</code></td>
-<td>Omit. New results determine the answer.</td>
+<td>Job on the next task</td>
+<td>Show what happened</td>
+<td>Guide what to do now</td>
 </tr>
 </tbody>
-</table></div></section>
-  <section class="term-part"><h3>From the lecture</h3><blockquote class="quote"><p>Slide 26: “Inducing textual representations of skills”. At <a href="https://www.youtube.com/watch?v=6zigF2a-2Pw&amp;t=3092s">51:32</a>, the caption begins “Um but this paper is called agent”; the next line completes the name. The slide 27 prompt is slide-only; it is skipped at <a href="https://www.youtube.com/watch?v=6zigF2a-2Pw&amp;t=3261s">54:21</a>. <a href="https://arxiv.org/abs/2409.07429">AWM</a>.</p></blockquote></section>
-  <aside class="insight"><h3>★ Insight</h3><p>Keep instructions that tell the next run how to obtain the answer. Leave the old answer in the episode.</p></aside>
-  <section class="check"><h3>Check yourself</h3><p>A workflow always uses the old search term or old answer. Is that a retrieval failure?</p>
-    <details><summary>Reveal answer</summary><p>If the right workflow was retrieved, fix the workflow itself: parameterize the term and obtain the answer from the new result. Inspect the trace on a task with a different term to catch this bug.</p></details>
+</table></div>
+<p>If the next request asks about delivery, inspect whether the model fills the current word and reads the new count. This catches a bad abstraction even if the original successful run looked convincing.</p></section>
+  <section class="term-part"><h3>From the lecture</h3>
+    <blockquote class="quote"><p>And we&#x27;ll use that to determine whether we should actually add the workflows that were induced to the memory um because we don&#x27;t want to be um remembering things that were incorrect because those might steer the model wrong in the future.</p><footer><span class="tag said">Said in the lecture</span>
+      <button class="play" type="button" data-t="3206">▶ 53:26</button>
+      <a href="https://www.youtube.com/watch?v=6zigF2a-2Pw&amp;t=3206s">53:26 transcript cue</a>
+    </footer></blockquote><p class="clarity-refs">Further reading: <a href="https://arxiv.org/abs/2409.07429">AWM</a></p>
+  </section>
+  <aside class="insight"><h3>★ Insight</h3><ul>
+<li>Treat repeated action structure and changing arguments separately. As a dry run, substitute <code>delivery</code> for <code>{term}</code> and ask what the agent would do before seeing the search response. It should enter <code>delivery</code> and submit the search. It cannot yet state the count. This catches two different extraction errors: leaving the old term in the workflow and leaving the old conclusion in the workflow.</li>
+<li>A judged successful run can still contain a shortcut that should not become part of the procedure.</li>
+</ul></aside>
+  <section class="check"><h3>Check yourself</h3><p class="q">The workflow was retrieved, but every new task returns `2`. What would you investigate first?</p>
+    <details><summary>Reveal answer</summary><p>Read the artifact. Check whether <code>2</code> was written as a constant or the old query was copied without a variable. Replay with a new term whose count differs. If the artifact is correct, inspect the next run’s actual tool calls and returned results. Adding more retrieved workflows is the wrong first move: the evidence already says retrieval found this one.</p></details>
   </section>
   <div class="term-foot"><button class="btn understood" type="button" aria-pressed="false">Mark understood</button><a class="chip" href="#top">Back to top</a></div>
 </article>
@@ -609,39 +1229,85 @@ td.num, th.num { text-align:right; font-variant-numeric:tabular-nums }
       <a class="chip card" href="index.html#card-11">Main notes, card 11 →</a>
     </div>
   </header>
-  <section class="term-part"><h3>Intuition</h3><p>A written checklist lets someone find a different door. An automated door opener moves faster when the hardware matches and fails predictably when it does not.</p></section>
-  <section class="term-part"><h3>How it works</h3><p>ASI extracts callable functions. Slide 30 uses the reviews example to show two functions: opening the reviews page and searching for a supplied term. Replay the task using the proposed tools and check that they actually ran and that the resulting state was judged correct. Slide 31 uses SkillWeaver to illustrate practice and revision. Lint catches a defect category such as an unused parameter; it does not establish that a task succeeded.</p></section>
-  <figure class="fig"><ul class="term-flow"><li>trace</li><li>functions</li><li>practice using functions</li><li>[used? + final state correct?]</li><li>admit or revise</li></ul><figcaption><b>Look for:</b> Test a proposed function on a task that uses it and check the resulting state.</figcaption></figure>
-  <section class="term-part"><h3>Worked example</h3><div class="tbl"><table>
+  <section class="term-part"><h3>Intuition</h3><p>A recipe card lets someone decide where to find the oven. A programmable oven runs the exact steps it was given. You can test its settings independently, but a perfect manual bake tells you nothing if no one used the program.</p></section>
+  <section class="term-part"><h3>How it works</h3><ol class="steps">
+<li>Extract callable functions from the repeated actions.</li>
+<li>Replay with the new functions and verify that they ran.</li>
+<li>Check the resulting state before admitting the candidate.</li>
+</ol></section>
+  <figure class="fig clarity-figure">
+    <svg viewBox="0 0 288 255" role="img" aria-labelledby="asi-diagram-title" aria-describedby="asi-diagram-caption">
+      <title id="asi-diagram-title">Candidate code, open_marketing_reviews(), search_reviews(term); Replay gate, Candidate actually ran?, Expected final state reached?; Decision, Both yes: consider admission, Otherwise: revise and rerun</title>
+      <rect class="clarity-lane" x="5" y="4" width="278" height="76" rx="9"/>
+      <text class="clarity-label" x="16" y="22">Candidate code</text>
+      <circle class="clarity-dot" cx="22" cy="40" r="3"/>
+      <text x="34" y="45">open_marketing_reviews()</text>
+      <path class="clarity-connector" d="M22 42v22m-3 -3 3 3 3-3"/>
+      <circle class="clarity-dot" cx="22" cy="63" r="3"/>
+      <text x="34" y="68">search_reviews(term)</text>
+      <rect class="clarity-lane" x="5" y="89" width="278" height="76" rx="9"/>
+      <text class="clarity-label" x="16" y="107">Replay gate</text>
+      <circle class="clarity-dot" cx="22" cy="125" r="3"/>
+      <text x="34" y="130">Candidate actually ran?</text>
+      <path class="clarity-connector" d="M22 127v22m-3 -3 3 3 3-3"/>
+      <circle class="clarity-dot" cx="22" cy="148" r="3"/>
+      <text x="34" y="153">Expected final state reached?</text>
+      <rect class="clarity-lane" x="5" y="174" width="278" height="76" rx="9"/>
+      <text class="clarity-label" x="16" y="192">Decision</text>
+      <circle class="clarity-dot" cx="22" cy="210" r="3"/>
+      <text x="34" y="215">Both yes: consider admission</text>
+      <path class="clarity-connector" d="M22 212v22m-3 -3 3 3 3-3"/>
+      <circle class="clarity-dot" cx="22" cy="233" r="3"/>
+      <text x="34" y="238">Otherwise: revise and rerun</text>
+    </svg>
+    <figcaption id="asi-diagram-caption"><b>Look for:</b> Both conditions in the replay gate matter: a correct end state cannot vindicate code that never ran.</figcaption>
+  </figure>
+  <section class="term-part"><h3>Worked example</h3><p>At <a href="https://www.youtube.com/watch?v=6zigF2a-2Pw&amp;t=3456s">57:36</a>, ASI starts from the same reviews trajectory as AWM. Slide 30 separates opening marketing reviews from searching for the term, then shows a trial that calls the functions. Ask two questions: did the trial use the new code, and did it end in the expected state? SkillWeaver provides another practice-and-revise example on slide 31. There a linter flags an unused parameter, which suggests that an input may be ignored. The linter by itself does not know whether the user’s task was solved.</p>
+<div class="tbl"><table>
 <thead>
 <tr>
-<th>Beyond the lecture: toy review fixture</th>
-<th>What it checks</th>
+<th>Property</th>
+<th>Text workflow</th>
+<th>Callable code</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Run with two terms that produce different records</td>
-<td>The parameter affects behavior.</td>
+<td>Model decides</td>
+<td>Each action in context</td>
+<td>When and how to call the function</td>
 </tr>
 <tr>
-<td>Record which tool was used</td>
-<td>Success was not a fallback path that bypassed the candidate.</td>
+<td>Harness executes</td>
+<td>Individual calls</td>
+<td>A composed set of primitives</td>
 </tr>
 <tr>
-<td>Assert expected result set</td>
-<td>The induced code achieved a task condition.</td>
+<td>Verify</td>
+<td>Trace and final state</td>
+<td>Candidate use, behavior and final state</td>
 </tr>
 <tr>
-<td>Try a different layout</td>
-<td>Tests a separate portability assumption.</td>
+<td>Change layout</td>
+<td>Model may adapt</td>
+<td>Implementation may need repair</td>
 </tr>
 </tbody>
-</table></div></section>
-  <section class="term-part"><h3>From the lecture</h3><blockquote class="quote"><p>Slide 30: “Skills used?” Slide 31: “Code skills allow testing”. At <a href="https://www.youtube.com/watch?v=6zigF2a-2Pw&amp;t=3564s">59:24</a> the lecturer begins explaining testing. Slide 33 reports checkpoints reached of 41.3%, 59.5%, and 80.2% and steps per task of 24.5, 20.6, and 15.0 (no memory, text, code), averaged over five WebArena sites. Checkpoints are not full-task pass rate; agent steps are not time. <a href="https://arxiv.org/abs/2504.06821">ASI</a> · <a href="https://arxiv.org/abs/2504.07079">SkillWeaver</a>.</p></blockquote></section>
-  <aside class="insight"><h3>★ Insight</h3><p>A passing task does not validate a candidate tool that the agent never called.</p></aside>
-  <section class="check"><h3>Check yourself</h3><p>The replay ends correctly, but logs show it used only primitive actions. Should this pass the skill’s admission test?</p>
-    <details><summary>Reveal answer</summary><p>No. Test with evidence of actual tool use and a correct final state. Keep independent tests for portability and inputs the initial trajectory did not cover.</p></details>
+</table></div>
+<p>Slide 33 reports checkpoints reached and average steps per task. Read “checkpoints” as progress under that evaluation, not full-task pass rate; the steps are model actions counted by the benchmark, not seconds on a clock.</p></section>
+  <section class="term-part"><h3>From the lecture</h3>
+    <blockquote class="quote"><p>Yeah, so nice thing about code skills is that they allow testing just of the skill by itself.</p><footer><span class="tag said">Said in the lecture</span>
+      <button class="play" type="button" data-t="3564">▶ 59:24</button>
+      <a href="https://www.youtube.com/watch?v=6zigF2a-2Pw&amp;t=3564s">59:24 transcript cue</a>
+    </footer></blockquote><p class="clarity-refs">Further reading: <a href="https://arxiv.org/abs/2504.06821">ASI</a> · <a href="https://arxiv.org/abs/2504.07079">SkillWeaver</a></p>
+  </section>
+  <aside class="insight"><h3>★ Insight</h3><ul>
+<li>Test different arguments so a hard-coded answer cannot satisfy every case. Compare the actual destination and the filter to the requested destination and filter. A helper might reach the right reviews page while still sending the wrong term. Test the two conditions separately so you know which part to revise.</li>
+<li>Slide 33 gives a concrete comparison over five WebArena sites. Checkpoints reached were 41.3%, 59.5%, and 80.2% for no memory, text skills, and code skills. Steps per task were 24.5, 20.6, and 15.0. These measures are neither end-to-end pass rate nor wall-clock time.</li>
+<li>Admission on a fixture establishes a narrow result. Transfer is a separate experiment.</li>
+</ul></aside>
+  <section class="check"><h3>Check yourself</h3><p class="q">Replay returns the correct count with the original term, but no candidate function appears in the log. What test would you write?</p>
+    <details><summary>Reveal answer</summary><p>Require the search function to be called. Run it with at least two terms that produce different records and assert the resulting list or count. Keep an end-to-end replay too, since a valid function can still be called with the wrong argument. Accepting the existing passing replay is wrong because it could pass even if the entire skill were deleted.</p></details>
   </section>
   <div class="term-foot"><button class="btn understood" type="button" aria-pressed="false">Mark understood</button><a class="chip" href="#top">Back to top</a></div>
 </article>
@@ -655,35 +1321,80 @@ td.num, th.num { text-align:right; font-variant-numeric:tabular-nums }
       <a class="chip card" href="index.html#card-12">Main notes, card 12 →</a>
     </div>
   </header>
-  <section class="term-part"><h3>Intuition</h3><p>The instruction “sort by price” can stay the same even if the control moves from a dropdown to a sidebar.</p></section>
-  <section class="term-part"><h3>How it works</h3><p>Separate task-level composition from environment-specific primitives. A shared interface names what an action must do. Each site implements the primitive for its own controls; shared workflows call the interface. Slide 34 motivates that separation with the difference between a dropdown and Target’s sidebar, while slide 35 presents PolySkill.</p></section>
-  <figure class="fig"><ul class="term-flow"><li>shared price workflow</li><li>sort_by_price()</li><li>[site A: dropdown | site B: sidebar]</li><li>ordered results</li></ul><figcaption><b>Look for:</b> Give the shared workflow one interface and adapt the primitives to each site.</figcaption></figure>
-  <section class="term-part"><h3>Worked example</h3><div class="tbl"><table>
+  <section class="term-part"><h3>Intuition</h3><p>Your kitchen and a friend’s both need the oven set to the same temperature. One oven has a dial; the other has a touchscreen. Write “set the temperature” in the recipe, and let the kitchen supply the right way to perform it.</p></section>
+  <section class="term-part"><h3>How it works</h3><ol class="steps">
+<li>Define what sorting should accomplish independent of the site.</li>
+<li>Implement that operation using each site’s available control.</li>
+<li>Verify the displayed order on each site.</li>
+</ol></section>
+  <figure class="fig clarity-figure">
+    <svg viewBox="0 0 288 255" role="img" aria-labelledby="polyskill-diagram-title" aria-describedby="polyskill-diagram-caption">
+      <title id="polyskill-diagram-title">Shared workflow, Sort by price, Read first affordable result; Site A adapter, Dropdown, Set ascending price; Site B adapter, Sidebar, Set ascending price</title>
+      <rect class="clarity-lane" x="5" y="4" width="278" height="76" rx="9"/>
+      <text class="clarity-label" x="16" y="22">Shared workflow</text>
+      <circle class="clarity-dot" cx="22" cy="40" r="3"/>
+      <text x="34" y="45">Sort by price</text>
+      <path class="clarity-connector" d="M22 42v22m-3 -3 3 3 3-3"/>
+      <circle class="clarity-dot" cx="22" cy="63" r="3"/>
+      <text x="34" y="68">Read first affordable result</text>
+      <rect class="clarity-lane" x="5" y="89" width="278" height="76" rx="9"/>
+      <text class="clarity-label" x="16" y="107">Site A adapter</text>
+      <circle class="clarity-dot" cx="22" cy="125" r="3"/>
+      <text x="34" y="130">Dropdown</text>
+      <path class="clarity-connector" d="M22 127v22m-3 -3 3 3 3-3"/>
+      <circle class="clarity-dot" cx="22" cy="148" r="3"/>
+      <text x="34" y="153">Set ascending price</text>
+      <rect class="clarity-lane" x="5" y="174" width="278" height="76" rx="9"/>
+      <text class="clarity-label" x="16" y="192">Site B adapter</text>
+      <circle class="clarity-dot" cx="22" cy="210" r="3"/>
+      <text x="34" y="215">Sidebar</text>
+      <path class="clarity-connector" d="M22 212v22m-3 -3 3 3 3-3"/>
+      <circle class="clarity-dot" cx="22" cy="233" r="3"/>
+      <text x="34" y="238">Set ascending price</text>
+    </svg>
+    <figcaption id="polyskill-diagram-caption"><b>Look for:</b> The controls differ by site, but both adapters are responsible for the same ordering.</figcaption>
+  </figure>
+  <section class="term-part"><h3>Worked example</h3><p>At <a href="https://www.youtube.com/watch?v=6zigF2a-2Pw&amp;t=3810s">63:30</a>, the lecture describes inducing a skill on one site and using it on another. Slide 34’s old implementation reaches for a sort dropdown; Target uses a sidebar. Slide 35’s PolySkill approach gives the composition an interface with site-specific primitives. First specify what sorting should mean, then supply and test the primitive for each site. The shared workflow can use the same operation regardless of the control.</p>
+<div class="tbl"><table>
 <thead>
 <tr>
-<th>Beyond the lecture: a changed shop</th>
-<th>What to revise</th>
+<th>Question</th>
+<th>Shared composition</th>
+<th>Site implementation</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Same prices and sort semantics; UI moved</td>
-<td>Site implementation.</td>
+<td>What does it know?</td>
+<td>The task and contract</td>
+<td>How this site carries it out</td>
 </tr>
 <tr>
-<td>Site sorts by item price, but task needs total shipped price</td>
-<td>Contract or workflow, not just a different click.</td>
+<td>Change for a renamed control?</td>
+<td>Usually no</td>
+<td>Yes</td>
 </tr>
 <tr>
-<td>No sort is supported</td>
-<td>Surface the unsupported capability or adopt a different task-level plan.</td>
+<td>Change for different price meaning?</td>
+<td>Recheck the contract</td>
+<td>Expose the right operation if supported</td>
 </tr>
 </tbody>
-</table></div></section>
-  <section class="term-part"><h3>From the lecture</h3><blockquote class="quote"><p>Slide 35: “PolySkill: one interface, many implementations”. At <a href="https://www.youtube.com/watch?v=6zigF2a-2Pw&amp;t=3870s">64:30</a>, “this paper called PolySkill which does”. <a href="https://arxiv.org/abs/2510.15863">PolySkill</a>.</p></blockquote></section>
-  <aside class="insight"><h3>★ Insight</h3><p>Portability depends on stable semantics, not stable selectors. A new adapter cannot repair a broken contract by itself.</p></aside>
-  <section class="check"><h3>Check yourself</h3><p>Which test should live at the shared interface boundary?</p>
-    <details><summary>Reveal answer</summary><p>Check the common contract, for example that the resulting order matches the requested price sort. Each site can separately test how that ordering is selected on its UI.</p></details>
+</table></div>
+<p>For example, when “price” means item price on one site but total shipped price in the task, a new button selector is not enough. Confirm that the result meets the shared meaning before declaring the adapter compatible. This is a design extension of the dropdown/sidebar example, not a reported Target result.</p></section>
+  <section class="term-part"><h3>From the lecture</h3>
+    <blockquote class="quote"><p>So, we have abstract classes and those can be instantiated in different ways.</p><footer><span class="tag said">Said in the lecture</span>
+      <button class="play" type="button" data-t="3863">▶ 64:23</button>
+      <a href="https://www.youtube.com/watch?v=6zigF2a-2Pw&amp;t=3863s">64:23 transcript cue</a>
+    </footer></blockquote><p class="clarity-refs">Further reading: <a href="https://arxiv.org/abs/2510.15863">PolySkill</a></p>
+  </section>
+  <aside class="insight"><h3>★ Insight</h3><ul>
+<li>Separate selectors from the meaning and postconditions of an action. In a toy shop, products cost $22, $8, and $13. Choosing an option labelled “price” does not tell you whether the page put $8 first or $22 first. Read back the actual order and confirm that the adapter did what its caller requested.</li>
+<li>A site without price sorting needs an explicit unsupported result or a separate workflow that the caller can choose. Pretending that the operation succeeded makes the shared workflow trust results it should check.</li>
+<li>Test the same contract on each site and let unsupported capabilities fail explicitly.</li>
+</ul></aside>
+  <section class="check"><h3>Check yourself</h3><p class="q">On a new site, your adapter activates the sort, but shipping costs reverse the ranking that the user asked for. What do you fix?</p>
+    <details><summary>Reveal answer</summary><p>Make the shared workflow ask for total shipped price and check whether the new site supports that sort. If not, gather the right fields and calculate the ranking or report the limitation. A control-level assertion such as “the sort menu opened” is the wrong test: it proves the click happened, not that the task’s ordering was satisfied.</p></details>
   </section>
   <div class="term-foot"><button class="btn understood" type="button" aria-pressed="false">Mark understood</button><a class="chip" href="#top">Back to top</a></div>
 </article>
@@ -697,44 +1408,83 @@ td.num, th.num { text-align:right; font-variant-numeric:tabular-nums }
       <a class="chip card" href="index.html#card-13">Main notes, card 13 →</a>
     </div>
   </header>
-  <section class="term-part"><h3>Intuition</h3><p>Save the advice you wish you had before the mistake. A recording of walking the wrong way is more useful if it tells you where to turn.</p></section>
-  <section class="term-part"><h3>How it works</h3><p>ReasoningBank extracts general strategies from judged successes and failures. Slide 38’s failed shopping run pages through 5,578 results and hits the step limit; the lesson is to narrow the query or apply filters before paging. Slide 40 isolates judge accuracy by flipping gold outcome labels with a fixed probability. That controls average label noise in the experiment, not systematic blind spots a real judge might have.</p></section>
-  <figure class="fig"><ul class="term-flow"><li>failed run</li><li>judge labels failure</li><li>explain why</li><li>conditional rule</li><li>retrieve on a similar bottleneck</li></ul><figcaption><b>Look for:</b> Turn a failed run into a conditional strategy rather than copying its actions.</figcaption></figure>
-  <section class="term-part"><h3>Worked example</h3><div class="tbl"><table>
+  <section class="term-part"><h3>Intuition</h3><p>If you spent an hour walking the wrong way, your next route does not need every wrong turn. Save the instruction that would have prevented the mistake and the sign that tells you when to follow it.</p></section>
+  <section class="term-part"><h3>How it works</h3><ol class="steps">
+<li>Locate the decision that led to the failed outcome.</li>
+<li>Capture the warning sign and a specific corrective action.</li>
+<li>Check how the lesson and its judge labels perform on later tasks.</li>
+</ol></section>
+  <figure class="fig clarity-figure">
+    <svg viewBox="0 0 288 278" role="img" aria-labelledby="reasoningbank-diagram-title" aria-describedby="reasoningbank-diagram-caption">
+      <title id="reasoningbank-diagram-title">Failed episode, 5,578 results, 12 per page, Step limit reached; Strategy distilled, Spot oversized result set, Tighten query or filter; Judge check, Correct task evidence, Simulated random label flips</title>
+      <rect class="clarity-lane" x="5" y="4" width="278" height="99" rx="9"/>
+      <text class="clarity-label" x="16" y="22">Failed episode</text>
+      <circle class="clarity-dot" cx="22" cy="40" r="3"/>
+      <text x="34" y="45">5,578 results</text>
+      <path class="clarity-connector" d="M22 42v22m-3 -3 3 3 3-3"/>
+      <circle class="clarity-dot" cx="22" cy="63" r="3"/>
+      <text x="34" y="68">12 per page</text>
+      <path class="clarity-connector" d="M22 65v22m-3 -3 3 3 3-3"/>
+      <circle class="clarity-dot" cx="22" cy="86" r="3"/>
+      <text x="34" y="91">Step limit reached</text>
+      <rect class="clarity-lane" x="5" y="112" width="278" height="76" rx="9"/>
+      <text class="clarity-label" x="16" y="130">Strategy distilled</text>
+      <circle class="clarity-dot" cx="22" cy="148" r="3"/>
+      <text x="34" y="153">Spot oversized result set</text>
+      <path class="clarity-connector" d="M22 150v22m-3 -3 3 3 3-3"/>
+      <circle class="clarity-dot" cx="22" cy="171" r="3"/>
+      <text x="34" y="176">Tighten query or filter</text>
+      <rect class="clarity-lane" x="5" y="197" width="278" height="76" rx="9"/>
+      <text class="clarity-label" x="16" y="215">Judge check</text>
+      <circle class="clarity-dot" cx="22" cy="233" r="3"/>
+      <text x="34" y="238">Correct task evidence</text>
+      <path class="clarity-connector" d="M22 235v22m-3 -3 3 3 3-3"/>
+      <circle class="clarity-dot" cx="22" cy="256" r="3"/>
+      <text x="34" y="261">Simulated random label flips</text>
+    </svg>
+    <figcaption id="reasoningbank-diagram-caption"><b>Look for:</b> The distilled strategy changes the decision that led to failure. Judge quality is a separate question.</figcaption>
+  </figure>
+  <section class="term-part"><h3>Worked example</h3><p>At <a href="https://www.youtube.com/watch?v=6zigF2a-2Pw&amp;t=3982s">66:22</a>, the lecturer introduces failures as learning material. The slide 38 request asks about Sony Bluetooth headphones. The broad search matches 5,578 items, displayed 12 per page, and the agent runs out of steps without answering. A useful strategy notices the oversized result set and tightens the query or applies a category filter <em>before</em> paging. Slide 39 then compares what happens when failed runs are available to different memory representations. The measured effects differ, so “include failures” is not a complete policy.</p>
+<div class="tbl"><table>
 <thead>
 <tr>
-<th>Slide 39: WebArena shopping, <code>Gemini-2.5-flash</code></th>
-<th align="right">Success only</th>
-<th align="right">With failures</th>
-<th align="right">Difference</th>
+<th>Property</th>
+<th>Failed trajectory</th>
+<th>Strategy from failure</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Synapse</td>
-<td align="right">40.6%</td>
-<td align="right">41.7%</td>
-<td align="right">+1.1 pp</td>
+<td>Shows later agent</td>
+<td>The actions that were taken</td>
+<td>What to notice and do differently</td>
 </tr>
 <tr>
-<td>AWM</td>
-<td align="right">44.4%</td>
-<td align="right">42.2%</td>
-<td align="right">−2.2 pp</td>
+<td>Useful for</td>
+<td>Debugging details</td>
+<td>Avoiding the pattern on similar tasks</td>
 </tr>
 <tr>
-<td>ReasoningBank</td>
-<td align="right">46.5%</td>
-<td align="right">49.7%</td>
-<td align="right">+3.2 pp</td>
+<td>Risk</td>
+<td>Wrong sequence becomes imitation material</td>
+<td>Inferred lesson may blame the wrong cause</td>
 </tr>
 </tbody>
 </table></div>
-<p>The chart’s no-memory reference is 39.0%. These are the slide’s reported values in one setting, not a general ranking of representations.</p></section>
-  <section class="term-part"><h3>From the lecture</h3><blockquote class="quote"><p>Slide 38: “Search query optimization”; slides 39–40 give the comparison and the judge setup. At <a href="https://www.youtube.com/watch?v=6zigF2a-2Pw&amp;t=4119s">68:39</a> the caption reads “general way how not to fail,”. <a href="https://arxiv.org/abs/2509.25140">ReasoningBank</a>.</p></blockquote></section>
-  <aside class="insight"><h3>★ Insight</h3><p>A failure label is only the start. The most useful retained lesson says what signal to notice, when it applies, and what to do differently.</p></aside>
-  <section class="check"><h3>Check yourself</h3><p>The judge marks “answered the question” as success even when a requested side effect is missing. Would random label-flip calibration diagnose that?</p>
-    <details><summary>Reveal answer</summary><p>Not on its own. This is a structured error tied to a class of outcomes. Audit that class and verify the side effect directly where possible.</p></details>
+<p>On slide 40 the researchers flip gold labels at a fixed probability. That varies judge quality without changing the underlying tasks. It cannot reproduce a judge that is consistently wrong on one category of tasks.</p></section>
+  <section class="term-part"><h3>From the lecture</h3>
+    <blockquote class="quote"><p>We should give a more specific search term rather than this more general one.</p><footer><span class="tag said">Said in the lecture</span>
+      <button class="play" type="button" data-t="4033">▶ 67:13</button>
+      <a href="https://www.youtube.com/watch?v=6zigF2a-2Pw&amp;t=4033s">67:13 transcript cue</a>
+    </footer></blockquote><p class="clarity-refs">Further reading: <a href="https://arxiv.org/abs/2509.25140">ReasoningBank</a></p>
+  </section>
+  <aside class="insight"><h3>★ Insight</h3><ul>
+<li>A useful rule names both the warning sign and a corrective action. “Search better next time” leaves the next agent guessing. “If the search yields hundreds of pages for one specific product, add the brand and product type before collecting results” tells it when to change course. In that hypothetical retry, check that narrowing still leaves the intended items available. A smaller set of unrelated results would still be a failure.</li>
+<li>Track judge errors by task class, not only as one accuracy number.</li>
+<li>Keep the failed run available for inspection if you need to explain the rule later. What you store for an audit and what you show a future agent can be different.</li>
+</ul></aside>
+  <section class="check"><h3>Check yourself</h3><p class="q">A judge marks a confident reply successful even when the requested update did not happen. Would random label flips diagnose the problem?</p>
+    <details><summary>Reveal answer</summary><p>No. They measure sensitivity to average random errors, not a systematic blind spot about updates. Inspect gold examples with requested side effects, compare the actual final state with the judge label, and use a direct state verification where possible. Treating confident prose as verification can turn a failure into a misleading success example for later runs.</p></details>
   </section>
   <div class="term-foot"><button class="btn understood" type="button" aria-pressed="false">Mark understood</button><a class="chip" href="#top">Back to top</a></div>
 </article>
@@ -748,14 +1498,79 @@ td.num, th.num { text-align:right; font-variant-numeric:tabular-nums }
       <a class="chip card" href="index.html#card-14">Main notes, card 14 →</a>
     </div>
   </header>
-  <section class="term-part"><h3>Intuition</h3><p>You can keep a full shelf while opening only one book. Removing every rarely opened book would solve a different problem.</p></section>
-  <section class="term-part"><h3>How it works</h3><p>Retrieval decides which entries enter the prompt now. Consolidation changes what stays available later through repair, merging, or retirement. Slide 41 shows that additional experiences can degrade results; they may be irrelevant or the model may struggle to condition on all of them. Slide 42 gives TroVE’s example of dropping a function used fewer than <code>½·log₁₀(n)</code> times after <code>n</code> examples.</p></section>
-  <figure class="fig"><ul class="term-flow"><li>library</li><li>selector/top-k</li><li>prompt</li><li>outcome, with a separate use evidence</li><li>consolidation</li><li>library loop</li></ul><figcaption><b>Look for:</b> Choosing what to show now and deciding what to keep are separate policies.</figcaption></figure>
-  <section class="term-part"><h3>Worked example</h3><p><strong>Worked example, Beyond the lecture.</strong> At <code>n = 10,000</code>, <code>½·log₁₀(10,000) = 2</code>; one use is below the threshold, two are not. That policy could prune a rarely needed but high-value exception. Whether to protect such an item is a design decision; the rule itself is only the example reported on the slide.</p></section>
-  <section class="term-part"><h3>From the lecture</h3><blockquote class="quote"><p>Slide 41: “The cost of over-retrieval”. At <a href="https://www.youtube.com/watch?v=6zigF2a-2Pw&amp;t=4225s">70:25</a>, “We had a question before about does” reopens the retrieval question. Slide 42: “Memory consolidation”; the frequency explanation is at <a href="https://www.youtube.com/watch?v=6zigF2a-2Pw&amp;t=4335s">72:15</a>. <a href="https://arxiv.org/abs/2401.12869">TroVE</a>.</p></blockquote></section>
-  <aside class="insight"><h3>★ Insight</h3><p>Try a narrower retrieval policy while holding the library fixed. That separates the cost of showing too much from the value of keeping it.</p></aside>
-  <section class="check"><h3>Check yourself</h3><p>Top-8 performs worse than top-2 on the same tasks. Should you delete everything ranked third or lower?</p>
-    <details><summary>Reveal answer</summary><p>No. Those records could be the best matches for different tasks. Compare relevance and outcomes under different retrieval budgets; prune stale or redundant entries using separate evidence.</p></details>
+  <section class="term-part"><h3>Intuition</h3><p>A full bookshelf is fine if you open one useful reference. Opening eight books at once can make the correct page harder to spot. Throwing away seven books solves a different problem and leaves you with fewer resources tomorrow.</p></section>
+  <section class="term-part"><h3>How it works</h3><ol class="steps">
+<li>Vary how much memory enters the prompt without changing the library.</li>
+<li>Inspect which retrieved entries preceded mistakes.</li>
+<li>Separately test whether deleting or repairing a stored entry helps.</li>
+</ol></section>
+  <figure class="fig clarity-figure">
+    <svg viewBox="0 0 288 216" role="img" aria-labelledby="retrieval-consolidation-diagram-title" aria-describedby="retrieval-consolidation-diagram-caption">
+      <title id="retrieval-consolidation-diagram-title">Retrieval now, One library, Narrow or broad selection, Current prompt; Consolidation later, Usage and outcome evidence, Keep, merge, repair or retire, Changed library</title>
+      <rect class="clarity-lane" x="5" y="4" width="278" height="99" rx="9"/>
+      <text class="clarity-label" x="16" y="22">Retrieval now</text>
+      <circle class="clarity-dot" cx="22" cy="40" r="3"/>
+      <text x="34" y="45">One library</text>
+      <path class="clarity-connector" d="M22 42v22m-3 -3 3 3 3-3"/>
+      <circle class="clarity-dot" cx="22" cy="63" r="3"/>
+      <text x="34" y="68">Narrow or broad selection</text>
+      <path class="clarity-connector" d="M22 65v22m-3 -3 3 3 3-3"/>
+      <circle class="clarity-dot" cx="22" cy="86" r="3"/>
+      <text x="34" y="91">Current prompt</text>
+      <rect class="clarity-lane" x="5" y="112" width="278" height="99" rx="9"/>
+      <text class="clarity-label" x="16" y="130">Consolidation later</text>
+      <circle class="clarity-dot" cx="22" cy="148" r="3"/>
+      <text x="34" y="153">Usage and outcome evidence</text>
+      <path class="clarity-connector" d="M22 150v22m-3 -3 3 3 3-3"/>
+      <circle class="clarity-dot" cx="22" cy="171" r="3"/>
+      <text x="34" y="176">Keep, merge, repair or retire</text>
+      <path class="clarity-connector" d="M22 173v22m-3 -3 3 3 3-3"/>
+      <circle class="clarity-dot" cx="22" cy="194" r="3"/>
+      <text x="34" y="199">Changed library</text>
+    </svg>
+    <figcaption id="retrieval-consolidation-diagram-caption"><b>Look for:</b> Retrieval changes the current prompt; consolidation changes the library itself.</figcaption>
+  </figure>
+  <section class="term-part"><h3>Worked example</h3><p>At <a href="https://www.youtube.com/watch?v=6zigF2a-2Pw&amp;t=4225s">70:25</a>, the lecturer returns to whether additional skills hurt. Slide 41 points to two mechanisms: the retriever may surface irrelevant examples, and the model may struggle to rely on the right one among many. First hold the library constant and vary how much you show. Then inspect the actual hits and task outcomes. Slide 42’s TroVE example is a maintenance policy instead: track usage and retire functions below its frequency cutoff.</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Property</th>
+<th>Retrieval</th>
+<th>Consolidation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Affects</td>
+<td>This request’s prompt</td>
+<td>The library available to later requests</td>
+</tr>
+<tr>
+<td>Evidence</td>
+<td>Relevance and outcome of candidate sets</td>
+<td>Use counts, outcomes and staleness</td>
+</tr>
+<tr>
+<td>Easy mistake</td>
+<td>Show every weak match</td>
+<td>Delete rare but important guidance</td>
+</tr>
+</tbody>
+</table></div>
+<p>With the lecture’s TroVE rule, after 10,000 examples the threshold is two. A function used once falls below the threshold; a function used twice does not. That arithmetic is a worked teaching case. It is not a recommended default for everything an agent remembers.</p>
+<p>Imagine the once-used function prepares an annual report and the twice-used function handles an obsolete format. The threshold would keep the obsolete one. If you own the report workflow, keep a test that exercises the annual path before considering removal. That illustrates why frequency can nominate entries for review without deciding their value.</p></section>
+  <section class="term-part"><h3>From the lecture</h3>
+    <blockquote class="quote"><p>Um and if it hasn&#x27;t been used very frequently, you&#x27;ll drop it.</p><footer><span class="tag said">Said in the lecture</span>
+      <button class="play" type="button" data-t="4342">▶ 72:22</button>
+      <a href="https://www.youtube.com/watch?v=6zigF2a-2Pw&amp;t=4342s">72:22 transcript cue</a>
+    </footer></blockquote><p class="clarity-refs">Further reading: <a href="https://arxiv.org/abs/2401.12869">TroVE</a></p>
+  </section>
+  <aside class="insight"><h3>★ Insight</h3><ul>
+<li>A smaller prompt does not require a smaller library. Suppose eight records match “export” but only one mentions the PDF format requested. Try retrieving fewer entries or improving the match for PDF. You can leave the CSV entry available for later tasks. If both entries describe the very same export procedure, consolidation may be warranted, but first check whether either entry contains a distinct warning.</li>
+<li>Measure what a rare entry is for before using frequency as a reason to remove it.</li>
+</ul></aside>
+  <section class="check"><h3>Check yourself</h3><p class="q">Top-8 performs worse than top-2 on the same tasks. Which experiments tell you whether to prune?</p>
+    <details><summary>Reveal answer</summary><p>Hold the library fixed and compare the two selection budgets. Audit which extra records enter and when wrong actions follow. Then test removing only demonstrably stale or redundant entries on tasks that may depend on them. Deleting every entry ranked third or lower on the first query is wrong because a low match here could be the best match elsewhere.</p></details>
   </section>
   <div class="term-foot"><button class="btn understood" type="button" aria-pressed="false">Mark understood</button><a class="chip" href="#top">Back to top</a></div>
 </article>
@@ -769,36 +1584,89 @@ td.num, th.num { text-align:right; font-variant-numeric:tabular-nums }
       <a class="chip card" href="index.html#card-15">Main notes, card 15 →</a>
     </div>
   </header>
-  <section class="term-part"><h3>Intuition</h3><p>Finishing one repair tells you that you fixed the appliance. Only a later repair tells you whether the guide you wrote helped anyone else.</p></section>
-  <section class="term-part"><h3>How it works</h3><p>Put reuse inside the observed training horizon. Slide 43 contrasts SAGE’s two related tasks in one rollout with AgeMem’s longer trajectory. Compare outcome-only training to a term that rewards both tasks succeeding and the second task using the saved skill. The ownership matrix on slide 45 distinguishes known policy and high-stakes admission, where human judgment is valuable, from repeatable routing and executable checks, where automation can supply evidence.</p></section>
-  <figure class="fig"><ul class="term-flow"><li>task 1 success + save</li><li>library</li><li>task 2 retrieves and uses</li><li>task 2 outcome</li><li>reuse credit</li></ul><figcaption><b>Look for:</b> Credit skill reuse when it happens; use human judgment when correctness needs an owner.</figcaption></figure>
-  <section class="term-part"><h3>Worked example</h3><div class="tbl"><table>
+  <section class="term-part"><h3>Intuition</h3><p>Finishing a repair shows that you fixed the appliance. It does not tell you whether the guide you wrote helped anyone else. To assess the guide, follow the next repair and record what the person actually used.</p></section>
+  <section class="term-part"><h3>How it works</h3><ol class="steps">
+<li>Observe the first task and the skill it saves.</li>
+<li>Track both the later outcome and whether the skill actually ran.</li>
+<li>Compare with a matched run without the skill to test whether it helped.</li>
+</ol></section>
+  <figure class="fig clarity-figure">
+    <svg viewBox="0 0 288 301" role="img" aria-labelledby="reuse-credit-diagram-title" aria-describedby="reuse-credit-diagram-caption">
+      <title id="reuse-credit-diagram-title">Task 1, Search to save headphones, Succeeds, Saves search(query); Task 2, Retrieve skill for keyboards, Calls or bypasses skill, Check outcome; Reward horizon, First outcome, Later outcome AND observed reuse</title>
+      <rect class="clarity-lane" x="5" y="4" width="278" height="99" rx="9"/>
+      <text class="clarity-label" x="16" y="22">Task 1</text>
+      <circle class="clarity-dot" cx="22" cy="40" r="3"/>
+      <text x="34" y="45">Search to save headphones</text>
+      <path class="clarity-connector" d="M22 42v22m-3 -3 3 3 3-3"/>
+      <circle class="clarity-dot" cx="22" cy="63" r="3"/>
+      <text x="34" y="68">Succeeds</text>
+      <path class="clarity-connector" d="M22 65v22m-3 -3 3 3 3-3"/>
+      <circle class="clarity-dot" cx="22" cy="86" r="3"/>
+      <text x="34" y="91">Saves search(query)</text>
+      <rect class="clarity-lane" x="5" y="112" width="278" height="99" rx="9"/>
+      <text class="clarity-label" x="16" y="130">Task 2</text>
+      <circle class="clarity-dot" cx="22" cy="148" r="3"/>
+      <text x="34" y="153">Retrieve skill for keyboards</text>
+      <path class="clarity-connector" d="M22 150v22m-3 -3 3 3 3-3"/>
+      <circle class="clarity-dot" cx="22" cy="171" r="3"/>
+      <text x="34" y="176">Calls or bypasses skill</text>
+      <path class="clarity-connector" d="M22 173v22m-3 -3 3 3 3-3"/>
+      <circle class="clarity-dot" cx="22" cy="194" r="3"/>
+      <text x="34" y="199">Check outcome</text>
+      <rect class="clarity-lane" x="5" y="220" width="278" height="76" rx="9"/>
+      <text class="clarity-label" x="16" y="238">Reward horizon</text>
+      <circle class="clarity-dot" cx="22" cy="256" r="3"/>
+      <text x="34" y="261">First outcome</text>
+      <path class="clarity-connector" d="M22 258v22m-3 -3 3 3 3-3"/>
+      <circle class="clarity-dot" cx="22" cy="279" r="3"/>
+      <text x="34" y="284">Later outcome AND observed reuse</text>
+    </svg>
+    <figcaption id="reuse-credit-diagram-caption"><b>Look for:</b> The first task can reveal whether it succeeded. Only the later task can reveal reuse.</figcaption>
+  </figure>
+  <section class="term-part"><h3>Worked example</h3><p>At <a href="https://www.youtube.com/watch?v=6zigF2a-2Pw&amp;t=4361s">72:41</a>, slide 43 revisits the two shopping tasks. The first task succeeds and saves search; the second can retrieve it to find keyboard prices. SAGE puts related tasks within a rollout and compares reward signals that can observe later success and reuse. AgeMem is presented as learning over a longer trajectory. That turns “maybe this will help later” into something a training signal can actually observe. Even then, recording a call does not prove it improved an outcome.</p>
+<div class="tbl"><table>
 <thead>
 <tr>
-<th>Slide 43: AppWorld test-normal scenario completion, Qwen2.5-32B</th>
-<th align="right">Score</th>
+<th>Property</th>
+<th>Task 1 outcome only</th>
+<th>Both tasks succeed</th>
+<th>Successful skill reuse</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Outcome only</td>
-<td align="right">55.4</td>
+<td>Sees next task?</td>
+<td>No</td>
+<td>Yes</td>
+<td>Yes</td>
 </tr>
 <tr>
-<td>Both tasks succeed</td>
-<td align="right">56.6</td>
+<td>Checks actual reuse?</td>
+<td>No</td>
+<td>No</td>
+<td>Yes</td>
 </tr>
 <tr>
-<td>Successful skill reuse</td>
-<td align="right">60.7</td>
+<td>Can prove the skill caused success?</td>
+<td>No</td>
+<td>No</td>
+<td>Not without a comparison</td>
 </tr>
 </tbody>
 </table></div>
-<p><strong>Worked design example, Beyond the lecture.</strong> Task 1 succeeds and saves a search helper. Task 2 succeeds with no skill call. Under <code>r₁ + 1[both succeed] · 1[task 2 reused its skill]</code>, the extra term is zero. For a high-impact reporting rule, keep an accountable human owner even if fixture tests can run automatically.</p></section>
-  <section class="term-part"><h3>From the lecture</h3><blockquote class="quote"><p>Slide 43: “value unknown until reuse”; slide 45: “Ownership of memory decisions”. At <a href="https://www.youtube.com/watch?v=6zigF2a-2Pw&amp;t=4452s">74:12</a>, “did the second task succeed?” <a href="https://aclanthology.org/2026.acl-long.69/">SAGE</a> · <a href="https://aclanthology.org/2026.acl-long.981/">AgeMem</a>.</p></blockquote></section>
-  <aside class="insight"><h3>★ Insight</h3><p>A reuse reward is observable credit, not proof of causal value. For a deployment decision, compare outcomes with and without the artifact as well.</p></aside>
-  <section class="check"><h3>Check yourself</h3><p>Both tasks succeed and the second calls an unneeded helper. What can the reward miss?</p>
-    <details><summary>Reveal answer</summary><p>It can reward a recorded call that did not improve the result. Use an ablation, check which actions the helper replaced, and measure any new costs before declaring the skill useful.</p></details>
+<p>Slide 45 adds ownership. For a known or high-stakes policy, a person can authorize admission. An agent can gather outcome evidence from repeatable tasks or run regression checks. That division gives the owner evidence without treating automated success as authority to change the policy.</p></section>
+  <section class="term-part"><h3>From the lecture</h3>
+    <blockquote class="quote"><p>So, you can just do reinforcement learning on this reward being trained on um skill induction on sequences of similar tasks.</p><footer><span class="tag said">Said in the lecture</span>
+      <button class="play" type="button" data-t="4460">▶ 74:20</button>
+      <a href="https://www.youtube.com/watch?v=6zigF2a-2Pw&amp;t=4460s">74:20 transcript cue</a>
+    </footer></blockquote><p class="clarity-refs">Further reading: <a href="https://aclanthology.org/2026.acl-long.69/">SAGE</a> · <a href="https://aclanthology.org/2026.acl-long.981/">AgeMem</a></p>
+  </section>
+  <aside class="insight"><h3>★ Insight</h3><ul>
+<li>Give an experiment enough time to observe the behavior you are rewarding. Slide 43 reports scenario-completion scores of 55.4, 56.6, and 60.7 for outcome only, both tasks succeeding, and successful skill reuse in the AppWorld test-normal comparison with Qwen2.5-32B. Read those as results for that setup. They do not tell you how the reward compares on unrelated tasks or whether any one helper caused an individual success.</li>
+<li>Compare outcomes without the artifact if you need evidence it helped.</li>
+</ul></aside>
+  <section class="check"><h3>Check yourself</h3><p class="q">Both tasks succeed. The second calls the saved helper, but would have succeeded just as well without it. What does the reuse reward miss?</p>
+    <details><summary>Reveal answer</summary><p>It can count the observed call without measuring the helper’s incremental contribution. Compare a matched run that has no helper; count task outcomes, actions and any extra cost of loading it. A wrong conclusion would be “training rewarded it, so it must be useful.” The reward gives an observable proxy; the comparison tests whether the proxy aligns with the goal.</p></details>
   </section>
   <div class="term-foot"><button class="btn understood" type="button" aria-pressed="false">Mark understood</button><a class="chip" href="#top">Back to top</a></div>
 </article>
