@@ -560,78 +560,59 @@ td.num, th.num { text-align:right; font-variant-numeric:tabular-nums }
       <a class="chip card" href="index.html#card-6">Main notes, card 6 →</a>
     </div>
   </header>
-  <section class="term-part"><h3>Intuition</h3><p>Picture two cooks preparing the same orders, one with a recipe card and one without. Count orders finished correctly, then look at the order where the card told a cook to do something unnecessary. The average says whether the change helped overall. The individual case tells you what to repair.</p></section>
-  <section class="term-part"><h3>How it works</h3><ol class="steps">
-<li>Pair each task with the same verifier and configuration in both conditions.</li>
-<li>Compare pass rates and inspect tasks that regressed.</li>
-<li>Patch the offending instructions and rerun the paired tasks.</li>
-</ol></section>
-  <figure class="fig clarity-figure">
-    <svg viewBox="0 0 288 363" role="img" aria-labelledby="skillsbench-diagram-title" aria-describedby="skillsbench-diagram-caption">
-      <title id="skillsbench-diagram-title">Matched comparison, Same tasks, Same model and harness, Same verifier; No skills, Average pass rate: 33.9%; Curated skills, Average pass rate: 50.5%, 13 tasks hurt; Maintenance, Inspect bad cases, Patch guidance, Rerun paired checks</title>
-      <rect class="clarity-lane" x="5" y="4" width="278" height="99" rx="9"/>
-      <text class="clarity-label" x="16" y="22">Matched comparison</text>
-      <circle class="clarity-dot" cx="22" cy="40" r="3"/>
-      <text x="34" y="45">Same tasks</text>
-      <path class="clarity-connector" d="M22 42v22m-3 -3 3 3 3-3"/>
-      <circle class="clarity-dot" cx="22" cy="63" r="3"/>
-      <text x="34" y="68">Same model and harness</text>
-      <path class="clarity-connector" d="M22 65v22m-3 -3 3 3 3-3"/>
-      <circle class="clarity-dot" cx="22" cy="86" r="3"/>
-      <text x="34" y="91">Same verifier</text>
-      <rect class="clarity-lane" x="5" y="112" width="278" height="53" rx="9"/>
-      <text class="clarity-label" x="16" y="130">No skills</text>
-      <circle class="clarity-dot" cx="22" cy="148" r="3"/>
-      <text x="34" y="153">Average pass rate: 33.9%</text>
-      <rect class="clarity-lane" x="5" y="174" width="278" height="76" rx="9"/>
-      <text class="clarity-label" x="16" y="192">Curated skills</text>
-      <circle class="clarity-dot" cx="22" cy="210" r="3"/>
-      <text x="34" y="215">Average pass rate: 50.5%</text>
-      <path class="clarity-connector" d="M22 212v22m-3 -3 3 3 3-3"/>
-      <circle class="clarity-dot" cx="22" cy="233" r="3"/>
-      <text x="34" y="238">13 tasks hurt</text>
-      <rect class="clarity-lane" x="5" y="259" width="278" height="99" rx="9"/>
-      <text class="clarity-label" x="16" y="277">Maintenance</text>
-      <circle class="clarity-dot" cx="22" cy="295" r="3"/>
-      <text x="34" y="300">Inspect bad cases</text>
-      <path class="clarity-connector" d="M22 297v22m-3 -3 3 3 3-3"/>
-      <circle class="clarity-dot" cx="22" cy="318" r="3"/>
-      <text x="34" y="323">Patch guidance</text>
-      <path class="clarity-connector" d="M22 320v22m-3 -3 3 3 3-3"/>
-      <circle class="clarity-dot" cx="22" cy="341" r="3"/>
-      <text x="34" y="346">Rerun paired checks</text>
-    </svg>
-    <figcaption id="skillsbench-diagram-caption"><b>Look for:</b> Read the two rates only after checking what stays fixed. The losses show why the mean is not enough.</figcaption>
+  <section class="term-part"><h3>Can giving an agent more skills hurt?</h3>
+    <p>At <a href="https://www.youtube.com/watch?v=6zigF2a-2Pw&amp;t=1580s">26:20</a>, the lecture raises that question. To answer it, run the same work with and without the extra instructions and see which version gets it right. <strong>SkillsBench</strong> is a set of real-work tasks and pass/fail checks built to make that comparison.</p>
+    <p>Imagine a new hire gets a guide to writing reports. Their reports get better, but when someone asks for a two-line email reply, they send a full report. The guide helped on one task and got in the way on another.</p>
+  </section>
+  <figure class="fig" aria-labelledby="skillsbench-experiment-caption">
+    <figcaption id="skillsbench-experiment-caption"><b>How SkillsBench ran the experiment (slide 12)</b></figcaption>
+    <ol class="steps">
+      <li>People wrote the real-work tasks separately from the skills. The set shown in the lecture includes 87 tasks across eight fields.</li>
+      <li>People reviewing the tasks hand-picked a small set of relevant skills for each one. At <a href="https://www.youtube.com/watch?v=6zigF2a-2Pw&amp;t=1602s">26:42</a>, the lecturer describes collecting roughly two million skills from public sources. An agent got only the few chosen for its task.</li>
+      <li>Run each task once without the hand-picked skills and once with them. Keep the model, the software that runs it (the <em>harness</em>), and the pass/fail check the same.</li>
+      <li>Repeat with 18 combinations of model and harness. Within each comparison, the only planned change is whether the agent gets the skills.</li>
+    </ol>
   </figure>
-  <section class="term-part"><h3>Worked example</h3><p>At <a href="https://www.youtube.com/watch?v=6zigF2a-2Pw&amp;t=1599s">26:39</a>, the lecturer introduces SkillsBench’s paired runs. Hold the task and verifier constant. Repeat for the model–harness configurations on slide 12. Then subtract the rates: <code>50.5 − 33.9 = 16.6</code> percentage points. At <a href="https://www.youtube.com/watch?v=6zigF2a-2Pw&amp;t=1847s">30:47</a>, the OpenHands example moves from measuring to maintenance: use a model to score which review comments survive, identify repeated errors, and patch the guidance rather than starting over.</p>
+  <figure class="fig clarity-figure">
+    <svg viewBox="0 0 288 138" role="img" aria-labelledby="skillsbench-diagram-title" aria-describedby="skillsbench-diagram-caption">
+      <title id="skillsbench-diagram-title">Average pass rate: 33.9% without skills, 50.5% with hand-picked skills. Scores fell on 13 of 87 tasks.</title>
+      <text x="16" y="20">Without skills: 33.9%</text>
+      <rect class="clarity-lane" x="16" y="28" width="256" height="16" rx="4"/>
+      <rect class="clarity-dot" x="16" y="28" width="86.784" height="16" rx="4"/>
+      <text x="16" y="66">With hand-picked skills: 50.5%</text>
+      <rect class="clarity-lane" x="16" y="74" width="256" height="16" rx="4"/>
+      <rect class="clarity-dot" x="16" y="74" width="129.28" height="16" rx="4"/>
+      <text class="clarity-label" x="16" y="117">Scores fell on 13 of 87 tasks.</text>
+    </svg>
+    <figcaption id="skillsbench-diagram-caption"><b>What changed:</b> The average pass rate rose by 16.6 percentage points, even though 13 tasks got worse (slide 13).</figcaption>
+  </figure>
+  <section class="term-part"><h3>Why did some tasks get worse?</h3>
+    <p>At <a href="https://www.youtube.com/watch?v=6zigF2a-2Pw&amp;t=1752s">29:12</a>, the lecturer explains one way this can happen: the model follows the skill even when the person asked for something different. Slide 13 calls this “displace a better default strategy.” Think of the report guide taking over when the agent could have written the two-line reply on its own.</p>
+    <h3>Two more findings</h3>
+    <p>Tasks given <strong>one to three skills</strong> gained more than tasks given <strong>four or more</strong>. At <a href="https://www.youtube.com/watch?v=6zigF2a-2Pw&amp;t=1721s">28:41</a>, the lecturer suggests two possible reasons: the tasks that need more skills may be harder, and the extra instructions may distract the model. This comparison does not tell you what would happen if you removed a skill from the same task.</p>
+    <p>At <a href="https://www.youtube.com/watch?v=6zigF2a-2Pw&amp;t=1818s">30:18</a>, the lecturer says agents did worse when asked to write their own skills from the task description alone. The advice: base a skill on what happened in real past runs. Those runs can reveal a step or requirement you would not think to write down in advance.</p>
+    <h3>How OpenHands improved its code-review skill</h3>
+    <p>In the example at <a href="https://www.youtube.com/watch?v=6zigF2a-2Pw&amp;t=1847s">30:47</a> (slide 15), OpenHands runs its review skill on every pull request in its own repositories. After each merge, another model counts which suggestions the humans kept. It also looks through the run notes for repeated mistakes:</p>
 <div class="tbl"><table>
 <thead>
 <tr>
-<th>Question</th>
-<th>No skills</th>
-<th>Curated skills</th>
+<th>Repeated mistake</th>
+<th>Change to <code>SKILL.md</code></th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>What does the run receive?</td>
-<td>No curated bundle</td>
-<td>Human-paired skill bundle</td>
+<td>Ignored repository conventions (~15%)</td>
+<td>Check suggestions against the repository before posting.</td>
 </tr>
 <tr>
-<td>What is kept fixed?</td>
-<td>Task, verifier and matched configuration</td>
-<td>Same</td>
-</tr>
-<tr>
-<td>What could go wrong?</td>
-<td>Agent lacks a useful procedure</td>
-<td>Skill displaces a better default</td>
+<td>Approved pull requests with a critical flaw (~10%)</td>
+<td>Request changes when a critical issue is found.</td>
 </tr>
 </tbody>
 </table></div>
-<p>In the OpenHands case, an accepted suggestion is evidence that the feedback was useful. A missed critical problem could still be absent from the acceptance count. A separate audit for missed defects would answer that different question.</p>
-<p>SkillsBench covers 87 tasks across eight domains and compares 18 model–harness configurations (slides 12–13). Curated skills hurt on 13 tasks. Imagine one agent already knows an efficient workflow, but the added skill sends it through unnecessary steps and it times out. Inspect both runs for that task before editing the skill. You want to know which instruction changed the decision, not just that one run failed.</p></section>
+    <p>After editing the skill, rerun the same reviews to see if those mistakes happen less often. Counting which comments people kept is useful, but it cannot count a critical issue the agent never mentioned. Check for missed issues separately.</p>
+  </section>
   <section class="term-part"><h3>From the lecture</h3>
     <blockquote class="quote"><p>So, this kind of motivates the importance of like checking to see if the skills that you wrote are actually making your outputs better.</p><footer><span class="tag said">Said in the lecture</span>
       <button class="play" type="button" data-t="1765">▶ 29:25</button>
@@ -639,11 +620,11 @@ td.num, th.num { text-align:right; font-variant-numeric:tabular-nums }
     </footer></blockquote><p class="clarity-refs">Further reading: <a href="https://arxiv.org/abs/2602.12670">SkillsBench</a> · <a href="https://www.openhands.dev/blog/20260227-creating-effective-agent-skills">OpenHands</a></p>
   </section>
   <aside class="insight"><h3>★ Insight</h3><ul>
-<li>Report the average and the losses; one cannot stand in for the other.</li>
-<li>Re-test the same tasks after an edit to separate the patch from a change in task mix.</li>
+<li>Check which tasks got worse, even when the average improves.</li>
+<li>Change only the skill when you test whether an edit helped.</li>
 </ul></aside>
   <section class="check"><h3>Check yourself</h3><p class="q">You cut six skills down to two and get a better score on a different task set. What can you conclude?</p>
-    <details><summary>Reveal answer</summary><p>The new condition scored better on the tasks you happened to try. You cannot tell whether the smaller bundle caused it. Rerun the same tasks with both bundles, keep the verifier and model fixed, and inspect where the smaller bundle loses capabilities as well as where it helps. The benchmark’s observed group difference motivates that experiment; it does not replace it.</p></details>
+    <details><summary>Reveal answer</summary><p>You can say the second test scored better, but you cannot yet say why: you changed both the skills and the tasks. Try the same tasks with six skills and with two. Keep the model, the software running it, and the pass/fail checks the same. Then look for tasks where dropping a skill helped and tasks where the agent needed one you removed.</p></details>
   </section>
   <div class="term-foot"><button class="btn understood" type="button" aria-pressed="false">Mark understood</button><a class="chip" href="#top">Back to top</a></div>
 </article>
@@ -657,11 +638,11 @@ td.num, th.num { text-align:right; font-variant-numeric:tabular-nums }
       <a class="chip card" href="index.html#card-7">Main notes, card 7 →</a>
     </div>
   </header>
-  <section class="term-part"><h3>Intuition</h3><p>You have a filing cabinet beside a desk. A folder can have the answer, but it will not help you write the reply until you find it, open it and put the relevant page where you can see it. A larger desk will not locate the right folder for you.</p></section>
+  <section class="term-part"><h3>How does the agent remember Six Flags?</h3><p>The user mentions Six Flags, but the model cannot see their earlier conversation about it. MemGPT lets the model search saved messages and bring the relevant ones into the conversation it can see now.</p></section>
   <section class="term-part"><h3>How it works</h3><ol class="steps">
-<li>Notice that the current prompt lacks the past interaction.</li>
-<li>Search external memory for the missing evidence.</li>
-<li>Check what came back before using it in the answer.</li>
+<li>The user mentions Six Flags. The details of the old trip are missing from the messages the model can see.</li>
+<li>The model calls a tool to search saved messages for “Six Flags.”</li>
+<li>The tool returns matching messages. The model can now read them and check whether they answer the question.</li>
 </ol></section>
   <figure class="fig clarity-figure">
     <svg viewBox="0 0 288 218" role="img" aria-labelledby="memgpt-diagram-title" aria-describedby="memgpt-diagram-caption">
@@ -736,11 +717,11 @@ td.num, th.num { text-align:right; font-variant-numeric:tabular-nums }
       <a class="chip card" href="index.html#card-7">Main notes, card 7 →</a>
     </div>
   </header>
-  <section class="term-part"><h3>Intuition</h3><p>Think of a notebook with a field titled “Current employer.” Adding a new company on the next line without changing that field produces two incompatible answers. A dated note about your first job belongs somewhere else and can remain true simultaneously.</p></section>
+  <section class="term-part"><h3>What should the agent do with an outdated fact?</h3><p>Suppose the agent saved that you work at a company. Later you tell it you were laid off. If the agent keeps both statements as current facts, it may give the old answer the next time you ask. Mem0 compares the new information with what it already stored before changing anything.</p></section>
   <section class="term-part"><h3>How it works</h3><ol class="steps">
-<li>Extract what the new message actually says.</li>
-<li>Retrieve likely matches and compare subject and time scope.</li>
-<li>Add, update, delete, or leave the stored facts unchanged.</li>
+<li>Read the new message: the person no longer works at that company.</li>
+<li>Look up stored facts about that person’s employment. “Works there now” conflicts with the message; “worked there last year” can still be true.</li>
+<li>Remove the old current-employer fact, or update it if the person named a new employer. Keep accurate facts about the past.</li>
 </ol></section>
   <figure class="fig clarity-figure">
     <svg viewBox="0 0 288 255" role="img" aria-labelledby="mem0-diagram-title" aria-describedby="mem0-diagram-caption">
@@ -837,11 +818,11 @@ td.num, th.num { text-align:right; font-variant-numeric:tabular-nums }
       <a class="chip card" href="index.html#card-8">Main notes, card 8 →</a>
     </div>
   </header>
-  <section class="term-part"><h3>Intuition</h3><p>When you miss your turn on a bike route, a note saying “turn before the bridge” is enough to retry. If you want to lead someone on a different route, seeing how a previous rider handled crossings and landmarks may help more than that one note.</p></section>
+  <section class="term-part"><h3>Retry the same question or learn from a different one?</h3><p>The lecture’s agent names one battle when asked for a series. Reflexion gives it feedback so it can try the same question again. A different approach gives an agent facing a new question an example of how it handled a similar one before.</p></section>
   <section class="term-part"><h3>How it works</h3><ol class="steps">
-<li>Check whether the agent is retrying one task or starting a new one.</li>
-<li>For a retry, turn judged feedback into a specific change.</li>
-<li>For a new task, select a relevant trace and distinguish its evidence from its site-specific actions.</li>
+<li>On the first attempt, the agent answers “Battle of White Plains.” The answer is marked wrong because the question asks for a series of battles.</li>
+<li>Reflexion turns that feedback into advice for the retry. The new answer names the campaign instead.</li>
+<li>For a new task, another method finds a similar past run and shows the agent its actions and what happened after each one. The lecture calls this record a <em>trajectory</em>.</li>
 </ol></section>
   <figure class="fig clarity-figure">
     <svg viewBox="0 0 288 239" role="img" aria-labelledby="reflexion-trajectories-diagram-title" aria-describedby="reflexion-trajectories-diagram-caption">
@@ -942,11 +923,11 @@ td.num, th.num { text-align:right; font-variant-numeric:tabular-nums }
       <a class="chip card" href="index.html#card-9">Main notes, card 9 →</a>
     </div>
   </header>
-  <section class="term-part"><h3>Intuition</h3><p>The first time you visit a library, finding the catalog takes effort. Next time you already know how to look up a book, but you still have to find the new book. The route to the catalog is the reusable subroutine; the book you carry out is the task-specific result.</p></section>
+  <section class="term-part"><h3>Can the headphones task help with keyboards?</h3><p>Searching the shop is useful for both tasks. Saving headphones to a wish list is not part of finding keyboard prices. An <em>online evaluation</em> checks tasks in order and lets the agent reuse what it learned on earlier tasks.</p></section>
   <section class="term-part"><h3>How it works</h3><ol class="steps">
-<li>Run and score the task with memory from earlier tasks only.</li>
-<li>Save an eligible routine for a later task.</li>
-<li>Record pass rate through the current task and whether any saved routine ran.</li>
+<li>Give the agent the headphone wish-list task and check whether it succeeds.</li>
+<li>After a successful run, save how to search the shop with any product name. Do not save the result as the answer to the next task.</li>
+<li>When the keyboard task comes up, check if the agent uses the saved search and whether it reports the right price range. Count successes across all tasks seen so far.</li>
 </ol></section>
   <figure class="fig clarity-figure">
     <svg viewBox="0 0 288 301" role="img" aria-labelledby="online-evaluation-diagram-title" aria-describedby="online-evaluation-diagram-caption">
@@ -1034,11 +1015,11 @@ td.num, th.num { text-align:right; font-variant-numeric:tabular-nums }
       <a class="chip card" href="index.html#card-9">Main notes, card 9 →</a>
     </div>
   </header>
-  <section class="term-part"><h3>Intuition</h3><p>Imagine a shared repair binder. A mechanic writes a page after a fix. Another mechanic chooses a page the next morning. A third removes an instruction after a tool is replaced. Writing, finding, and keeping a page current are three different jobs.</p></section>
+  <section class="term-part"><h3>What happens to a skill after the agent writes it?</h3><p>After a successful headphones task, an agent can turn what it did into a search skill. The next agent has to find and use it. If the shop later moves its search box, someone has to fix or remove the old instructions.</p></section>
   <section class="term-part"><h3>How it works</h3><ol class="steps">
-<li>Judge the episode before admitting a candidate.</li>
-<li>Check whether a later run selects and executes it.</li>
-<li>Use the resulting evidence to keep, repair, or retire it.</li>
+<li>Check that the headphones task succeeded, then decide whether the saved search instructions are worth keeping.</li>
+<li>On the keyboard task, check whether the agent finds the instructions, follows them, and reaches the search results.</li>
+<li>If the shop changes and the skill stops working, update the instructions or remove them so future agents do not repeat the mistake.</li>
 </ol></section>
   <figure class="fig clarity-figure">
     <svg viewBox="0 0 288 324" role="img" aria-labelledby="skill-lifecycle-diagram-title" aria-describedby="skill-lifecycle-diagram-caption">
@@ -1133,11 +1114,11 @@ td.num, th.num { text-align:right; font-variant-numeric:tabular-nums }
       <a class="chip card" href="index.html#card-10">Main notes, card 10 →</a>
     </div>
   </header>
-  <section class="term-part"><h3>Intuition</h3><p>A recipe says “add your chosen fruit,” not “use the three pears I had yesterday.” The fruit is an input and the baked cake is an outcome. Keeping both as fixed instructions means the recipe can never handle a different kitchen request.</p></section>
+  <section class="term-part"><h3>Save how to search the reviews</h3><p>The agent found two reviews containing “satisfied.” Agent Workflow Memory (AWM) turns that run into written steps for searching reviews for any word. A new search has to count its own matches.</p></section>
   <section class="term-part"><h3>How it works</h3><ol class="steps">
-<li>Find a reusable sequence in a judged episode.</li>
-<li>Replace the old query with a named input.</li>
-<li>Drop the old answer; let the new run observe its own result.</li>
+<li>From the successful run, keep the steps for opening reviews, typing a word, and pressing Search.</li>
+<li>Replace “satisfied” with <code>{term}</code>, a placeholder for the next word the user asks about.</li>
+<li>Leave out the old count of two. The next agent follows the steps and reads the new results.</li>
 </ol></section>
   <figure class="fig clarity-figure">
     <svg viewBox="0 0 288 340" role="img" aria-labelledby="awm-diagram-title" aria-describedby="awm-diagram-caption">
@@ -1229,11 +1210,11 @@ td.num, th.num { text-align:right; font-variant-numeric:tabular-nums }
       <a class="chip card" href="index.html#card-11">Main notes, card 11 →</a>
     </div>
   </header>
-  <section class="term-part"><h3>Intuition</h3><p>A recipe card lets someone decide where to find the oven. A programmable oven runs the exact steps it was given. You can test its settings independently, but a perfect manual bake tells you nothing if no one used the program.</p></section>
+  <section class="term-part"><h3>Turn the review search into code</h3><p>AWM gives the agent written steps to follow. Agent Skill Induction (ASI) gives it code it can call to open and search the reviews. A correct answer during testing tells you little about that code if the agent clicked through the site on its own.</p></section>
   <section class="term-part"><h3>How it works</h3><ol class="steps">
-<li>Extract callable functions from the repeated actions.</li>
-<li>Replay with the new functions and verify that they ran.</li>
-<li>Check the resulting state before admitting the candidate.</li>
+<li>Write one function to open the reviews page and another to search for the word the user supplied.</li>
+<li>Run the reviews task again. Check the record of the run to see whether the agent called the new functions.</li>
+<li>Check that the browser ended up on the correct page with results for the right word before saving the functions for future tasks.</li>
 </ol></section>
   <figure class="fig clarity-figure">
     <svg viewBox="0 0 288 255" role="img" aria-labelledby="asi-diagram-title" aria-describedby="asi-diagram-caption">
@@ -1304,7 +1285,7 @@ td.num, th.num { text-align:right; font-variant-numeric:tabular-nums }
   <aside class="insight"><h3>★ Insight</h3><ul>
 <li>Test different arguments so a hard-coded answer cannot satisfy every case. Compare the actual destination and the filter to the requested destination and filter. A helper might reach the right reviews page while still sending the wrong term. Test the two conditions separately so you know which part to revise.</li>
 <li>Slide 33 gives a concrete comparison over five WebArena sites. Checkpoints reached were 41.3%, 59.5%, and 80.2% for no memory, text skills, and code skills. Steps per task were 24.5, 20.6, and 15.0. These measures are neither end-to-end pass rate nor wall-clock time.</li>
-<li>Admission on a fixture establishes a narrow result. Transfer is a separate experiment.</li>
+<li>Passing a test on one site only tells you that the code worked there. Try another site separately.</li>
 </ul></aside>
   <section class="check"><h3>Check yourself</h3><p class="q">Replay returns the correct count with the original term, but no candidate function appears in the log. What test would you write?</p>
     <details><summary>Reveal answer</summary><p>Require the search function to be called. Run it with at least two terms that produce different records and assert the resulting list or count. Keep an end-to-end replay too, since a valid function can still be called with the wrong argument. Accepting the existing passing replay is wrong because it could pass even if the entire skill were deleted.</p></details>
@@ -1321,11 +1302,11 @@ td.num, th.num { text-align:right; font-variant-numeric:tabular-nums }
       <a class="chip card" href="index.html#card-12">Main notes, card 12 →</a>
     </div>
   </header>
-  <section class="term-part"><h3>Intuition</h3><p>Your kitchen and a friend’s both need the oven set to the same temperature. One oven has a dial; the other has a touchscreen. Write “set the temperature” in the recipe, and let the kitchen supply the right way to perform it.</p></section>
+  <section class="term-part"><h3>One way to ask for a sort, two ways to click it</h3><p>Code written for one shop tried opening a dropdown to sort products. On Target the sort control opens a sidebar. PolySkill keeps a shared instruction such as “sort by price” and gives each site its own code for carrying it out.</p></section>
   <section class="term-part"><h3>How it works</h3><ol class="steps">
-<li>Define what sorting should accomplish independent of the site.</li>
-<li>Implement that operation using each site’s available control.</li>
-<li>Verify the displayed order on each site.</li>
+<li>Decide what the shared instruction means: show the lowest-priced products first.</li>
+<li>On one shop, choose that order in the dropdown. On Target, choose it in the sidebar.</li>
+<li>Check the prices on each site to confirm they actually appear from lowest to highest.</li>
 </ol></section>
   <figure class="fig clarity-figure">
     <svg viewBox="0 0 288 255" role="img" aria-labelledby="polyskill-diagram-title" aria-describedby="polyskill-diagram-caption">
@@ -1389,7 +1370,7 @@ td.num, th.num { text-align:right; font-variant-numeric:tabular-nums }
     </footer></blockquote><p class="clarity-refs">Further reading: <a href="https://arxiv.org/abs/2510.15863">PolySkill</a></p>
   </section>
   <aside class="insight"><h3>★ Insight</h3><ul>
-<li>Separate selectors from the meaning and postconditions of an action. In a toy shop, products cost $22, $8, and $13. Choosing an option labelled “price” does not tell you whether the page put $8 first or $22 first. Read back the actual order and confirm that the adapter did what its caller requested.</li>
+<li>Check what happened after the click. If products cost $22, $8, and $13, an option labelled “price” could put either $8 or $22 first. Read the results to make sure the site-specific code did what you asked.</li>
 <li>A site without price sorting needs an explicit unsupported result or a separate workflow that the caller can choose. Pretending that the operation succeeded makes the shared workflow trust results it should check.</li>
 <li>Test the same contract on each site and let unsupported capabilities fail explicitly.</li>
 </ul></aside>
@@ -1408,11 +1389,11 @@ td.num, th.num { text-align:right; font-variant-numeric:tabular-nums }
       <a class="chip card" href="index.html#card-13">Main notes, card 13 →</a>
     </div>
   </header>
-  <section class="term-part"><h3>Intuition</h3><p>If you spent an hour walking the wrong way, your next route does not need every wrong turn. Save the instruction that would have prevented the mistake and the sign that tells you when to follow it.</p></section>
+  <section class="term-part"><h3>What should the agent save from a failed search?</h3><p>The agent searched for Sony Bluetooth headphones, got thousands of results, and kept clicking through pages until it ran out of steps. ReasoningBank can save a lesson from that failure: narrow an overwhelming search before paging through the results.</p></section>
   <section class="term-part"><h3>How it works</h3><ol class="steps">
-<li>Locate the decision that led to the failed outcome.</li>
-<li>Capture the warning sign and a specific corrective action.</li>
-<li>Check how the lesson and its judge labels perform on later tasks.</li>
+<li>Find where the search went off track: it returned 5,578 items, but the agent kept opening more pages.</li>
+<li>Save a rule the next agent can use: when a search for a specific product returns thousands of items, narrow the query or apply a filter first.</li>
+<li>Check whether the rule helps on later tasks. Also check that the system marking runs as successes or failures agrees with the known answers.</li>
 </ol></section>
   <figure class="fig clarity-figure">
     <svg viewBox="0 0 288 278" role="img" aria-labelledby="reasoningbank-diagram-title" aria-describedby="reasoningbank-diagram-caption">
@@ -1498,11 +1479,11 @@ td.num, th.num { text-align:right; font-variant-numeric:tabular-nums }
       <a class="chip card" href="index.html#card-14">Main notes, card 14 →</a>
     </div>
   </header>
-  <section class="term-part"><h3>Intuition</h3><p>A full bookshelf is fine if you open one useful reference. Opening eight books at once can make the correct page harder to spot. Throwing away seven books solves a different problem and leaves you with fewer resources tomorrow.</p></section>
+  <section class="term-part"><h3>Show fewer skills now, or remove one for good?</h3><p>Suppose someone asks for a PDF export. You can show the agent the PDF steps and leave the CSV steps saved for another day. Deleting the CSV instructions changes what the agent can find on future tasks too.</p></section>
   <section class="term-part"><h3>How it works</h3><ol class="steps">
-<li>Vary how much memory enters the prompt without changing the library.</li>
-<li>Inspect which retrieved entries preceded mistakes.</li>
-<li>Separately test whether deleting or repairing a stored entry helps.</li>
+<li>Keep the same saved skills. On the same tasks, compare what happens when the agent sees two suggestions versus eight.</li>
+<li>When it makes a mistake, look at which extra instructions it saw. Did a CSV guide send it down the wrong path on the PDF request?</li>
+<li>Test any deletion or rewrite separately. An unused instruction today may be the one the next task needs.</li>
 </ol></section>
   <figure class="fig clarity-figure">
     <svg viewBox="0 0 288 216" role="img" aria-labelledby="retrieval-consolidation-diagram-title" aria-describedby="retrieval-consolidation-diagram-caption">
@@ -1584,11 +1565,11 @@ td.num, th.num { text-align:right; font-variant-numeric:tabular-nums }
       <a class="chip card" href="index.html#card-15">Main notes, card 15 →</a>
     </div>
   </header>
-  <section class="term-part"><h3>Intuition</h3><p>Finishing a repair shows that you fixed the appliance. It does not tell you whether the guide you wrote helped anyone else. To assess the guide, follow the next repair and record what the person actually used.</p></section>
+  <section class="term-part"><h3>Did saving the search skill help later?</h3><p>Saving the headphones to a wish list shows the first task worked. It does not tell you whether the search skill saved along the way was useful. SAGE puts a related task in the same training run so it can see whether the next task succeeds and uses that skill.</p></section>
   <section class="term-part"><h3>How it works</h3><ol class="steps">
-<li>Observe the first task and the skill it saves.</li>
-<li>Track both the later outcome and whether the skill actually ran.</li>
-<li>Compare with a matched run without the skill to test whether it helped.</li>
+<li>Record whether the headphones reach the wish list and whether the agent saves a search skill.</li>
+<li>On the keyboard task, record whether the agent calls that skill and gets the right price range.</li>
+<li>To find out if the skill made a difference, repeat the test with everything the same except that the saved skill is unavailable.</li>
 </ol></section>
   <figure class="fig clarity-figure">
     <svg viewBox="0 0 288 301" role="img" aria-labelledby="reuse-credit-diagram-title" aria-describedby="reuse-credit-diagram-caption">
