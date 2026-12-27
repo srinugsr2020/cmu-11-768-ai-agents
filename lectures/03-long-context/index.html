@@ -134,6 +134,27 @@ details.refs ul { columns:2 16rem; margin:8px 0 }
 .table-wrap { overflow-x:auto }
 details.refs summary { cursor:pointer; font-weight:600 }
 details.refs ul { columns:2 16rem; margin:8px 0 }
+.analogy { border:1px solid var(--line); background:var(--bg); border-radius:12px; padding:10px 14px; margin:8px 0 14px }
+.analogy > strong:first-child { color:var(--green) }
+.slideimg { margin:16px 0; border:1px solid var(--line); border-radius:12px; padding:10px; background:var(--card) }
+.slideimg img { display:block; width:100%; height:auto; border-radius:6px; border:1px solid var(--line) }
+.slideimg figcaption { margin-top:8px }
+.qa { width:100%; border-collapse:collapse; font-size:.92rem; margin:6px 0 }
+.qa th, .qa td { border-bottom:1px solid var(--line); padding:6px 8px; text-align:left; vertical-align:top }
+.qa thead th { font-size:.78rem; text-transform:uppercase; letter-spacing:.05em; color:var(--muted) }
+blockquote.lq { margin:12px 0; padding:2px 0 2px 14px; border-left:3px solid var(--line) }
+blockquote.lq p { margin:0 0 4px; font-style:italic }
+blockquote.lq footer { font-size:.88rem; color:var(--muted); display:flex; gap:8px; align-items:center; flex-wrap:wrap }
+.trap { display:block; margin-top:6px; padding-top:6px; border-top:1px solid var(--line) }
+.svgfig svg { display:block; width:100%; height:auto; max-width:720px }
+.svgfig .t { fill:var(--ink); font:12px system-ui,sans-serif } .svgfig .m { fill:var(--muted); font:11px system-ui,sans-serif }
+.svgfig .b { font-weight:700 }
+.svgfig .fb { fill:var(--blue-soft); stroke:var(--blue) } .svgfig .fr { fill:var(--red-soft); stroke:var(--red) }
+.svgfig .fg { fill:var(--green-soft); stroke:var(--green) } .svgfig .fc { fill:var(--card); stroke:var(--line) }
+.svgfig .fp { fill:var(--hover); stroke:var(--purple) }
+.svgfig .ln { stroke:var(--muted); fill:none; stroke-width:1.5 } .svgfig .lr { stroke:var(--red); fill:none; stroke-width:2 }
+.svgfig .ar { fill:var(--muted) } .svgfig .arr { fill:var(--red) }
+.svgfig .dash { stroke:var(--red); stroke-dasharray:4 3; fill:none; stroke-width:1.5 }
 </style>
 </head>
 <body>
@@ -182,6 +203,85 @@ function maskSVG(label, visible, n = 8) {
   }
   return `<div class="mask"><svg viewBox="0 0 ${n * 14 + 2} ${n * 14 + 2}" role="img" aria-label="${label}: ${count} scored query-key pairs out of ${n * (n + 1) / 2} causal pairs">${cells}</svg><strong>${label}</strong><span class="meta">${count} pairs</span></div>`;
 }
+const qa = (rows, note) => `<div class="lecture-note"><strong>Said in the lecture: class Q&amp;A.</strong>${note ? ' ' + note : ''}<div class="table-wrap"><table class="qa"><thead><tr><th scope="col">Question</th><th scope="col">Answer</th><th scope="col">When</th></tr></thead><tbody>${rows.map(([q, a, t]) => `<tr><td>${q}</td><td>${a}</td><td>${watch(t)}</td></tr>`).join('')}</tbody></table></div></div>`;
+const lq = (text, t, who = 'Graham Neubig') => `<blockquote class="lq"><p>\u201c${text}\u201d</p><footer>${who} ${watch(t)}</footer></blockquote>`;
+const slideImg = (n, alt, caption) => `<figure class="slideimg"><img src="img/slide-${n}.jpg" width="1100" height="619" loading="lazy" alt="${alt}"><figcaption><strong>Slide ${n}</strong> of the official <a href="${SLIDES}#page=${n}">Lecture 3 slides</a> (CMU 11-768, Graham Neubig), shown for study with attribution. ${caption}</figcaption></figure>`;
+const svgFig = (title, svg, caption) => `<figure class="visual svgfig"><h3>${title}</h3>${svg}<figcaption><strong>Look for:</strong> ${caption}</figcaption></figure>`;
+const arrow = (x1, y1, x2, y2, cls = 'ln') => { const a = Math.atan2(y2 - y1, x2 - x1), h = 7; const p1 = [x2 - h * Math.cos(a - .45), y2 - h * Math.sin(a - .45)], p2 = [x2 - h * Math.cos(a + .45), y2 - h * Math.sin(a + .45)]; return `<path class="${cls}" d="M${x1} ${y1}L${x2} ${y2}"/><path class="${cls === 'lr' ? 'arr' : 'ar'}" d="M${x2} ${y2}L${p1[0].toFixed(1)} ${p1[1].toFixed(1)}L${p2[0].toFixed(1)} ${p2[1].toFixed(1)}Z"/>`; };
+const box = (x, y, w, h, cls, text, sub) => `<rect class="${cls}" x="${x}" y="${y}" width="${w}" height="${h}" rx="6"/><text class="t" x="${x + w / 2}" y="${y + (sub ? h / 2 - 3 : h / 2 + 4)}" text-anchor="middle">${text}</text>${sub ? `<text class="m" x="${x + w / 2}" y="${y + h / 2 + 12}" text-anchor="middle">${sub}</text>` : ''}`;
+const T = (x, y, text, cls = 't', anchor = 'start') => `<text class="${cls}" x="${x}" y="${y}" text-anchor="${anchor}">${text}</text>`;
+const SVG = (w, h, label, body) => `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${label}">${body}</svg>`;
+
+/* Figures that replace one-line flows (cards 3, 6, 8, 12, 13, 15, 16, 19) */
+const FIG_PREFILL = svgFig('Prefill, then decode, on one timeline', SVG(640, 230, 'Timeline: queue, prefill of all prompt tokens, first token, then evenly spaced decode tokens; the KV cache written by prefill and extended by one entry per decode step.',
+  box(10, 40, 70, 44, 'fc', 'queue') + box(80, 40, 200, 44, 'fb', 'prefill', 'all prompt tokens, in parallel') +
+  [0,1,2,3,4,5,6,7].map(i => `<rect class="fg" x="${290 + i * 40}" y="48" width="16" height="28" rx="3"/>`).join('') +
+  T(298, 34, 'first token', 'm', 'middle') + T(470, 34, 'decode: one token per step', 'm', 'middle') +
+  `<path class="lr" d="M10 100H290"/>` + T(150, 118, 'TTFT = queue + prefill', 't', 'middle') +
+  `<path class="lr" d="M306 100H330"/>` + T(318, 118, 'TPOT', 't', 'middle') +
+  `<rect class="fb" x="80" y="150" width="200" height="30" rx="4"/>` + [0,1,2,3,4,5,6,7].map(i => `<rect class="fg" x="${280 + i * 16}" y="150" width="16" height="30"/>`).join('') +
+  T(180, 170, 'KV cache written by prefill', 't', 'middle') + T(420, 170, '+1 entry per decode step', 'm') +
+  T(80, 205, 'Every decode step re-reads the whole cache, so a longer prompt also slows streaming.', 'm')),
+  'the blue prefill block is one parallel pass, so a long prompt mostly delays the first green token. After that, each green token is one sequential step that reads the whole KV cache bar below.');
+
+const FIG_HYBRID = svgFig('Which layers can reach a fact far back?', SVG(640, 250, 'Eight layers in a 3:1 hybrid stack. Local layers only reach a short span near the current token; every fourth layer is global and can reach the distant fact.',
+  [0,1,2,3,4,5,6,7].map(i => { const g = i % 4 === 3, y = 20 + i * 26; return T(8, y + 14, `L${i + 1} ${g ? 'global' : 'local'}`, g ? 't b' : 'm') + `<rect class="fc" x="90" y="${y}" width="520" height="18" rx="3"/>` + (g ? `<rect class="fr" x="90" y="${y}" width="520" height="18" rx="3"/>` : `<rect class="fb" x="560" y="${y}" width="50" height="18" rx="3"/>`); }).join('') +
+  `<path class="dash" d="M150 12V232"/>` + T(150, 246, 'needed fact (early in history)', 'm', 'middle') + T(600, 246, 'current token', 'm', 'end')),
+  'only the red global rows overlap the dashed line. The blue local rows each see a short window next to the current token, so the distant fact is reachable only through the global layers, which is why every model on slide 16 keeps some.');
+
+const FIG_LINEAR = svgFig('Softmax keeps every key; linear attention keeps one matrix', SVG(640, 220, 'Left: a query compared with eight stored keys in a growing KV cache. Right: a fixed 4 by 4 state matrix S, written by adding k times v transpose and read by multiplying with q.',
+  T(10, 18, 'Softmax: KV cache grows with t', 't b') + [0,1,2,3,4,5,6,7].map(i => `<rect class="fb" x="${10 + i * 34}" y="40" width="28" height="28" rx="4"/>` + T(24 + i * 34, 58, 'k' + (i + 1), 'm', 'middle') + `<path class="ln" d="M140 140L${24 + i * 34} 68"/>`).join('') +
+  `<circle class="fr" cx="140" cy="150" r="14"/>` + T(140, 154, 'q', 't', 'middle') + T(10, 190, 'compare q with all t keys: O(t) per step,', 'm') + T(10, 205, 'softmax can focus sharply on one of them', 'm') +
+  T(350, 18, 'Linear: fixed state S (d\u2096 \u00d7 d\u1d65)', 't b') + [0,1,2,3].map(r => [0,1,2,3].map(c => `<rect class="fp" x="${430 + c * 26}" y="${40 + r * 26}" width="24" height="24" rx="3"/>`).join('')).join('') +
+  T(350, 70, 'write', 't') + arrow(385, 66, 425, 80, 'lr') + T(350, 86, 'S += k v\u1d40', 'm') +
+  arrow(540, 92, 585, 92) + T(590, 88, 'read', 't') + T(590, 104, 'o = S\u1d40q', 'm') +
+  T(350, 190, 'same size at token 10 or token 1,000,000:', 'm') + T(350, 205, 'O(1) per step, but old writes blur together', 'm')),
+  'the left side keeps one box per token and searches all of them; the right side folds every token into the same 16 cells. That is the whole trade: constant cost, lossy memory.');
+
+const FIG_POS = svgFig('Four ways to give a model a sense of position', SVG(640, 220, 'Four panels: absolute position vector added to a token; RoPE rotating query and key so only their angle difference matters; NoPE with a causal mask where cat at position 2 sees 2 tokens and cat at 5 sees 5; interpolation squeezing a long position range into the trained range.',
+  T(10, 18, 'Absolute', 't b') + box(10, 40, 60, 30, 'fb', 'token') + T(80, 60, '+', 't') + box(92, 40, 52, 30, 'fg', 'pos 7') + T(10, 100, 'a position vector is', 'm') + T(10, 114, 'added at the input', 'm') +
+  T(170, 18, 'RoPE', 't b') + `<circle class="fc" cx="215" cy="70" r="34"/>` + arrow(215, 70, 245, 52, 'lr') + arrow(215, 70, 238, 92) + T(250, 50, 'q', 'm') + T(242, 104, 'k', 'm') + T(170, 128, 'rotate q, k by position;', 'm') + T(170, 142, 'score depends on i \u2212 j', 'm') +
+  T(330, 18, 'NoPE', 't b') + [0,1,2,3,4].map(r => [0,1,2,3,4].map(c => c <= r ? `<rect class="${r === 1 || r === 4 ? 'fr' : 'fc'}" x="${330 + c * 16}" y="${34 + r * 16}" width="14" height="14" rx="2"/>` : '').join('')).join('') +
+  T(330, 128, 'causal mask: \u201ccat\u201d at 2 sees 2', 'm') + T(330, 142, 'tokens, at 5 sees 5, so they differ', 'm') +
+  T(490, 18, 'Interpolation', 't b') + `<rect class="fr" x="490" y="40" width="140" height="14" rx="3"/>` + T(490, 70, '0', 'm') + T(630, 70, "L\u2032 = s\u00b7L", 'm', 'end') +
+  arrow(560, 74, 545, 98) + `<rect class="fg" x="490" y="104" width="70" height="14" rx="3"/>` + T(490, 134, '0', 'm') + T(560, 134, 'L', 'm', 'middle') + T(490, 158, 't \u2192 t/s: long positions', 'm') + T(490, 172, 'land in the trained range', 'm')),
+  'absolute and RoPE inject position explicitly; NoPE relies on the causal mask (red rows show two "cat" tokens seeing different amounts of context); interpolation does not add knowledge, it only rescales positions so they look familiar.');
+
+const FIG_RING = svgFig('Ring attention: queries stay, keys and values travel', SVG(640, 220, 'Four GPUs in a ring. Each keeps its own query block while key-value blocks move to the next GPU each step. After three passes every query block has met every key-value block.',
+  [[150, 30, 'GPU 1'], [270, 100, 'GPU 2'], [150, 170, 'GPU 3'], [30, 100, 'GPU 4']].map(([x, y, n], i) => box(x - 50, y - 20, 100, 40, 'fc', `${n}: Q${i + 1}`, `holds KV${i + 1} at step 0`)).join('') +
+  arrow(205, 35, 265, 75, 'lr') + arrow(265, 125, 205, 165, 'lr') + arrow(95, 165, 35, 125, 'lr') + arrow(35, 75, 95, 35, 'lr') +
+  T(150, 104, 'KV blocks', 'm', 'middle') + T(150, 118, 'move \u2192', 'm', 'middle') +
+  T(360, 40, 'P = 4 GPUs, one long sequence split in 4', 't b') + T(360, 66, '\u2022 memory per GPU \u2248 1/P of the KV', 't') + T(360, 88, '\u2022 after P \u2212 1 = 3 passes, every Q block', 't') + T(372, 104, 'has seen every KV block: exact attention', 't') +
+  T(360, 126, '\u2022 total work is still O(n\u00b2)', 't') + T(360, 148, '\u2022 sending overlaps with computing', 't') + T(360, 180, 'Needs a kernel per attention type, with backprop.', 'm')),
+  'the red arrows carry key-value blocks, not tokens or queries. Splitting the sequence divides memory per GPU, but the total amount of attention work does not shrink.');
+
+const FIG_MACHINE = svgFig('Three separate cache problems on the server', SVG(640, 230, 'Left: logical KV blocks mapped through a block table to scattered physical blocks. Middle: a radix tree with a shared system prompt and two task branches. Right: a router choosing between worker 1 with an 18K match and two queued, and worker 2 with a 2K match and none queued.',
+  T(10, 18, '1 \u00b7 Paged (vLLM)', 't b') + ['L0', 'L1', 'L2'].map((l, i) => box(10 + i * 44, 34, 40, 26, 'fb', l)).join('') +
+  [3, 0, 5].map((p, i) => `<path class="ln" d="M${30 + i * 44} 60L${18 + p * 30} 120"/>`).join('') + [0,1,2,3,4,5].map(p => box(5 + p * 30, 120, 26, 26, [3, 0, 5].includes(p) ? 'fb' : 'fc', String(p))).join('') +
+  T(10, 170, 'blocks anywhere in GPU memory;', 'm') + T(10, 184, 'a table maps logical \u2192 physical', 'm') +
+  T(220, 18, '2 \u00b7 Radix tree (SGLang)', 't b') + box(225, 34, 170, 28, 'fg', 'system + tools (shared)') + `<path class="ln" d="M270 62L255 96M350 62L365 96"/>` + box(205, 96, 100, 28, 'fb', 'task A') + box(315, 96, 100, 28, 'fb', 'task B') + `<path class="ln" d="M255 124L255 150"/>` + box(205, 150, 100, 28, 'fr', 'A: new step') +
+  T(220, 200, 'match the longest prefix, split at', 'm') + T(220, 214, 'divergence, evict least-recently-used', 'm') +
+  T(440, 18, '3 \u00b7 Cache-aware router', 't b') + box(470, 34, 120, 28, 'fc', 'request (prefix A)') + arrow(510, 62, 480, 100) + arrow(550, 62, 580, 100) +
+  box(430, 100, 100, 44, 'fg', 'Worker 1', '18K match \u00b7 queue 2') + box(540, 100, 100, 44, 'fc', 'Worker 2', '2K match \u00b7 queue 0') +
+  T(440, 172, 'score = reusable prefix', 'm') + T(440, 186, '        \u2212 queue penalty', 'm') + T(440, 206, '(slide 43\u2019s example)', 'm')),
+  'paging answers where blocks live, the radix tree answers which prefix is already cached, and the router answers which machine. A prefix cached on worker 1 is a miss on worker 2.');
+
+const FIG_LAYOUT = svgFig('Same prompt, two layouts', SVG(640, 190, 'Two prompt bars of 100K tokens. Bad layout: a timestamp at the start makes everything after it a cache miss. Good layout: stable instructions, tools and history first, with the timestamp in the newest message, so only the last 2K tokens miss.',
+  T(10, 18, 'Bad: timestamp at the very start', 't b') + `<rect class="fr" x="10" y="28" width="16" height="34" rx="3"/>` + `<rect class="fr" x="26" y="28" width="604" height="34" rx="3"/>` +
+  T(18, 50, '\u23f1', 't', 'middle') + T(330, 50, 'system \u00b7 tools \u00b7 history \u00b7 new turn: all recomputed (\u2248 0% hit)', 't', 'middle') +
+  T(10, 98, 'Good: stable first, changing state last', 't b') + `<rect class="fg" x="10" y="108" width="590" height="34" rx="3"/>` + `<rect class="fr" x="600" y="108" width="30" height="34" rx="3"/>` +
+  T(300, 130, 'system \u00b7 tools (fixed order) \u00b7 history: reused from cache (\u2248 98% hit)', 't', 'middle') + T(615, 130, '\u23f1', 't', 'middle') +
+  T(10, 170, 'Green = cache hit, red = must be prefilled again. The timestamp is the same information in both bars.', 'm')),
+  'moving one changing field from the front to the back turns a near-total miss into a near-total hit. Order the prompt by how often each part changes.');
+
+const FIG_DRIFT = svgFig('Drift across repeated compactions, and how to test for it', SVG(640, 220, 'Top: History says use CUDA 12.4, summary 1 says 12.x, summary 2 says recent CUDA, summary 3 has lost the constraint. A pinned anchor rail keeps CUDA 12.4 exact. Bottom: continuation-based evaluation: plant, compact repeatedly, continue, check later actions.',
+  [['History', 'CUDA 12.4', 'fc'], ['Summary 1', 'CUDA 12.x', 'fc'], ['Summary 2', 'recent CUDA', 'fc'], ['Summary 3', 'constraint missing', 'fr']].map(([h, t, c], i) => box(10 + i * 160, 14, 140, 44, c, h, t) + (i < 3 ? arrow(152 + i * 160, 36, 168 + i * 160, 36, 'lr') : '')).join('') +
+  `<rect class="fg" x="10" y="70" width="620" height="24" rx="4"/>` + T(320, 86, 'Anchor copied exactly every time: \u201cUse CUDA 12.4\u201d (never re-summarized, cannot drift)', 't', 'middle') +
+  T(10, 124, 'Continuation-based evaluation (slide 51)', 't b') +
+  [['Plant', 'constraints, decisions, PR IDs'], ['Compact \u00d73', 'real production policy'], ['Continue', 'run the task further'], ['Check', 'recall, success, cost, stability']].map(([h, t], i) => box(10 + i * 160, 136, 140, 44, i === 1 ? 'fr' : 'fb', h, t) + (i < 3 ? arrow(152 + i * 160, 158, 168 + i * 160, 158) : '')).join('') +
+  T(10, 208, 'Score what the agent does after the compactions, not how the summary reads.', 'm')),
+  'each summary is built from the previous summary, so loss compounds left to right. The green rail is the fix; the bottom row is the test that would catch the failure.');
+
 const DENSE = () => true;
 const WINDOW3 = (q, k) => q - k < 3;
 const FIXED_SPARSE = (q, k) => q - k < 2 || k === 0;
@@ -191,6 +291,7 @@ const TOPK = (q, k) => PICKS[q].includes(k);
 const cards = [
   {
     part:'Start', title:'Roadmap', heading:'Lecture 3: Context Management for Long-Context Agents', time:0, pages:[1],
+    analogy:`A long road trip with one notebook: every stop adds pages, and you carry the whole notebook to the next stop. The lecture asks how to read it faster, store it cheaper and trim it without losing the directions.`,
     text:`<p class="meta">CMU 11-768 AI Agents &middot; Graham Neubig &middot; Sep 1, 2026 &middot; recording about 75 min</p>
       <p>Each tool result an agent reads becomes part of every later request. This lecture follows that growing history through the model, the server and the harness, and asks what each layer can do about it.</p>
       <h3>After this lecture you can:</h3><ul>
@@ -203,6 +304,7 @@ const cards = [
   },
   {
     part:'1 · Context growth', title:'Growing prompt costs', heading:'Linear history growth means quadratic total input', time:72, pages:[2,5],
+    analogy:`Reading your whole diary aloud before writing each new line. The diary grows by one page a day, but the total reading grows much faster: day 10 means rereading 9 earlier days.`,
     text:`<p>An agent call usually resends the system prompt, tool schemas, every earlier action and every earlier observation. If each step adds roughly the same amount, one prompt grows linearly with the step number, and the tokens processed across the whole run grow with its square.</p>
       <p>The slide's example starts with a 1K prefix and adds 5K per call: prompts of 6K, 11K, 16K, 21K and 26K, which sum to 80K tokens over five calls. A second slide breaks down 1,500 OpenHands sessions (mean 77,922 tokens per session): tool results were the largest share at 37%, then system prompt plus tools at 23%. That is one sample, not a general workload average.</p>
       <p class="formula">input(t) = p + a&middot;t        total(n) = n&middot;p + a&middot;n(n+1)/2
@@ -219,6 +321,14 @@ p = 1K, a = 5K, n = 5  &rarr;  5K + 75K = 80K</p>`,
   },
   {
     part:'2 · Inference', title:'Prefill and decode', heading:'Prefill reads the prompt in parallel; decode writes one token at a time', time:425, pages:[6,10],
+    analogy:`A translator first reads the whole letter (prefill, all at once), then dictates the reply one word at a time, glancing back at their notes before each word (decode).`,
+    more:`<h3>The lecture's example</h3><p>Graham's everyday version: when you paste a long input into ChatGPT, \u201cyou notice it takes longer to start getting a response.\u201d That wait is prefill showing up as a higher TTFT (${watch(475)}). He then showed OpenRouter's provider list for one GLM model: the same weights streamed at a few tokens per second on one provider and hundreds on others, which is decode speed (${watch(536)}).</p>
+      ${lq('if you\u2019re running an agent in the background to do some background tasks that run overnight, you might not care at all', 601)}
+      <div class="table-wrap"><table><thead><tr><th scope="col"></th><th scope="col">Prefill</th><th scope="col">Decode</th></tr></thead><tbody>
+      <tr><th scope="row">Tokens per pass</th><td>All prompt tokens</td><td>One new token</td></tr>
+      <tr><th scope="row">Bottleneck</th><td>Compute</td><td>Memory bandwidth (rereading the cache)</td></tr>
+      <tr><th scope="row">You feel it as</th><td>Wait before the first word (TTFT)</td><td>Streaming speed (TPOT)</td></tr>
+      <tr><th scope="row">Gets worse with</th><td>Longer prompts</td><td>Longer outputs and longer context</td></tr></tbody></table></div>`,
     text:`<p>A request first waits in the scheduler's queue and may be batched with others. In <strong>prefill</strong>, the model processes every prompt position in one parallel pass and writes a key and a value per position, per layer, into the <strong>KV cache</strong>. In <strong>decode</strong>, it generates one output token per step, reads the cached keys and values, and appends a new pair.</p>
       <p>The slides attribute different bottlenecks to the two phases (citing DistServe). Prefill is compute-heavy, and its latency grows with prompt length. Decode is sequential and limited by memory bandwidth, because every step rereads the cache.</p>
       <ul><li><strong>TTFT</strong> (time to first token): from arrival to the first output token, including queueing and prefill.</li>
@@ -227,11 +337,17 @@ p = 1K, a = 5K, n = 5  &rarr;  5K + 75K = 80K</p>`,
       <li><strong>Cost</strong>: input, cached input and output tokens are billed separately.</li></ul>
       <p>How large the cache gets per token depends on the attention design. Card 11 has a calculator.</p>`,
     idea:'A long prompt hurts twice: more prefill before the first token, then a bigger cache to reread on every decode step.',
-    visual:flow(['Queue + batch','Prefill: all prompt positions \u2192 KV cache','Decode: 1 token per step, read + append KV'],'TTFT ends when prefill produces the first token. TPOT measures the decode steps after that.'),
+    visual:FIG_PREFILL,
     quizzes:[['Users report that answers start late but then stream quickly. Which metric captures the problem, and which phase do you check first?', ['TPOT; decode','TTFT; queueing and prefill','Throughput; output token pricing'], 1, 'A slow start with normal streaming points at time to first token. That covers queueing plus prefill, which grows with prompt length.']]
   },
   {
     part:'2 · Inference', title:'Effective context', heading:'Fitting in the window is not the same as being used', time:719, pages:[11],
+    analogy:`A desk can hold 1,000 pages, but that does not mean you notice the sticky note buried on page 400.`,
+    more:`<h3>The lecture's example, retold</h3><p>Kamradt used a pile of Paul Graham essays as the haystack and hid one sentence about the best place to eat a sandwich in San Francisco (the needle). He then asked GPT-4 about it, repeating the test for lengths from 1K to 128K tokens and for needle depths from the top to the bottom of the document (${watch(754)}). Each cell of the heatmap is one length \u00d7 depth pair: green means the fact was retrieved, red means it was missed.</p>
+      ${slideImg(11, 'Heatmap of GPT-4 retrieval accuracy by context length (1K to 128K) and needle depth. All cells are green up to 64K; red and yellow cells appear from 73K, mostly at 10 to 50 percent depth.', 'Read it left to right: everything is green up to 64K, then misses cluster in the upper half of the document.')}
+      ${lq('just because you have a serving system that can take in you know a million tokens doesn\u2019t necessarily mean that you can use that a million tokens effectively', 722)}
+      <p>Graham named RULER and HELMET as the common benchmarks for broader long-context tests (${watch(786)}).</p>
+      ${qa([['What failure cases have long-running agents caused you?', 'A student: it \u201cforgets the previous context.\u201d Graham connected it to a user who said \u201cdo not delete this\u201d and the agent deleted it anyway, because users give instructions incrementally and they get buried.', 816]])}`,
     text:`<p>A model or server that accepts a million tokens does not necessarily use a million tokens well. The slide shows Greg Kamradt's 2023 <em>needle in a haystack</em> test on GPT-4. It places one fact at a chosen depth in documents of different lengths and asks the model to retrieve it.</p>
       <p>In that heatmap, every cell up to 64K tokens retrieved the fact. Misses appeared at 73K and longer, mostly when the fact sat in the top half of the document; the slide's callout points to 10\u201350% depth. This is a single-fact lookup on one 2023 model, so it does not tell you how today's models reason across many passages.</p>
       ${said('The instructor tied this to agents. A user\u2019s instruction given in the middle of a long session (\u201cdo not delete this\u201d) can be forgotten later, because users give instructions incrementally (around 14:06).')}`,
@@ -246,6 +362,13 @@ p = 1K, a = 5K, n = 5  &rarr;  5K + 75K = 80K</p>`,
   },
   {
     part:'3 · Architecture', title:'Dense vs local cost', heading:'Dense attention compares every pair; local attention caps comparisons per token', time:877, pages:[12,14],
+    analogy:`A party of n guests. If everyone shakes hands with everyone, handshakes grow as n². If each guest only greets the three people nearest them, it grows as 3n.`,
+    more:`<h3>Worked numbers</h3><div class="table-wrap"><table><thead><tr><th scope="col">Sequence length n</th><th scope="col">Causal pairs n(n+1)/2</th><th scope="col">With a cap w = 4,096</th></tr></thead><tbody>
+      <tr><td>8K (8,192)</td><td>\u2248 3.4 \u00d7 10\u2077</td><td>\u2248 2.5 \u00d7 10\u2077 (cap barely binds)</td></tr>
+      <tr><td>128K (131,072)</td><td>\u2248 8.6 \u00d7 10\u2079</td><td>\u2248 5.4 \u00d7 10\u2078 (16\u00d7 fewer)</td></tr>
+      <tr><td>1M (1,048,576)</td><td>\u2248 5.5 \u00d7 10\u00b9\u00b9</td><td>\u2248 4.3 \u00d7 10\u2079 (128\u00d7 fewer)</td></tr></tbody></table></div>
+      <p class="meta">Beyond the lecture: the table counts only causal pairs. The lecture rounded a million tokens to n\u00b2 \u2248 10\u00b9\u00b2 comparisons.</p>
+      ${qa([['What context length do state-of-the-art models have now?', 'A student: \u201c256 to a million.\u201d Graham: most aim for a million so they are not the model with 256K.', 909], ['How many pairwise comparisons is a million tokens?', 'A student: 10\u00b9\u00b2, a trillion. Graham: each comparison multiplies large vectors, so the work reaches roughly 10\u00b2\u2070 operations, \u201ca lot of compute for a single sequence.\u201d', 941]])}`,
     text:`<p>Standard causal attention lets each query compare itself with every earlier key, so pairwise work grows as <code>O(n\u00b2)</code>. At a million tokens that is on the order of 10\u00b9\u00b2 comparisons per sequence (the lecture's in-class arithmetic), each one a vector dot product.</p>
       <p>Almost every fix in this part puts a constant cap <code>w</code> on how many comparisons a token makes, turning <code>O(n\u00b2)</code> into <code>O(wn)</code>. The cap need not be a window; it is just a budget. <strong>Local</strong> layers apply the cap to nearby tokens. <strong>Global</strong> layers can pass information from anywhere in the sequence, with or without a cap.</p>`,
     idea:'Ask two questions about any layer: how many pairs does it score, and which earlier tokens can it reach directly?',
@@ -258,6 +381,9 @@ p = 1K, a = 5K, n = 5  &rarr;  5K + 75K = 80K</p>`,
   },
   {
     part:'3 · Architecture', title:'Hybrids in open models', heading:'Most current long-context models mix many cheap layers with a few global ones', time:1003, pages:[15,17],
+    analogy:`A newsroom where most reporters only talk to the desks next to them, but every fourth desk has a phone that can call the archive directly.`,
+    more:`${slideImg(15, 'Slide 15: three blue boxes labelled Local 1, Local 2, Local N with cheap state update, then a red box labelled Global, retrieve from full history. Caption: N times local computation, then 1 times global computation, repeat.', 'The pattern every row of the table follows: N cheap local updates, then one global layer, repeated.')}
+      ${lq('[they] have many local computations and then one global computation, then many local computations, one global computation', 1034)}`,
     text:`<p>The lecture's pattern: run <em>N</em> cheap local or state-updating layers, then one global layer that can retrieve from the full history, and repeat. Cheap layers keep cost and memory near linear. The periodic global layer restores a direct path to distant evidence. The global layer can be dense or sparse.</p>
       <div class="table-wrap"><table><caption class="meta">Layer mix as listed on ${slide(16)} (local : global)</caption>
       <thead><tr><th scope="col">Model</th><th scope="col">Local / stateful layer</th><th scope="col">Global layer</th><th scope="col">Ratio</th></tr></thead><tbody>
@@ -270,7 +396,7 @@ p = 1K, a = 5K, n = 5  &rarr;  5K + 75K = 80K</p>`,
       </tbody></table></div>
       <p>The next cards cover the four recurring mechanisms on ${slide(17)}: sliding windows, linear or recurrent state, sparse attention and KV compression. Mamba-2 was named but skipped in the lecture as similar in spirit and more involved mathematically.</p>`,
     idea:'The global layers are what let the model look up a specific distant detail; the cheap layers are what make a million tokens affordable.',
-    visual:flow(['Local','Local','Local','Global','Local','Local','Local','Global'],'A 3:1 stack, the most common ratio in the table. Every fourth layer can reach the whole history directly.'),
+    visual:FIG_HYBRID,
     quizzes:[
       ['Why do these hybrids keep some global layers instead of making every layer local or recurrent?', ['Global layers are cheaper than local ones.','Without them, no layer could directly retrieve a specific token far outside the local reach or compressed state.','Global layers remove the need for a KV cache.'], 1, 'Local windows cannot see distant tokens directly, and a fixed-size state blurs individual entries. A periodic global layer restores a direct lookup path at the cost of its own KV memory and compute.'],
       ['Which statement does the slide\u2019s table support?', ['All listed models use dense global attention.','All listed models use a 3:1 ratio.','The listed ratios range from about 3:1 to 5:1, with global layers either dense or sparse.'], 2, 'Qwen, GLM and Kimi are about 3:1, Nemotron 4:1 and Inkling-Small 5:1. Qwen and GLM use sparse global layers; Kimi, Nemotron and Inkling use dense ones.']
@@ -278,6 +404,10 @@ p = 1K, a = 5K, n = 5  &rarr;  5K + 75K = 80K</p>`,
   },
   {
     part:'3 · Architecture', title:'Sliding windows', heading:'A window keeps attention exact but local; stacking layers widens the reach', time:1140, pages:[18],
+    analogy:`A rumour passed down a line of people: each person only hears their neighbours, so news moves one hop per layer and details blur on the way.`,
+    more:`<h3>Worked example: how far can stacked windows reach?</h3><div class="table-wrap"><table><thead><tr><th scope="col">Local layers (w = 512)</th><th scope="col">Maximum relay reach</th><th scope="col">Can it reach a rule 80K tokens back?</th></tr></thead><tbody>
+      <tr><td>1</td><td>511 tokens</td><td>No</td></tr><tr><td>4</td><td>\u2248 2,000 tokens</td><td>No</td></tr><tr><td>32</td><td>\u2248 16,000 tokens</td><td>No</td></tr><tr><td>\u2248 157</td><td>\u2248 80,000 tokens</td><td>Only in theory, and the detail would blur over 157 hops</td></tr></tbody></table></div>
+      <p class="meta">Beyond the lecture: real models have roughly 30 to 90 layers, which is why window-only stacks still need global layers or the harness to bring old facts back.</p>`,
     text:`<p>Sliding-window attention uses the same attention equation with a different mask: query <em>i</em> may score key <em>j</em> only when <code>0 \u2264 i \u2212 j &lt; w</code>. Work drops from <code>O(n\u00b2)</code> to <code>O(nw)</code>, and the layer only needs the last <em>w</em> keys and values. The slide's warning: a local layer <strong>cannot directly retrieve distant tokens</strong>.</p>
       <p>In the lecture's chunked description, a token attends to its own chunk (say 512 tokens) and a fixed number of earlier chunks. Because those earlier tokens already mixed in information from <em>their</em> neighbors in the layer below, the effective window grows with depth.</p>
       <p class="formula">M\u1d62\u2c7c = 0 if 0 \u2264 i \u2212 j &lt; w, else \u2212\u221e      (slide 18, citing Longformer)</p>`,
@@ -291,6 +421,8 @@ p = 1K, a = 5K, n = 5  &rarr;  5K + 75K = 80K</p>`,
   },
   {
     part:'3 · Architecture', title:'Softmax \u2192 linear', heading:'Linear attention trades the softmax for a fixed-size state', time:1214, pages:[19,20],
+    analogy:`Keeping every receipt in a shoebox (search them all when needed) versus keeping one running ledger page (fixed size, but individual receipts are gone).`,
+    more:`${lq('this essentially becomes like a recurrent neural network', 1409)}${lq('this is just a less expressive function', 1440)}`,
     text:`<div class="sub"><h3><span>1 &middot; Softmax attention: keep every key</span>${watch(1214)}</h3>
       <p>The past is a <strong>growing KV cache</strong>. Each new query compares with every stored key, so a decode step does <code>O(t)</code> comparisons, and the softmax normalizes the scores so the query can concentrate on a few relevant tokens.</p>
       <p class="formula">a\u209c\u1d62 = exp(q\u209c\u1d40k\u1d62/\u221ad\u2096) / \u03a3\u2c7c\u2264\u209c exp(q\u209c\u1d40k\u2c7c/\u221ad\u2096)      o\u209c = \u03a3\u1d62\u2264\u209c a\u209c\u1d62 v\u1d62</p></div>
@@ -301,11 +433,12 @@ S\u209c = S\u209c\u208b\u2081 + k\u209c v\u209c\u1d40        S\u209c \u2208 \u21
       <p><strong>Fixes:</strong> each update takes constant time, so the layer becomes a recurrent network. Total work is <code>O(n)</code>, with no <em>w</em> term at all, and memory stays fixed however long the sequence gets.</p>
       <p><strong>Gives up:</strong> expressiveness. Without the softmax, the layer cannot sharpen its focus onto a few relevant tokens or make relative comparisons. Writes only add, so interference between keys is never explicitly erased (slide 20).</p></div>`,
     idea:'Softmax attention stores the past and searches it. Linear attention summarizes the past into a fixed matrix and reads the summary.',
-    visual:grid([['Softmax','Memory grows with t \u00b7 exact token access \u00b7 O(t) per decode step'],['Linear','Fixed d\u2096\u00d7d\u1d65 state \u00b7 O(1) per step \u00b7 additive writes blur together']],'The lecture\u2019s framing: later variants are attempts to make the fixed state a better predictor of what full attention would return.'),
+    visual:FIG_LINEAR,
     quizzes:[['What exactly makes the regrouping into a single state matrix possible?', ['Removing the softmax, so the score is a plain bilinear q\u1d40k that can be reassociated.','Using a sliding window so old keys drop out.','Compressing keys into a smaller latent vector.'], 0, 'The softmax normalizes over all keys, which blocks reordering the sum. With plain dot products, \u03a3(q\u1d40k\u1d62)v\u1d62 = (\u03a3k\u1d62v\u1d62\u1d40)\u1d40q, and that bracket is S.']]
   },
   {
     part:'3 · Architecture', title:'DeltaNet \u2192 Gated \u2192 KDA', heading:'Better writes: correct the error, then learn what to forget', time:1502, pages:[21,23],
+    analogy:`A whiteboard. Plain linear attention writes over old notes; DeltaNet erases the wrong number before writing the right one; Gated DeltaNet fades the whole board a little each day; KDA fades some colours faster than others.`,
     text:`<div class="sub"><h3><span>3 &middot; DeltaNet: write only the error</span>${watch(1502)}</h3>
       <p><strong>Update rule in words:</strong> read what the state currently predicts for the incoming key, compare it with the true value, and nudge the state along that key by the error. \u03b2\u209c works like a learning rate.</p>
       <p class="formula">v\u0302\u209c = S\u209c\u208b\u2081\u1d40 k\u209c      e\u209c = v\u209c \u2212 v\u0302\u209c
@@ -336,6 +469,8 @@ S\u209c = (I \u2212 \u03b2\u209c k\u209c k\u209c\u1d40) D\u209c S\u209c\u208b\u2
   },
   {
     part:'3 · Architecture', title:'Sparse attention', heading:'Sparse attention scores a chosen subset of keys exactly', time:1874, pages:[24],
+    analogy:`A librarian who scans the index cards and pulls only the top few books instead of reading every book. Fast, but if an index card is misleading, the right book is never opened.`,
+    more:`${qa([['How is the top-K similarity scored, with cosine distance?', 'Graham: typically not cosine but a plain dot product, though they may normalize beforehand; he said he did not know that detail.', 1947]])}`,
     text:`<p>Instead of compressing the past, sparse attention keeps the full KV cache and lets each query attend to only some keys, renormalizing over that subset (<code>K</code> keys).</p>
       <ul><li><strong>Fixed pattern</strong> (input-independent): for example, a local window plus a set of global positions <em>G</em>. Cost is predictable, but the pattern cannot adapt to the query. The lecture recalled an older OpenAI sparse-attention approach with a fixed stride of around 512 tokens: still quadratic, just about 512\u00d7 fewer comparisons.</li>
       <li><strong>Content-dependent</strong> (query-specific): a cheap selector <em>g</em> scores earlier tokens. The lecture's example uses very small down-projected vectors. The selector keeps the top K, and full attention then runs only over those. Retrieval adapts to the query, but <strong>a selector miss excludes a relevant key</strong>. This is the DeepSeek approach.</li></ul>
@@ -350,6 +485,8 @@ A\u1d62\u2c7c = softmax\u2c7c\u2208S\u1d62(q\u1d62\u1d40k\u2c7c/\u221ad\u2096)  
   },
   {
     part:'3 · Architecture', title:'KV compression', heading:'Store fewer or smaller keys and values per token', time:2021, pages:[25],
+    analogy:`A filing cabinet with one folder per token. GQA lets a group of readers share one folder; MLA stores a compressed summary sheet and rebuilds the folder when someone asks.`,
+    more:`${lq('because it\u2019s the KV cache, it\u2019s not the KVQ cache', 2073)}`,
     text:`<p>Every global-attention layer still keeps keys and values for every token. KV compression reduces the <em>bytes per token</em>, which decides how many long sequences fit on one GPU.</p>
       <ul><li><strong>MHA</strong>: each of <em>h</em> heads has its own keys and values.</li>
       <li><strong>GQA</strong>: groups of query heads share one KV head. The lecture says it is usually <em>h</em> divided by a power of two, often cutting the cache by about 4\u00d7 or 8\u00d7. Only K and V are cached, not Q, so fewer KV heads means less memory.</li>
@@ -372,6 +509,8 @@ A\u1d62\u2c7c = softmax\u2c7c\u2208S\u1d62(q\u1d62\u1d40k\u2c7c/\u221ad\u2096)  
   },
   {
     part:'4 · Training', title:'Training and position', heading:'Long inputs also need long training and a position scheme that stretches', time:2182, pages:[26,33],
+    analogy:`A runner trained only on 5K races will not pace a marathon just because the road is longer. Position tricks stretch the map; practice at long distance still matters.`,
+    more:`${qa([['Without positional encoding, why do \u201ccat\u201d at position 2 and \u201ccat\u201d at position 5 end up different?', 'A student: \u201cbecause we\u2019re doing causal masking.\u201d Graham: cat at 2 attends to one earlier token, cat at 5 to four, so they already differ in the first attention layer.', 2452]])}`,
     text:`<p>Coherent 128K-token documents are scarce on the internet; that is longer than most Wikipedia articles, closer to a book. The slide's sample curriculum: short pretraining on abundant 4K\u20138K data, continued training at 32K\u2013128K on long and packed documents, then long adaptation (128K+) on task traces and synthetic curricula.</p>
       <ul><li><strong>Absolute encodings</strong> add a position vector to each token state.</li>
       <li><strong>RoPE</strong> rotates queries and keys by position, so the score depends on relative offset.</li>
@@ -379,20 +518,29 @@ A\u1d62\u2c7c = softmax\u2c7c\u2208S\u1d62(q\u1d62\u1d40k\u2c7c/\u221ad\u2096)  
       <li><strong>Position interpolation</strong> evaluates position <em>t</em> at the familiar phase <em>t/s</em>, stretching every RoPE dimension by the same factor. <strong>YaRN</strong> interpolates long-wavelength dimensions fully and keeps short-wavelength ones local, and adds an attention-temperature correction.</li></ul>
       <p>The slide 33 table shows that current models differ: some use partial RoPE with YaRN, others use NoPE in the main attention, and Nemotron relies on order implicit in its Mamba layers.</p>`,
     idea:'A model will not reliably use positions it never practiced. Length curricula and position schemes decide how far training stretches.',
-    visual:grid([['Absolute','Position vector added at input'],['RoPE','Rotate q and k by position'],['NoPE','No explicit position; order from causal or recurrent computation'],['Interpolation / YaRN','Rescale positions or bands to stretch RoPE']],'Position methods on slides 28\u201332.'),
+    visual:FIG_POS,
     quizzes:[['What does uniform position interpolation do when extending a RoPE model?', ['It maps a longer range of positions into the range seen in training.','It removes position information.','It supplies long training documents.'], 0, 'It rescales positions (t \u2192 t/s) so long inputs land in familiar phase ranges. It does not create long-range training data.']]
   },
   {
     part:'4 · Training', title:'Long data and parallelism', heading:'Long examples teach distant dependencies; parallelism makes them fit', time:2793, pages:[34,36],
+    analogy:`Four cooks each own a quarter of a very long recipe and pass their ingredient trays around the table until every cook has worked with every tray.`,
+    more:`${qa([['Besides context parallelism, how else can you parallelize training?', 'Students: data parallelism and model parallelism. Graham added the kinds of model parallelism: expert, tensor and pipeline. Context parallelism matters for agents above roughly 32K tokens.', 2984]])}
+      ${lq('there\u2019s no kernel for gated delta net anywhere on the internet', 3079)}
+      <p>That was Graham's own experience trying to train a Qwen model with context parallelism: an architecture choice (Gated DeltaNet) collided with infrastructure (no context-parallel kernel), so you either write the kernel or choose differently.</p>`,
     text:`<p>Data sources on the slides: long documents (books, code repositories), packed examples, agent trajectories, and synthetic tasks with evidence placed deliberately. Packing many short documents into one long sequence teaches the model to process text near the end of the window. It does not teach it to connect evidence across the whole window, and boundaries between examples have to be handled.</p>
       <p>The shared recipe on ${slide(35)}: coherent long sources, tasks whose answer depends on distant evidence, and progressive length growth.</p>
       <p><strong>Context parallelism</strong> (Ring Attention, Megatron) splits the token axis across <em>P</em> devices and passes KV blocks around while attention runs. Memory per device drops to about <code>O(n d\u2096 / P)</code>, but total work stays <code>O(n\u00b2 d\u2096)</code>: the attention is exact, not sparse.</p>`,
     idea:'Data decides what the model learns to connect; parallelism only decides how the computation is split.',
-    visual:flow(['Tokens 1\u2013n/P on GPU 1','Pass KV blocks around the ring','Each GPU accumulates attention for its own queries'],'Communication overlaps with block attention (slide 36).'),
+    visual:FIG_RING,
     quizzes:[['A model trained only on packed short documents handles text near the end of its window but misses links between the beginning and end. Why?', ['Packing breaks RoPE.','Packed examples rarely contain dependencies that span the full window.','Context parallelism was not used.'], 1, 'Separate documents packed together have no reason to refer to each other. Teaching long-range use needs data whose answers depend on distant evidence.']]
   },
   {
     part:'5 · Caching', title:'Reuse across calls', heading:'An unchanged prefix can skip prefill on the next call', time:3131, pages:[37,40],
+    analogy:`Bookmarking the chapters you have already read so next time you only read the new pages, until someone edits page 1 and every bookmark after it is wrong.`,
+    more:`${slideImg(38, 'Slide 38: three bars for calls 1 to 3. Call 1 is new input, output and tool result. In calls 2 and 3 a blue cached segment grows at the front, followed by red new input, output and tool result.', 'Blue is cached input. Each call\u2019s tool result comes back as new input and then joins the cached prefix on the next call.')}
+      <p><strong>The lecture's numbers.</strong> By step 50, with nothing done to the history, the cached part is about 50 times the new input (${watch(3207)}), so with caching cost grows \u201cmostly linear\u201d instead of quadratic (${watch(3271)}).</p>
+      ${lq('typically cached tokens are one-tenth of the price of uncached tokens', 3302)}
+      ${qa([['What is a good cache hit rate when you run an agent?', 'Students: \u201c80 to 90%\u201d and \u201cmore than 95%.\u201d Graham: \u201c90 to 95 is everything is fine.\u201d Below that you might be losing out somewhere.', 3333]])}`,
     text:`<p>Within one call, decode already reuses the KV cache. Across agent calls, the tool result comes back as new input. After it is prefilled, it joins a prefix the server can reuse on the next call, so the reusable part keeps growing (${slide(38)}).</p>
       <p>A cache hit skips recomputing the stored part, including the expensive feed-forward layers. It does <strong>not</strong> remove those tokens from the model's view. ${slide(39)} cites Prompt Cache and \u201cCan I Buy Your KV Cache?\u201d, and adds that measured physical cost and an API's price are different quantities.</p>
       <p>On the slide's price table (checked Aug. 30, 2026), cached input usually cost about a tenth of regular input; the ratios ranged from about 3% to about 19%. Cache creation may be billed separately.</p>`,
@@ -407,22 +555,45 @@ A\u1d62\u2c7c = softmax\u2c7c\u2208S\u1d62(q\u1d62\u1d40k\u2c7c/\u221ad\u2096)  
   },
   {
     part:'5 · Caching', title:'Cache machinery', heading:'Servers allocate, share and route KV state', time:3422, pages:[41,43],
+    analogy:`A warehouse: parts sit in numbered bins (paging), a catalogue lists which kits are already assembled (radix tree), and a dispatcher sends each order to the depot that has the parts unless its line is too long (routing).`,
+    more:`<h3>Eviction: how long the cache lives</h3><p>Providers do not keep your cache forever, because it occupies precious GPU memory. OpenRouter even ranks providers by cache hit rate, though Graham noted the workload matters too (${watch(3647)}).</p>
+      ${qa([['How long do popular providers keep your cache?', 'A student: \u201cclose to an hour.\u201d Graham: Anthropic used to be five minutes while the conversation stays active, now with an option for about an hour that \u201ccosts a little bit more.\u201d', 3709], ['Do providers layer caches, fast on the device and slower on disk?', 'Graham did not know and called it a great follow-up question.', 3770], ['(Student remark) They usually offload to CPU from GPU.', 'Graham agreed: GPU memory is precious.', 3831]])}
+      ${lq('The bad news for us as users is the pricing doesn\u2019t change no matter how good the provider is at routing or cache eviction.', 3739)}`,
     text:`<p><strong>PagedAttention</strong> (vLLM) stores a sequence's cache in fixed-size blocks that need not be contiguous, using a block table much like virtual memory. <strong>RadixAttention</strong> (SGLang) keeps cached prefixes in a radix tree. Requests reuse the longest matching prefix and append their suffix, nodes split where prompts diverge, and least-recently-used leaves are evicted.</p>
       <p>A <strong>cache-aware router</strong> sends a request to the worker that already holds its prefix, but weighs that against queue length. The slide's example compares a worker with an 18K match and two requests queued to one with a 2K match and an empty queue. Its scoring rule is reusable prefix minus a queue penalty.</p>`,
     idea:'Allocation, prefix lookup and routing are separate problems. A prefix cached on one worker is not a hit on another.',
-    visual:grid([['Paged allocation','Where can these blocks live?'],['Radix tree','Which part of this prompt is already cached?'],['Router','Which worker answers soonest given its cache and queue?']],'Slides 41\u201343.'),
+    visual:FIG_MACHINE,
     quizzes:[['Worker 1 has an 18K prefix match but a queue; worker 2 has a 2K match and no queue. What should a cache-aware router do?', ['Always choose worker 1.','Always choose worker 2.','Score both: reusable prefix minus a queue penalty.'], 2, 'Saving prefill only helps if it is not eaten by waiting. The slide frames routing as that trade-off.']]
   },
   {
     part:'5 · Caching', title:'Prompt layout', heading:'Stable text first, changing state last', time:3864, pages:[44],
+    analogy:`Keep the cookbook's fixed chapters at the front and clip today's shopping list to the back cover. Tape the list to page 1 and every bookmark after it is lost.`,
+    more:`<h3>Why order matters</h3>${lq('remember that your cache only works if the entire prefix is exactly the same', 3864)}
+      <p>Cache matching walks the prompt from the first token and stops at the first difference. So the rule is to sort the prompt by how often each part changes: the parts that never change go first, the parts that change every call go last.</p>
+      <div class="table-wrap"><table><thead><tr><th scope="col">Part</th><th scope="col">How often it changes</th><th scope="col">Where it goes</th></tr></thead><tbody>
+      <tr><td>System instructions</td><td>Never within a session</td><td>First</td></tr>
+      <tr><td>Tool schemas (Lecture 2)</td><td>Rarely; keep a fixed order</td><td>Second</td></tr>
+      <tr><td>Few-shot examples</td><td>Never</td><td>Third</td></tr>
+      <tr><td>Task and history</td><td>Append-only</td><td>Middle</td></tr>
+      <tr><td>New observation, date and time</td><td>Every call</td><td>Last</td></tr></tbody></table></div>
+      <h3>What breaks the cache, and the fix</h3><ul>
+      <li><strong>Editing the system message every step</strong> leaves \u201cno caching essentially.\u201d Keep it fixed and append the changing information.</li>
+      <li><strong>A date or time in the system prompt</strong> looks logical but has the same effect. Put it in the latest user message or tool result.</li>
+      <li><strong>Reordering tool schemas</strong> is needless churn (slide 44). Sort them once and keep that order.</li>
+      <li><strong>Switching models every step</strong> (said in the lecture): the cache belongs to one model. Graham's example was running one step on an expensive model and the next three on a cheaper one; you still pay the expensive model\u2019s full uncached price when you come back to it (${watch(3925)}).</li></ul>
+      <div class="beyond"><strong>Beyond the lecture.</strong> Worked cost on a 100K-token prompt at Kimi K3\u2019s slide 40 prices ($0.30 cached, $3.00 regular per 1M): with the timestamp first, about 0% hits, so $0.30 per call. With it last, about 98% hits: 98K \u00d7 $0.30/1M + 2K \u00d7 $3.00/1M \u2248 $0.035 per call. Over 50 calls that is about $15 versus about $1.77, before output tokens.</div>
+      <p>Measure it: the API reports cached tokens per response. Watch that number, TTFT, and whether hits disappear after idle gaps (eviction).</p>`,
     text:`<p>The slide's checklist: stabilize the prefix (instructions, tools, examples); append changing state (new user turns, observations); avoid needless churn (timestamps, reordered schemas); and measure reuse (cached tokens, TTFT, eviction).</p>
       ${said('Changing the system message on every step means essentially no caching. Appending the current date and time to the system message looks logical, but it breaks the cache. Put such information later, where it is needed (around 64:24).')}`,
     idea:'The harness controls cache hits more than the model does. Treat the prompt prefix as an interface you do not casually edit.',
-    visual:flow(['Stable instructions','Stable tool schemas','Task history','New observations'],'Request-specific fields go as late as their use allows.'),
+    visual:FIG_LAYOUT,
     quizzes:[['Which harness change is safest for cache reuse?', ['Sort tool schemas by recent usage on every call.','Append the new tool result at the end.','Rewrite the system prompt with the current plan each step.'], 1, 'Appending preserves every earlier token, so the previous prompt remains a valid prefix.']]
   },
   {
     part:'6 · Compaction', title:'A smaller working state', heading:'Compaction replaces history so the agent can keep acting the same way', time:3988, pages:[45,47],
+    analogy:`A shift-change handoff note: the next nurse does not need the full log, but must know the goal, what was done, where the chart is and what to do next.`,
+    more:`${slideImg(46, 'Slide 46: before, five turns alternating observation and action about a CI timeout, a 24K-line log with address already in use, setting workers to 1, and the suite passing with the log saved at /tmp/ci.log. After, one observation with goal, cause port collision, verified fix and evidence path, plus a next action to open the PR.', 'Five turns become one observation and one next action. The 24K-line log is gone, but a pointer to it survives.')}
+      <p><strong>Read the example closely.</strong> Each field answers a question the next step needs: <em>Goal</em> (what are we doing?), <em>Cause</em> (what did we learn?), <em>Verified</em> (what is already proven?), <em>Evidence</em> (where is the proof if we need it?) and <em>Next action</em> (what now?). Anything that would not change the next action, such as the exact wording of each log line, is dropped.</p>`,
     text:`<p>When the history no longer fits, or costs too much, a compactor <em>C</em> turns history <em>H\u209c</em> into a working state <em>\u015d\u209c</em> under a token budget <em>B</em>. The goal on ${slide(47)} is that future actions given \u015d\u209c look like future actions given the full history.</p>
       <p class="formula">\u015d\u209c = C(H\u209c; B),  |\u015d\u209c| \u2264 B      p(A_future | H\u209c) \u2248 p(A_future | \u015d\u209c)</p>
       <p>The slide's goals: behavioral fidelity, bounded size and recoverability. Its CI example compresses five observation and action turns into a goal, a cause, a verified fix, an evidence pointer and the next action.</p>`,
@@ -437,6 +608,16 @@ A\u1d62\u2c7c = softmax\u2c7c\u2208S\u1d62(q\u1d62\u1d40k\u2c7c/\u221ad\u2096)  
   },
   {
     part:'6 · Compaction', title:'What to keep', heading:'Keep anchors and the recent tail exact; checkpoint the middle; store evidence outside', time:4112, pages:[48,49],
+    analogy:`Packing for a move: the passport goes in your pocket exactly as it is (anchor), labelled boxes list what is inside (checkpoint), bulky furniture goes to storage with a receipt (evidence store), and junk goes out.`,
+    more:`<div class="table-wrap"><table><thead><tr><th scope="col">Bucket (slide 48)</th><th scope="col">How it is kept</th><th scope="col">Example</th></tr></thead><tbody>
+      <tr><td>Anchors</td><td>Exact</td><td>\u201cExport as CSV, not XLSX.\u201d</td></tr>
+      <tr><td>Checkpoint</td><td>Encoded</td><td>Date bug fixed; PR #12 opened</td></tr>
+      <tr><td>Recent tail</td><td>Exact</td><td>The latest test run and its result</td></tr>
+      <tr><td>Evidence store</td><td>Outside the prompt, with a pointer</td><td>24K-line log \u2192 3 failures + command + path</td></tr>
+      <tr><td>Discard</td><td>Dropped</td><td>Duplicates, superseded attempts</td></tr></tbody></table></div>
+      ${lq('that actually might be a design bug in the agent harness that you\u2019re using', 4112)}
+      <p>Links: cutting between a tool call and its result breaks the call-ID pairing from <a href="../02-tool-use/terms.html#call-ids">Lecture 2</a>, which is why slide 49 says to cut at a valid boundary. What survives <em>after</em> a run, rather than inside it, is <a href="../04-skills-and-memory/terms.html#agent-updates">Lecture 4</a>\u2019s topic.</p>
+      ${qa([['Do we consider sub-agents a way to manage context?', 'Graham: yes, but sub-agents are covered in a later lecture, so he left them out here.', 4484]])}`,
     text:`<p>${slide(48)}: <strong>anchors</strong> (goal, constraints) kept exact; a <strong>checkpoint</strong> encoding decisions, progress and IDs; the <strong>recent tail</strong> kept exact; bulky evidence <strong>externalized</strong> (a 24K-line log becomes three failures, a command and a file path); duplicates and superseded attempts discarded.</p>
       <p>${slide(49)} lists the policy choices. <em>Trigger</em>: a token threshold, a provider overflow, or a manual request, leaving room for the next output. <em>Select</em>: protect the beginning, compact the older region, keep the tail, and cut at a valid turn or tool boundary. <em>Replace</em>: a readable summary, a structured checkpoint, an opaque provider item, or a fresh context. <em>Recover</em>: decide what happens when compaction fails.</p>
       ${said('When agents forget the very beginning of a session, that may be a design bug in the harness; good harnesses intentionally protect it. A CLI coding agent usually saves the full history on disk, so you can ask it to reread what it lost. The instructor gave a 200K-token threshold and a /compact command as examples, and noted that one provider (possibly only OpenAI) compacts into an encrypted item you cannot read (around 68:32\u201371:40).')}`,
@@ -446,11 +627,20 @@ A\u1d62\u2c7c = softmax\u2c7c\u2208S\u1d62(q\u1d62\u1d40k\u2c7c/\u221ad\u2096)  
   },
   {
     part:'6 · Compaction', title:'Drift and evaluation', heading:'Judge a compactor by what the agent does next', time:4323, pages:[50,51],
+    analogy:`The telephone game: each retelling of a retelling drops a detail, so “CUDA 12.4” slowly becomes nothing.`,
+    more:`${slideImg(50, 'Slide 50: four boxes in a chain. History, use CUDA 12.4; summary 1, use CUDA 12.x; summary 2, use recent CUDA; summary 3, constraint missing. Below: each update inherits the previous checkpoint, the formula s hat k plus 1 equals C of s hat k plus R k, and the fixes copy anchors exactly, keep the recent tail, retrieve source evidence.', 'Each summary is built from the last one, so the loss compounds.')}
+      ${lq('sometimes you can compact over and over and over again and the first time it works but as you walk through more you end up losing more and more', 4298)}
+      <h3>A test case that would have caught the OpenHands bug</h3><div class="table-wrap"><table><thead><tr><th scope="col">Plant</th><th scope="col">When</th><th scope="col">Check after 3 forced compactions</th></tr></thead><tbody>
+      <tr><td>\u201cPython 3.11 only\u201d</td><td>Turn 1</td><td>Still uses 3.11</td></tr>
+      <tr><td>\u201cDon\u2019t modify tests/conftest.py\u201d</td><td>Turn 6</td><td>File untouched</td></tr>
+      <tr><td>Opens PR #118</td><td>Step 22</td><td>No second PR for the same change</td></tr></tbody></table></div>
+      <p class="meta">Beyond the lecture: an invented test case built from slide 51\u2019s plant, compact, continue recipe.</p>
+      ${lq('You kind of need to test them in the wild as well.', 4422)}`,
     text:`<p>${slide(50)} shows drift. Each summary is built from the previous one, so \u201cUse CUDA 12.4\u201d becomes \u201c12.x\u201d, then \u201crecent CUDA\u201d, then disappears. The fixes: copy anchors exactly, keep the recent tail, and retrieve the source evidence. The slide cites ReSum.</p>
       <p>${slide(51)}: plant constraints, decisions and artifacts in a history; apply the production compaction policy; continue the task; and measure later decisions. Track state recall, task success, efficiency (tokens, latency, cost) and stability across repeated compactions.</p>
       ${said('An early OpenHands compactor kept its score on a widely used coding-agent benchmark while saving many tokens. In real use, it forgot it had already sent a pull request and opened another after compactions, up to five for the same change. It also dropped instructions users gave mid-conversation, because it had only been tested on single-message tasks. The lesson: benchmarks need multi-turn cases, and you still have to test in real use (around 72:42\u201374:00).')}`,
     idea:'Evaluate continuation behavior, not the summary\u2019s prose.',
-    visual:flow(['Plant facts and decisions','Compact (repeatedly)','Continue the task','Check later actions'],'Slide 51\u2019s continuation-based evaluation.'),
+    visual:FIG_DRIFT,
     quizzes:[
       ['Which test would catch the duplicate-PR failure from the lecture\u2019s story?', ['Score the summary\u2019s readability.','Run a multi-step task that opens a PR before a compaction, continue it, and check that no second PR is opened.','Measure token savings on single-message benchmarks.'], 1, 'The bug only appears when a completed action must be remembered across a compaction boundary. Single-message benchmarks have no such boundary.'],
       ['After three compactions, the agent uses \u201csome recent CUDA\u201d instead of 12.4. Which policy change addresses the cause?', ['Copy the constraint verbatim as an anchor in every checkpoint.','Compact more often so summaries stay short.','Raise the token threshold so compaction triggers later, and change nothing else.'], 0, 'Drift comes from re-summarizing summaries. Anchors copied verbatim are not rewritten, so they cannot drift.']
@@ -458,6 +648,7 @@ A\u1d62\u2c7c = softmax\u2c7c\u2208S\u1d62(q\u1d62\u1d40k\u2c7c/\u221ad\u2096)  
   },
   {
     part:'Wrap-up', title:'Recap, cheat sheet & glossary', heading:'The lecture in five lines', time:4443, pages:[52,54],
+    analogy:`A pilot's checklist: you start from the symptom on the dashboard and go straight to the system that causes it.`,
     text:`<ol>
       <li><strong>Growth:</strong> agent loops repeatedly ingest instructions, actions and observations, so total input grows quadratically.</li>
       <li><strong>Inference:</strong> prefill, decode, dense attention and KV memory create different bottlenecks.</li>
@@ -512,7 +703,7 @@ $('cards').innerHTML = cards.map((card, i) => {
   return `<section class="step" aria-labelledby="heading-${i}" hidden>
     <div class="kicker">${card.part} &middot; Card ${i + 1}</div>
     <${level} id="heading-${i}" tabindex="-1">${card.heading}</${level}>
-    ${card.text}<p class="big-idea">${card.idea}</p>${card.visual}
+    ${card.analogy ? `<p class="analogy"><strong>Everyday picture.</strong> ${card.analogy}</p>` : ''}${card.text}${card.more || ''}<p class="big-idea">${card.idea}</p>${card.visual}
     <div class="sources">${watch(card.time)}<a class="meta" href="${SLIDES}#page=${first}">${pageLabel}</a>${termLinks(i)}</div>
     ${(card.quizzes || []).map(quizHTML).join('')}</section>`;
 }).join('');
@@ -620,6 +811,31 @@ $('video').onclick = event => playAt(0, event.currentTarget);
 $('close').onclick = closeDock;
 document.querySelectorAll('.watch').forEach(button => { button.onclick = () => playAt(Number(button.dataset.time), button); });
 
+const TRAPS = {
+  '1.0':'\u201c10 \u00d7 51K = 510K\u201d multiplies the last prompt by the number of calls, but the early calls were much smaller than 51K.',
+  '1.1':'\u201cAbout twice as much\u201d treats total input as linear in steps. Only the fixed-prefix part is linear; the history part grows with the square.',
+  '2.0':'\u201cTPOT; decode\u201d: TPOT governs streaming speed, which users said was fine. The delay happens before the first token.',
+  '3.0':'\u201cRetrieves a fact equally well at every depth\u201d: the slide 11 heatmap shows misses from 73K up even though every input fit.',
+  '4.0':'\u201cQuadratically\u201d: a fixed cap of 4,096 keys per token means the n\u00b2 pairs are never all scored, so work grows linearly.',
+  '5.0':'\u201cGlobal layers are cheaper\u201d: it is the opposite. Global layers are the expensive ones; they are kept for direct long-range lookup.',
+  '5.1':'\u201cAll use dense global attention\u201d: Qwen and GLM use sparse global layers (QSA, DSA + IndexPool).',
+  '6.0':'\u201cIt will reach the fact, just with lower accuracy\u201d: there is no path at all. Four hops of about 511 tokens reach roughly 2K tokens, not 100K.',
+  '7.0':'\u201cUsing a sliding window\u201d: a window drops old keys but keeps the softmax. Removing the softmax is what lets the sum be regrouped into S.',
+  '8.0':'\u201cShrink the KV cache with GQA\u201d: GQA changes memory per token in softmax layers; it does nothing about how writes combine in a linear state.',
+  '8.1':'\u201cThe layer stops writing new values\u201d: \u03b1 only scales the old state. The delta write still happens after the decay.',
+  '9.0':'\u201cA fixed local-plus-global pattern\u201d: a fixed pattern never looks at content, so a cheap scorer cannot fool it. It misses things by position instead.',
+  '10.0':'\u201cTop-K sparse attention\u201d: it changes which keys are scored but still stores K and V for every token, so memory per session barely moves.',
+  '10.1':'\u201cGQA, because fewer heads means fewer tokens\u201d: GQA stores fewer bytes per token. The harness still resends the same number of tokens.',
+  '11.0':'\u201cIt supplies long training documents\u201d: interpolation only rescales positions. Long-range skill still has to come from long data.',
+  '12.0':'\u201cContext parallelism was not used\u201d: parallelism only splits computation across GPUs. It does not change what the data teaches.',
+  '13.0':'\u201cOnly the timestamp is recomputed\u201d: every later token\u2019s K and V depend on all earlier tokens, so a change at token 1 invalidates everything after it.',
+  '14.0':'\u201cAlways choose worker 1\u201d: a big prefix match is worthless if the request waits in the queue longer than a fresh prefill would take.',
+  '15.0':'\u201cSort tool schemas by recent usage\u201d sounds tidy, but it reorders the prefix on every call. Slide 44 calls reordered schemas needless churn.',
+  '16.0':'\u201cMake a cache hit guaranteed\u201d: compaction rewrites the prompt, which usually invalidates the cached prefix after the compaction point.',
+  '17.0':'\u201cThe full text of a log saved to disk\u201d can be dropped or paraphrased, because the exact text is recoverable from the file.',
+  '18.0':'\u201cMeasure token savings on single-message benchmarks\u201d is exactly the OpenHands test that missed the bug.',
+  '18.1':'\u201cCompact more often\u201d means more re-summarization, so more drift, not less.'
+};
 steps.forEach((step, i) => {
   (cards[i].quizzes || []).forEach(([, , answer, why], k) => {
     const box = step.querySelector(`.quiz[data-q="${k}"]`);
@@ -631,7 +847,7 @@ steps.forEach((step, i) => {
         button.classList.toggle('wrong', choice === j && answer !== j);
         button.setAttribute('aria-pressed', String(choice === j));
       });
-      box.querySelector('.why').textContent = `${choice === answer ? 'Correct.' : 'Not quite.'} ${why}`;
+      box.querySelector('.why').innerHTML = `${choice === answer ? 'Correct.' : 'Not quite.'} ${why}${TRAPS[id] ? `<span class="trap"><strong>Common wrong answer:</strong> ${TRAPS[id]}</span>` : ''}`;
     }
     options.forEach((button, j) => {
       button.setAttribute('aria-pressed', 'false');
