@@ -11,6 +11,7 @@ Start at the [study dashboard](https://srinugsr2020.github.io/cmu-11-768-ai-agen
 | 1 | Course Overview: What Is an Agent? | [Open notes](https://srinugsr2020.github.io/cmu-11-768-ai-agents/01-what-is-an-agent/) · [term guide](https://srinugsr2020.github.io/cmu-11-768-ai-agents/01-what-is-an-agent/terms.html) · [review](lectures/01-what-is-an-agent/review.md) | [YouTube](https://www.youtube.com/watch?v=UwfjzyLnvMg) |
 | 2 | Agent Capabilities 1: Tool Use | [Open notes](https://srinugsr2020.github.io/cmu-11-768-ai-agents/02-tool-use/) · [term guide](https://srinugsr2020.github.io/cmu-11-768-ai-agents/02-tool-use/terms.html) | [YouTube](https://www.youtube.com/watch?v=jXChFB4JSyw) |
 | 3 | Agent Capabilities 2: Context Management for Long-Context Agents | [Open notes](https://srinugsr2020.github.io/cmu-11-768-ai-agents/03-long-context/) · [term guide](https://srinugsr2020.github.io/cmu-11-768-ai-agents/03-long-context/terms.html) | [YouTube](https://www.youtube.com/watch?v=AiwCCvFW1uE) |
+| 4 | Agent Capabilities 3: Skills and Memory | [Open notes](https://srinugsr2020.github.io/cmu-11-768-ai-agents/04-skills-and-memory/) · [term guide](https://srinugsr2020.github.io/cmu-11-768-ai-agents/04-skills-and-memory/terms.html) | [YouTube](https://www.youtube.com/watch?v=6zigF2a-2Pw) |
 
 The notes are published to GitHub Pages, where the ▶ timestamp buttons play inline. Opened from disk, they open YouTube in a new tab instead.
 

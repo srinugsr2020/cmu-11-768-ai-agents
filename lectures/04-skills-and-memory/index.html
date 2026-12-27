@@ -1,0 +1,556 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lecture 4: Skills and Memory | CMU 11-768</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --red:#a7142c; --red-soft:#fdecef; --ink:#161b22; --muted:#57606a; --line:#bdc6d0;
+  --bg:#f6f7f9; --card:#fff; --blue:#075ab8; --blue-soft:#ddf4ff; --green:#176b32; --green-soft:#dafbe1;
+  --purple:#6840ab; --hover:#eef1f4;
+}
+@media (prefers-color-scheme:dark) {
+  :root {
+    --red:#ff9ca9; --red-soft:#421c27; --ink:#eef2f6; --muted:#b4bfcb; --line:#526070;
+    --bg:#10151b; --card:#1b222b; --blue:#90c7ff; --blue-soft:#183349; --green:#8fe5a6; --green-soft:#173c27;
+    --purple:#d8b9ff; --hover:#29333f;
+  }
+}
+* { box-sizing:border-box }
+body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.55 system-ui,sans-serif }
+a { color:var(--blue) }
+button { font:inherit; color:inherit; cursor:pointer }
+button:disabled { opacity:.45; cursor:default }
+:focus-visible { outline:3px solid var(--blue); outline-offset:3px }
+.top { position:sticky; top:0; z-index:20; background:var(--card); border-bottom:1px solid var(--line) }
+.topin { max-width:1180px; margin:auto; padding:10px 20px; display:flex; flex-wrap:wrap; align-items:center; gap:10px 16px }
+.brand { font-weight:700; white-space:nowrap }
+.brand span, .kicker { color:var(--red) }
+.progress { flex:1; min-width:40px; height:8px; background:var(--hover); border-radius:99px; overflow:hidden }
+#bar { height:100%; transform:scaleX(0); transform-origin:left; background:var(--red); transition:transform .3s }
+#count { color:var(--muted); font-size:13px; white-space:nowrap }
+.layout { max-width:1180px; margin:auto; padding:20px; display:grid; grid-template-columns:245px minmax(0,1fr); gap:24px }
+nav.toc { position:sticky; top:70px; align-self:start; max-height:calc(100vh - 90px); overflow:auto; padding:4px }
+.part, .kicker { font-weight:700; font-size:12px; letter-spacing:.07em; text-transform:uppercase }
+.part { color:var(--muted); margin:12px 0 2px }
+nav.toc button { display:flex; gap:8px; align-items:start; width:100%; text-align:left; border:0; background:none; padding:6px 8px; border-radius:8px; font-size:14px }
+nav.toc button:hover { background:var(--hover) }
+nav.toc button.on { background:var(--red-soft); color:var(--red); font-weight:700 }
+.dot { flex:none; width:21px; height:21px; border-radius:50%; border:1px solid var(--line); display:grid; place-items:center; font-size:11px }
+.done .dot { background:var(--green-soft); color:var(--green); border-color:var(--green) }
+.step { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:28px 32px; box-shadow:0 1px 3px #0001; animation:fade .25s }
+@keyframes fade { from { opacity:0; transform:translateY(4px) } }
+h1, h2 { line-height:1.2; margin:6px 0 12px }
+h1 { font-size:clamp(1.7rem,4vw,2.25rem) }
+h2 { font-size:1.55rem }
+h3 { font-size:1rem; margin:0 0 8px }
+p { margin:0 0 12px }
+.meta, figcaption, .example { color:var(--muted); font-size:.88rem }
+.big-idea, .visual { border:1px solid var(--line); border-radius:12px; padding:12px 16px; margin:16px 0 }
+.big-idea { background:var(--red-soft) }
+.visual { background:var(--bg) }
+.flow { display:flex; align-items:center; flex-wrap:wrap; gap:6px 10px; margin:0 }
+.flow b, .pill { padding:4px 9px; background:var(--blue-soft); border-radius:7px }
+figcaption { margin-top:8px }
+.grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr)); gap:8px }
+.grid div { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:8px 10px }
+.grid strong { display:block }
+.nav { display:flex; justify-content:space-between; gap:12px; margin-top:18px }
+.btn, .watch, .opt { display:inline-block; border:1px solid var(--line); background:var(--card); color:var(--ink); padding:7px 12px; border-radius:9px; text-decoration:none }
+.btn:hover:not(:disabled), .watch:hover, .opt:hover { border-color:var(--red) }
+.primary, .btn[aria-pressed=true] { background:var(--red-soft); color:var(--red); border-color:var(--red); font-weight:700 }
+.watch { border-radius:99px; font-size:.88rem }
+.sources { display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px }
+.quiz { border:2px dashed var(--line); border-radius:14px; margin-top:20px; padding:14px 16px }
+.quiz .kicker { color:var(--purple) }
+.q { font-weight:700; margin-bottom:6px }
+.opt { display:block; width:100%; text-align:left; margin:6px 0 }
+.right, .sorter .ok { background:var(--green-soft); border-color:var(--green) }
+.wrong, .sorter .bad { background:var(--red-soft); border-color:var(--red) }
+.why:not(:empty) { background:var(--hover); margin:8px 0 0; padding:8px 12px; border-radius:8px }
+.choices { display:flex; flex-wrap:wrap; align-items:center; gap:6px }
+.choices .btn { font-size:.88rem }
+.sorter fieldset { min-width:0; border:1px solid var(--line); border-radius:8px; margin:8px 0; padding:6px 10px }
+.sorter legend { font-weight:600 }
+.sorter p { margin:6px 0 0 }
+.sorter p:empty { margin:0 }
+table { border-collapse:collapse; width:100%; font-size:.9rem }
+dt { font-weight:700 }
+dd { margin:0 0 .45rem }
+textarea { display:block; width:100%; min-height:96px; padding:10px; border:1px solid var(--line); border-radius:8px; font:inherit }
+#dock { position:fixed; right:18px; bottom:18px; width:min(400px,calc(100% - 36px)); background:#000; border-radius:14px; overflow:hidden; box-shadow:0 10px 30px #0005; z-index:50 }
+#dock .bar { display:flex; justify-content:space-between; gap:8px; align-items:center; background:#161b22; color:#fff; font-size:.85rem; padding:6px 10px }
+#dock a { color:#9ecbff }
+#dock button { background:none; border:1px solid #8994a0; border-radius:6px; padding:2px 7px }
+#dock iframe { display:block; width:100%; aspect-ratio:16/9; border:0 }
+.compact-toc { display:none }
+details.refs summary { cursor:pointer; font-weight:600 }
+details.refs ul { columns:2 16rem; margin:8px 0 }
+@media (max-width:780px) {
+  .layout { display:block; padding:14px }
+  nav.toc { position:static; max-height:15rem; margin:6px 0 12px }
+  .compact-toc { display:block; margin:0 0 8px; font:inherit; max-width:100% }
+  .layout:not(.show-toc) nav.toc { display:none }
+  .step { padding:18px }
+}
+@media (max-width:480px) { .topin { padding:8px 14px; gap:8px }.top .btn { font-size:.8rem } }
+@media (prefers-reduced-motion:reduce) { *, *::before, *::after { animation:none !important; transition:none !important } }
+.lecture-note { border:1px solid var(--line); background:var(--blue-soft); padding:8px 12px; border-radius:8px; margin:12px 0 }
+.lecture-note > strong:first-child { color:var(--blue) }
+.ctrl-label { font-weight:600; font-size:.88rem; margin-right:4px }
+details.refs summary { cursor:pointer; font-weight:600 }
+details.refs ul { columns:2 16rem; margin:8px 0 }
+.comparison { display:grid; gap:6px; margin:12px 0 }
+.comparison .measure { display:grid; grid-template-columns:minmax(5.5rem,1fr) minmax(3.5rem,2fr) 3.5rem; align-items:center; gap:8px }
+.comparison meter { width:100% }
+.lesson-ledger { display:flex; flex-wrap:wrap; gap:8px; margin:14px 0 }
+.lesson-ledger span { background:var(--hover); border:1px solid var(--line); padding:.25rem .55rem; border-radius:6px }
+.checks { padding-left:1.25rem }
+.checks li { margin-bottom:.4rem }
+</style>
+</head>
+<body>
+<header class="top"><div class="topin">
+  <div class="brand"><span>11-768</span> &middot; Lecture 4</div>
+  <div class="progress" id="progress" role="progressbar" aria-label="Cards visited" aria-valuemin="0"><div id="bar"></div></div>
+  <span id="count"></span>
+  <a class="btn" href="../index.html">All lectures</a>
+  <button class="btn" id="video" type="button">Video</button>
+</div></header>
+<div class="layout">
+  <button class="btn compact-toc" id="toc-toggle" type="button" aria-expanded="false" aria-controls="toc">Contents</button>
+  <nav class="toc" id="toc" aria-label="Study guide contents"></nav>
+  <main>
+    <noscript><p>Turn on JavaScript to use this guide, or open the <a href="https://www.cmu-agents.com/slides/lecture-04-memory-and-skills.pdf">slides</a> and <a href="https://www.youtube.com/watch?v=6zigF2a-2Pw">recording</a>.</p></noscript>
+    <div id="cards"></div>
+    <div class="nav"><button class="btn" id="prev" type="button">&larr; Back</button><button class="btn primary" id="next" type="button">Next &rarr;</button></div>
+  </main>
+</div>
+<aside id="dock" aria-label="Lecture video" hidden>
+  <div class="bar"><span id="docklbl"></span><a id="ytlink" target="_blank" rel="noopener noreferrer">Open on YouTube &#8599;</a><button id="close" type="button" aria-label="Close video">Close</button></div>
+  <iframe id="yt" title="Lecture 4 recording" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+</aside>
+<script>
+const VID = '6zigF2a-2Pw';
+const SLIDES = 'https://www.cmu-agents.com/slides/lecture-04-memory-and-skills.pdf';
+const KEY = 'cmu11768-l4';
+const $ = id => document.getElementById(id);
+const fmt = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+const watch = s => `<button class="watch" type="button" data-time="${s}">&#9654; Watch ${fmt(s)}</button>`;
+const flow = (items, caption) => `<figure class="visual"><p class="flow">${items.map(text => `<b>${text}</b>`).join('<span aria-hidden="true">&rarr;</span>')}</p><figcaption>${caption}</figcaption></figure>`;
+const grid = (items, caption) => `<figure class="visual"><div class="grid">${items.map(([title, text]) => `<div><strong>${title}</strong>${text}</div>`).join('')}</div><figcaption>${caption}</figcaption></figure>`;
+const said = html => `<div class="lecture-note"><strong>Said in the lecture, not on the slides.</strong> ${html}</div>`;
+const choiceRow = (label, attr, values) => `<div class="choices"><span class="ctrl-label">${label}</span>${values.map(([v, text]) => `<button class="btn" type="button" ${attr}="${v}" aria-pressed="false">${text}</button>`).join('')}</div>`;
+
+const q = (question, choices, right, why) => [question, choices, right, why];
+const widget = (title, controls, body, caption) => `<figure class="visual"><h3>${title}</h3>${controls}${body}<figcaption><strong>Look for:</strong> ${caption}</figcaption></figure>`;
+const feedback = id => `<p id="${id}" role="status"></p>`;
+const READINGS = [
+  ['OpenHands: How to Create Effective Agent Skills', 'https://www.openhands.dev/blog/20260227-creating-effective-agent-skills'],
+  ['SkillsBench', 'https://arxiv.org/abs/2602.12670'],
+  ['MemGPT', 'https://arxiv.org/abs/2310.08560'],
+  ['Agent Workflow Memory (AWM)', 'https://arxiv.org/abs/2409.07429'],
+  ['Agent Skill Induction (ASI)', 'https://arxiv.org/abs/2504.06821'],
+  ['ReasoningBank', 'https://arxiv.org/abs/2509.25140']
+];
+const REFERENCES = [
+  ['Hermes skill index', 'https://github.com/NousResearch/hermes-agent/blob/main/agent/prompt_builder.py'],
+  ['Hermes skill loader', 'https://github.com/NousResearch/hermes-agent/blob/main/tools/skills_tool.py'],
+  ['Mem0', 'https://arxiv.org/abs/2504.19413'],
+  ['Reflexion', 'https://arxiv.org/abs/2303.11366'],
+  ['ExpeL', 'https://arxiv.org/abs/2308.10144'],
+  ['Synapse', 'https://arxiv.org/abs/2306.07863'],
+  ['SkillWeaver', 'https://arxiv.org/abs/2504.07079'],
+  ['PolySkill', 'https://arxiv.org/abs/2510.15863'],
+  ['TroVE', 'https://arxiv.org/abs/2401.12869'],
+  ['SAGE', 'https://aclanthology.org/2026.acl-long.69/'],
+  ['AgeMem', 'https://aclanthology.org/2026.acl-long.981/']
+];
+const referenceList = items => items.map(([label, url]) => `<li><a href="${url}">${label}</a></li>`).join('');
+const cards = [
+  {part:'Start', title:'What survives the run?', heading:'Agent Capabilities 3: Skills and Memory', pages:[1,2], time:18, cues:[120],
+    text:`<p class="lede">Your agent learned how to search a shop while adding headphones to a wish list. On the next task it needs keyboard prices. Which part of the first run could save work on the second?</p>
+      <p class="meta">CMU 11-768 · Lecture 4 · 75-minute recording</p>
+      <ul><li>Choose what to keep after a run.</li><li>Compare a text workflow with an executable skill.</li><li>Evaluate reuse and decide when to repair or retire a skill.</li></ul>`,
+    idea:'Keep the shared search, and let each task decide what happens after it.',
+    visual:grid([['Search → headphones','Open a result and add it to the wish list.'],['Search → keyboards','Read the prices and report a range.']], 'The same search has two different finishes (slide 2).')},
+  {part:'Foundations', title:'Where change lives', heading:'Change the context, save an artifact, or train the model', pages:[3], time:280,
+    text:`<p>Last lecture followed the history visible to the model. This one moves knowledge outside that history into artifacts that can be selected, read and edited. Training changes the weights instead.</p>`,
+    idea:'Decide how the change should persist before deciding what to store.',
+    visual:grid([['Context','Detailed working state; takes space and may contain noise.'],['Artifact','Inspectable and editable; someone has to select and maintain it.'],['Weights','Can change broad behavior; harder to inspect or edit one rule.']], 'Compare how a correction would reach a later run.'),
+    quizzes:[q('Where can an agent carry a change?', ['Context, artifacts, or weights', 'Memory only', 'The context window or nothing'], 0, 'Each place gives you a different update and reuse mechanism.')]},
+  {part:'Foundations', title:'Episode, fact, or skill?', heading:'An episode, a fact, and a skill answer different questions', pages:[4,5], time:559, cues:[704,522],
+    text:`<p>An episode records actions and observations. A fact states something about the world. A skill tells an agent how to act again. In the lecture’s terminology, a skill induced from interaction is both a memory and a skill.</p>
+      ${said('A student described turning a familiar issue-triage routine into guidance for other agents and said it worked well for them. That was a student’s experience, not a measured result.')}`,
+    idea:'Where an artifact came from and how you use it are separate questions.',
+    visual:widget('Sort what you would keep', '', '<div id="sort-artifact" class="sorter"></div>', 'The fact and routine leave out the details you would need to replay the exact episode.'),
+    quizzes:[q('Why can a human-authored release checklist sit outside the memory circle?', ['It describes no action', 'It did not come from the agent’s own interaction', 'It is code'], 1, 'It is reusable, so it is a skill. Its origin makes it different from a memory in the slide’s diagram.')]},
+  {part:'Authored skills', title:'Package a recurring policy', heading:'Write the policy once, where the agent can find it', pages:[6,9], time:774,
+    text:`<p>A person can package a known review policy as a skill instead of repeating it in each pull-request conversation. The lecture’s package puts metadata and instructions in <code>SKILL.md</code> and leaves room for scripts, references, or assets.</p>`,
+    idea:'A known policy can be authored; a recurring procedure can also be discovered from experience.',
+    visual:grid([['Metadata','Name and a description that identifies when the skill applies.'],['Markdown body','The scope and steps the agent should follow.'],['Optional files','A checker, a longer reference, or a template.']], 'The index tells the agent when to open the package, not how to perform every step.')},
+  {part:'Authored skills', title:'Load in layers', heading:'Load the next layer only when it helps', pages:[9,11], time:1064, cues:[1478,1161],
+    text:`<p>In the Hermes example, the index appears first. The agent asks for the body when it needs the skill. After that it can read a reference or execute a script; execution yields output without necessarily showing the source.</p>
+      ${said('The instructor restated a student’s question about whether a long skills index hurts even if entries are short. The example is a reason to measure index size and relevance, not a universal limit.')}`,
+    idea:'Track exactly what reaches the model at each step.',
+    visual:widget('Context ledger: a toy report checker', choiceRow('Action', 'data-ledger', [['index','Start with index'],['body','Load body'],['run','Run checker'],['read','Read reference']]), '<div class="lesson-ledger" id="ledger-items" aria-label="Visible prompt items"></div>' + feedback('ledger-result'), 'Running the checker adds output; reading a reference adds instructions.'),
+    quizzes:[q('What appears first in the lecture’s three-layer package?', ['All scripts', 'The full Markdown instructions', 'Names and descriptions'], 2, 'The harness can expose a small index before the agent requests a body or resource.')]},
+  {part:'Authored skills', title:'Measure gains and regressions', heading:'An average gain can hide a skill that hurts', pages:[12,15], time:1599, cues:[1700,1776,1847],
+    text:`<p>SkillsBench compares no skills with curated skills on 87 tasks across eight domains and 18 model–harness configurations. Slide 13 reports larger gains for more focused bundles and harm on 13 tasks. Bundle size and task difficulty may be related; the grouping alone does not isolate the effect of removing a skill.</p>
+      <p>Once a skill ships, watch its outcomes. In the OpenHands example, accepted review comments help surface recurring problems to address in <code>SKILL.md</code>. This signal cannot tell you which issues went unmentioned.</p>`,
+    idea:'Check the same tasks with and without the skill, then inspect the regressions.',
+    visual:grid([['33.9% without skills','Average pass rate in the comparison.'],['50.5% with curated skills','A difference of 16.6 percentage points.'],['13 of 87 tasks','Skills hurt in the slide’s task-level comparison.']], 'The change in average pass rate does not describe every task.'),
+    quizzes:[q('Which comparison tests whether a report skill helps?', ['Compare different tasks chosen by each agent', 'Hold task, harness and verifier fixed; inspect both the mean and regressions', 'Compare how many skills each agent installed'], 1, 'A matched test isolates the skill condition better and exposes losses that a positive aggregate can hide.')]},
+  {part:'Memory', title:'Retrieve and update facts', heading:'A saved record still has to reach the next turn', pages:[16,18], time:1946, cues:[1971,2079,2106],
+    text:`<p>MemGPT uses calls to move selected evidence into working context. A retrieval result can be stale even if the search works. Mem0 extracts candidate facts and compares them with related records before choosing what to do.</p>`,
+    idea:'Debug storage, selection, and freshness separately.',
+    visual:grid([['ADD','No matching fact is stored.'],['UPDATE','An existing fact changed.'],['DELETE','New information negates the stored fact.'],['NOOP','The candidate is already known or irrelevant.']], 'Match the subject and time scope before treating one statement as a correction.'),
+    quizzes:[q('“I work for Y now” follows a record of the current employer X. What changes?', ['Update the current employer; preserve distinct history if it matters', 'Append a second current employer without checking', 'Delete all records about X'], 0, 'The current field changes, but a distinct record about prior employment can still be true.')]},
+  {part:'Memory', title:'Retry lesson or retrieved episode', heading:'A retry needs different evidence from a new task', pages:[19,20], time:2348, cues:[2483],
+    text:`<p>Reflexion turns an evaluated attempt into feedback for another try at the same task. In the lecture example, the first answer names one battle even though the request calls for a series. Similar-trajectory conditioning instead retrieves previous runs to guide a new task.</p>`,
+    idea:'Save the mistake if that explains what to change. Save the trace if the next agent needs to see what was done.',
+    visual:grid([['Reflexion','Attempt → evaluate → generate lesson → retry.'],['Similar-trajectory conditioning','New task → retrieve a related prior run → include it as an example.']], 'Ask how much of the old task the agent needs to see.'),
+    quizzes:[q('Why aren’t the reflection and trace interchangeable?', ['A reflection retains the exact sequence', 'They cost precisely the same', 'A reflection abstracts feedback; a trace preserves specific behavior'], 2, 'One can guide a correction and the other can supply observations and actions as examples.')]},
+  {part:'Induction', title:'Find a reusable subroutine', heading:'Learn the shared steps and test them on later tasks', pages:[21,25], time:2662, cues:[2908,3033],
+    text:`<p>Extract the common search action, parameterize the query, and leave the finish to each task. In the online setting shown here, a judged run can change the library before the next task. A cumulative success rate counts all tasks seen so far; it does not tell you which tasks used a skill.</p>`,
+    idea:'A successful current run can supply an artifact. A later run tells you whether it was used.',
+    visual:flow(['Judge and admit','Retrieve and act','Inspect the outcome','Repair or retire'], 'Learning, using, and maintaining the skill are independent chances to get it wrong.'),
+    quizzes:[q('What comes after learning a skill in the slide’s lifecycle?', ['Use it on a later task, then maintain it using outcomes', 'Discard the task outcome', 'Update the model weights before retrieval'], 0, 'The library affects later action, whose outcomes inform repair and retirement.')]},
+  {part:'Induction', title:'AWM: extract a text workflow', heading:'Keep the procedure, not yesterday’s answer', pages:[26,28], time:3092, cues:[3263],
+    text:`<p>Agent Workflow Memory takes task instructions and actions and induces a workflow with variable inputs. The reviews example starts with a query for <code>satisfied</code> and a particular answer. The reusable part is how to search, not the old count.</p>
+      <p>Read <a href="${SLIDES}#page=27">slide 27</a> for the induction prompt the lecturer skipped: extract non-overlapping routines of at least two steps and name the variables. <a href="${SLIDES}#page=28">Slide 28</a> illustrates compounding on a fixed sequence of map tasks: follow the widening gap in cumulative success rather than treating any one point as a separate task’s score.</p>`,
+    idea:'An example action can guide the next model without becoming a tool call it can execute as a unit.',
+    visual:flow(['Successful review search','Replace literal term with {term}','Retain search steps','Read the new result'], 'The workflow preserves where to look and leaves the answer for the current run.'),
+    quizzes:[q('What should a workflow keep from the request to count reviews mentioning “satisfied”?', ['The old result, “2”', 'The search steps with a variable for the term', 'Only the old query string'], 1, 'A new term should give a new result. The stored artifact explains how to find it.')]},
+  {part:'Representation', title:'ASI: test the executable skill', heading:'Test the tool and prove the replay used it', pages:[29,31], time:3326, cues:[3456,3564],
+    text:`<p>Induced code can compose low-level actions into callable tools. In the reviews example, ASI’s admission test uses the proposed functions and checks the final state. SkillWeaver illustrates practicing and revising candidates; a linter can find an unused parameter, but it cannot establish task success.</p>`,
+    idea:'A passing replay does not validate a tool that never ran.',
+    visual:widget('One reviews trace, two representations', choiceRow('Representation', 'data-representation', [['text','Text workflow'],['code','Code skill']]) +
+      choiceRow('Toy review term', 'data-review-query', [['satisfied','satisfied'],['delivery','delivery']]) +
+      choiceRow('Toy environment', 'data-review-site', [['original','Original controls'],['changed','Renamed control']]),
+      '<div id="review-steps" class="lesson-ledger"></div>' + feedback('review-result'), 'Text leaves control selection to the model; a code call executes its implementation. This toy replay is not a generalization test.'),
+    quizzes:[q('The replay returns the right result, but logs show it bypassed the new tool. Admit it?', ['Yes, the final answer was right', 'No, test actual use as well as the final state', 'Yes, lint had no warnings'], 1, 'Validate the candidate itself by recording use and checking behavior on the fixture.')]},
+  {part:'Representation', title:'Compression and portability', heading:'Fewer model steps can come at the cost of portability', pages:[32,36], time:3672, cues:[3810,3870],
+    text:`<p>Slide 32 shows one shopping example: the no-memory run hits the 50-step cap and the code-skill run takes four steps. Slide 33 separately measures checkpoints reached and steps per task across five WebArena sites. Neither measure is wall time.</p>
+      ${said('The spoken walkthrough counts three steps for the address example at <a href="https://www.youtube.com/watch?v=6zigF2a-2Pw&amp;t=3719s">61:59</a>. Slide 32 labels the code-skill run as four.')}
+      <p>A dropdown-based sort does not carry over unchanged to a site with a sidebar. PolySkill keeps the composition behind a shared interface and gives each site its own implementation.</p>`,
+    idea:'Measure what the tool saves, then ask which assumptions tie it to its environment.',
+    visual:grid([['Retrieved episode','Detailed actions and observations, costly to transfer in full.'],['Text skill','Can adapt to the page; the model still issues actions.'],['Code skill','One call can replace several model steps; a changed control may break the implementation.']], 'The representation changes how much behavior the artifact fixes in advance.'),
+    quizzes:[q('Why can one skill call reduce agent steps without reducing primitive actions?', ['Its implementation can perform the same primitives inside the tool', 'Primitive actions stop happening', 'The number of model steps is the same as elapsed time'], 0, 'One high-level model decision can still lead to several underlying actions.'),
+      q('The same price sort moved from a dropdown to a sidebar. What changes if its semantics did not?', ['The meaning of price', 'The site-specific primitive behind the shared interface', 'Every shared workflow'], 1, 'Keep the contract, but adapt the site-specific way of invoking it.')]},
+  {part:'Lifecycle', title:'Learn from failure', heading:'Distill a rule instead of copying the failed run', pages:[37,40], time:3982, cues:[4072,4130],
+    text:`<p>The failed search on slide 38 yields 5,578 results and pages until it hits the step limit. ReasoningBank distills strategies such as tightening the query or applying category filters first.</p>
+      <p>Slide 40 tests judge accuracy by flipping gold labels with fixed probabilities. That lets you compare levels of random error; it does not reproduce every systematic error a real judge makes.</p>`,
+    idea:'The label tells you whether to learn from a success or a failure. The representation determines what lesson the agent sees.',
+    visual:widget('What does adding failed runs change?', choiceRow('Memory source', 'data-failure', [['success','Success only'],['failure','With failures']]), '<div id="failure-bars" class="comparison"></div>' + feedback('failure-result'), 'Slide 39: WebArena shopping, <code>Gemini-2.5-flash</code>. The bars start at zero; no memory scores 39.0%.'),
+    quizzes:[q('Which memory is useful when a broad search keeps hitting the page limit?', ['Continue clicking next page', 'Store the entire failed sequence as the default procedure', 'When the result set is huge, narrow the query or filter before paging'], 2, 'A conditional lesson preserves the failure signal and suggests a different action.')]},
+  {part:'Lifecycle', title:'Retrieve less or prune?', heading:'What you keep and what you show are separate decisions', pages:[41,42], time:4225, cues:[4315],
+    text:`<p>Extra retrieved experiences can distract the model or simply be irrelevant. Try changing retrieval breadth before deleting entries. TroVE’s example drops functions used fewer than <code>½·log₁₀(n)</code> times after <code>n</code> examples.</p>`,
+    idea:'Retire stale knowledge with evidence, not just because it was a poor match for one request.',
+    visual:grid([['Retrieve','Which part of the library is relevant right now?'],['Consolidate','Which items should the library retain, repair, or drop?'],['Beyond the lecture: apply TroVE’s cutoff','At 10,000 examples, one use is below the cutoff of two; two uses are not.']], 'Narrowing the prompt leaves an uncommon but valuable skill available for the task where it matters.'),
+    quizzes:[q('Performance drops when you move from top-2 to top-8 retrieval. What should you try first?', ['Delete six entries from every query', 'Compare retrieval breadth with the library held fixed', 'Increase both the library and retrieval breadth together'], 1, 'This separates the effect of showing more entries from the value of keeping them.')]},
+  {part:'Lifecycle', title:'Credit later reuse', heading:'Reward reuse where you can observe it', pages:[43], time:4361, cues:[4452,4484],
+    text:`<p>SAGE puts two related tasks in one rollout; AgeMem uses a longer trajectory. Slide 43 compares first-task outcome credit with credit that also depends on a later success and reuse. The reported AppWorld test-normal scenario completion scores are 55.4, 56.6, and 60.7 for outcome only, both tasks succeed, and successful skill reuse, respectively, with Qwen2.5-32B.</p>
+      ${said('A penalty for library size was suggested as an extension, not reported as part of that comparison.')}`,
+    idea:'Completion of task one cannot tell you whether its saved skill helps task two.',
+    visual:widget('A skill’s second chance (toy rollout)', '<div id="lifecycle-controls" class="choices"></div>', '<ul id="lifecycle-path" class="checks" aria-label="Decisions and outcomes"></ul>' + feedback('lifecycle-result'), 'At each step, decide using only evidence the run has supplied so far.'),
+    quizzes:[q('Why is the first-task reward inadequate for induction?', ['Retrieval happens before the first task', 'It cannot observe whether later tasks reuse what was saved', 'Both tasks always share the same answer'], 1, 'Reuse is a later event. Compare outcomes with and without the artifact to assess whether it actually helps.')]},
+  {part:'Wrap-up', title:'What should persist?', heading:'Decide what to keep and who owns it', pages:[44,46], time:4502,
+    text:`<p>Use the slide discussion as a design review. Known policy and high-stakes admission benefit from an accountable human. If results are cheap to verify and the decision repeats, the agent can collect evidence and propose changes.</p>`,
+    idea:'Name the artifact, its next use, the admission test, and the owner before automating the memory loop.',
+    visual:`${grid([['Need the exact sequence?','Retain an episode.'],['Need the current state?','Store a scoped fact.'],['Need to avoid a repeated mistake?','Keep the lesson and its trigger.'],['Need to repeat a stable routine?','Use testable code; choose text if the agent needs flexibility.'],['The library is getting noisy?','Inspect retrieval before pruning.']], 'Start with the next decision the agent has to make.')}
+      <h3>Glossary</h3><p><a href="terms.html">Browse all 15 terms</a>, or jump to <a href="terms.html#progressive-disclosure">progressive disclosure</a>, <a href="terms.html#awm">AWM</a>, <a href="terms.html#asi">ASI</a>, <a href="terms.html#reasoningbank">ReasoningBank</a>, and <a href="terms.html#reuse-credit">reuse credit</a>.</p>
+      <h3>Readings and references</h3><div id="refs"></div>
+      <h3><label for="highlight">Your highlight</label></h3><p class="meta" id="highlight-help">Write one thing you would change in an agent harness. Saved only in this browser.</p><textarea id="highlight" aria-describedby="highlight-help"></textarea>
+      <p id="storage-status" class="meta" role="status"></p>`,
+    quizzes:[q('Who should approve a rare, high-impact reporting rule?', ['Leave it to the most recent successful episode', 'No one if a fixture passes', 'An accountable human, with targeted tests to support the decision'], 2, 'Use automation for evidence, but leave normative or high-stakes approval with an owner.')]},
+];
+const TERM_LINKS = {
+  0:[['','Term guide']], 1:[['#agent-updates','Agent updates']], 2:[['#memory-vs-skill','Memory and skill']],
+  3:[['#progressive-disclosure','Skill packages']], 4:[['#progressive-disclosure','Progressive disclosure']],
+  5:[['#skillsbench','SkillsBench']], 6:[['#memgpt','MemGPT'],['#mem0','Mem0']], 7:[['#reflexion-trajectories','Reflexion and trajectories']],
+  8:[['#online-evaluation','Online evaluation'],['#skill-lifecycle','Skill lifecycle']], 9:[['#awm','AWM']],
+  10:[['#asi','ASI']], 11:[['#polyskill','PolySkill']], 12:[['#reasoningbank','ReasoningBank']],
+  13:[['#retrieval-consolidation','Retrieval and consolidation']], 14:[['#reuse-credit','Reuse credit']],
+  15:[['','Term guide']]
+};
+const termLinks = i => (TERM_LINKS[i] || []).map(([anchor, label]) => `<a class="meta" href="terms.html${anchor}">${label}</a>`).join('');
+
+function setupFigures() {
+  sorter('sort-artifact', ['Episode','Fact','Skill'], [
+    ['You need the exact clicks and prices from yesterday’s shopping run.', 'Episode', 'The trace retains actions and observations.'],
+    ['You need to remember that prices are shown on product pages.', 'Fact', 'Keep a scoped claim about the store.'],
+    ['You need to repeat the search procedure with a new query.', 'Skill', 'The reusable steps are more useful than the old query.']
+  ]);
+
+  const ledger = {
+    index:[['Name + description'], 'The index supports selection. No skill instructions are loaded.'],
+    body:[['Name + description','SKILL.md body'], 'The body now tells the agent which checks to run.'],
+    run:[['Name + description','SKILL.md body','Output: missing totals'], 'The output is visible. Executing the checker did not load its source.'],
+    read:[['Name + description','SKILL.md body','Reference: totals rules'], 'The selected reference is visible. No checker was run in this branch.']
+  };
+  const chips = (id, entries) => {
+    $(id).replaceChildren(...entries.map(entry => {
+      const node = document.createElement('span');
+      node.textContent = entry;
+      return node;
+    }));
+  };
+  const drawLedger = mode => {
+    pressGroup('data-ledger', mode);
+    chips('ledger-items', ledger[mode][0]);
+    $('ledger-result').textContent = ledger[mode][1];
+  };
+  bindGroup('data-ledger', drawLedger);
+  drawLedger('index');
+
+  const review = {'data-representation':'text', 'data-review-query':'satisfied', 'data-review-site':'original'};
+  const drawReview = () => {
+    Object.entries(review).forEach(([attr, value]) => pressGroup(attr, value));
+    const term = review['data-review-query'];
+    const changed = review['data-review-site'] === 'changed';
+    const code = review['data-representation'] === 'code';
+    chips('review-steps', code
+      ? ['open_marketing_reviews()', `search_reviews("${term}")`]
+      : ['Open reviews', `Enter "${term}"`, changed ? 'Choose Find reviews' : 'Choose Search']);
+    $('review-result').textContent = code && changed
+      ? 'Fixture fails: the code still looks for Search. Repair the implementation and replay.'
+      : `Toy fixture finds ${term === 'satisfied' ? 2 : 4} reviews. ${code ? 'The proposed calls ran and the test can assert the result.' : changed ? 'The text leaves room to identify Find reviews.' : 'The model still issues the individual actions.'}`;
+  };
+  Object.keys(review).forEach(attr => bindGroup(attr, v => { review[attr] = v; drawReview(); }));
+  drawReview();
+
+  const rates = [
+    ['Synapse',40.6,41.7], ['AWM',44.4,42.2], ['ReasoningBank',46.5,49.7]
+  ];
+  const drawFailure = mode => {
+    const withFailure = mode === 'failure';
+    pressGroup('data-failure', mode);
+    $('failure-bars').innerHTML = rates.map(([label, success, mixed]) => {
+      const rate = withFailure ? mixed : success;
+      return `<div class="measure"><span>${label}</span><meter min="0" max="100" value="${rate}" aria-label="${label} success rate"></meter><b>${rate}%</b></div>`;
+    }).join('');
+    $('failure-result').textContent = withFailure
+      ? 'Compared with success only: Synapse +1.1, AWM −2.2, ReasoningBank +3.2 percentage points.'
+      : 'Success-only condition. Switch to With failures to compare the direction and size of change.';
+  };
+  bindGroup('data-failure', drawFailure);
+  drawFailure('success');
+
+  let path = [];
+  let admitted = false;
+  let reused = false;
+  let narrow = false;
+  const stages = [
+    ['Task 1 succeeds and the candidate search routine passes a replay. What do you keep?', [
+      ['Admit the tested routine', () => { admitted = true; return 'The tested routine joins the library.'; }],
+      ['Keep the episode only', () => 'The trace is available for study, but there is no reusable routine to call.']
+    ]],
+    ['Task 2 needs a search. How much of the library should it see?', [
+      ['Offer only the matching search routine', () => { narrow = true; reused = admitted; return admitted ? 'Task 2 calls the matching routine and succeeds.' : 'No routine matches; Task 2 succeeds with primitive actions.'; }],
+      ['Offer every related entry', () => 'A stale search recipe crowds out the useful one in this toy rollout; Task 2 succeeds without calling the candidate.']
+    ]],
+    ['A later audit finds an older recipe that points to a missing control. What do you do?', [
+      ['Repair and retest it', () => 'Retest the new control and preserve the recipe only if it still helps.'],
+      ['Retire the outdated recipe', () => 'Stop showing the outdated recipe; keep evidence of why it was retired.']
+    ]]
+  ];
+  function drawLifecycle() {
+    $('lifecycle-path').replaceChildren(...path.map(entry => {
+      const li = document.createElement('li');
+      li.textContent = entry;
+      return li;
+    }));
+    const stage = stages[path.length];
+    $('lifecycle-result').textContent = stage ? stage[0] :
+      `Task 1 and Task 2 succeeded. Reuse credit: ${reused ? 'yes, Task 2 called the saved skill' : 'no, there was no observed reuse'}. ${narrow ? 'Only matching guidance was requested.' : 'The broader retrieval introduced stale guidance.'}`;
+    const actions = stage ? stage[1] : [['Start over', null]];
+    $('lifecycle-controls').replaceChildren(...actions.map(([label, action]) => {
+      const button = document.createElement('button');
+      button.className = 'btn';
+      button.type = 'button';
+      button.textContent = label;
+      button.onclick = () => {
+        if (action) path.push(action());
+        else { path = []; admitted = reused = narrow = false; }
+        drawLifecycle();
+        $('lifecycle-controls').firstElementChild.focus();
+      };
+      return button;
+    }));
+  }
+  drawLifecycle();
+}
+
+const watchUrl = s => `https://www.youtube.com/watch?v=${VID}&t=${s}s`;
+const quizHTML = ([question, choices], k) => `<div class="quiz" data-q="${k}"><div class="kicker">Quick check</div>
+  <p class="q">${question}</p>${choices.map(choice => `<button type="button" class="opt">${choice}</button>`).join('')}<p class="why" role="status"></p></div>`;
+$('cards').innerHTML = cards.map((card, i) => {
+  const [first, last] = card.pages;
+  const pageLabel = last ? `Slides ${first}&ndash;${last}` : `Slide ${first}`;
+  const level = i === 0 ? 'h1' : 'h2';
+  return `<section class="step" aria-labelledby="heading-${i}" hidden>
+    <div class="kicker">${card.part} &middot; Card ${i + 1}</div>
+    <${level} id="heading-${i}" tabindex="-1">${card.heading}</${level}>
+    ${card.text}<p class="big-idea">${card.idea}</p>${card.visual}
+    <div class="sources">${[card.time, ...(card.cues || [])].map(watch).join('')}<a class="meta" href="${SLIDES}#page=${first}">${pageLabel}</a>${termLinks(i)}</div>
+    ${(card.quizzes || []).map(quizHTML).join('')}</section>`;
+}).join('');
+$('refs').innerHTML = `<h4>Assigned readings</h4><ul>${referenceList(READINGS)}</ul>
+  <details class="refs"><summary>Supporting references from the lecture</summary><ul>${referenceList(REFERENCES)}</ul></details>
+  <p class="sources"><a href="${SLIDES}">Official slides (PDF)</a><a href="https://www.youtube.com/watch?v=${VID}">Official recording</a><a href="https://cmu-agents.com/">Course schedule</a></p>`;
+
+const steps = [...document.querySelectorAll('.step')];
+const visited = new Set();
+let state = { i:0, quiz:{}, highlight:'' };
+try {
+  const saved = JSON.parse(localStorage.getItem(KEY));
+  if (saved) {
+    if (Number.isInteger(saved.i) && steps[saved.i]) state.i = saved.i;
+    if (Array.isArray(saved.seen)) saved.seen.filter(i => Number.isInteger(i) && steps[i]).forEach(i => visited.add(i));
+    if (saved.quiz && typeof saved.quiz === 'object') state.quiz = saved.quiz;
+    if (typeof saved.highlight === 'string') state.highlight = saved.highlight;
+  }
+} catch (error) {
+  if (!(error instanceof SyntaxError || error instanceof DOMException)) throw error;
+  $('storage-status').textContent = 'Previous progress could not be loaded.';
+}
+function save() {
+  try {
+    localStorage.setItem(KEY, JSON.stringify({ ...state, seen:[...visited] }));
+  } catch (error) {
+    if (!(error instanceof DOMException)) throw error;
+    $('storage-status').textContent = 'This browser could not save your progress or highlight.';
+  }
+}
+
+let lastPart = '';
+const tocBtns = cards.map(({part, title}, i) => {
+  if (part !== lastPart) {
+    const label = document.createElement('div');
+    label.className = 'part';
+    label.textContent = lastPart = part;
+    $('toc').append(label);
+  }
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.innerHTML = `<span class="dot" aria-hidden="true">${i + 1}</span><span>${title}</span>`;
+  button.onclick = () => { setContents(false); go(i, true); };
+  $('toc').append(button);
+  return button;
+});
+function setContents(open) {
+  document.querySelector('.layout').classList.toggle('show-toc', open);
+  $('toc-toggle').setAttribute('aria-expanded', String(open));
+}
+$('toc-toggle').onclick = () => setContents($('toc-toggle').getAttribute('aria-expanded') !== 'true');
+function go(i, moveFocus = false) {
+  i = Math.max(0, Math.min(steps.length - 1, i));
+  state.i = i;
+  visited.add(i);
+  steps.forEach((step, j) => { step.hidden = i !== j; });
+  tocBtns.forEach((button, j) => {
+    button.classList.toggle('on', i === j);
+    button.classList.toggle('done', visited.has(j));
+    if (i === j) button.setAttribute('aria-current', 'step');
+    else button.removeAttribute('aria-current');
+  });
+  $('bar').style.transform = `scaleX(${visited.size / steps.length})`;
+  $('progress').setAttribute('aria-valuenow', visited.size);
+  $('progress').setAttribute('aria-valuemax', steps.length);
+  $('progress').setAttribute('aria-valuetext', `${visited.size} of ${steps.length} cards visited`);
+  $('count').textContent = `${i + 1} / ${steps.length}`;
+  $('prev').disabled = i === 0;
+  $('next').disabled = i === steps.length - 1;
+  if (moveFocus) {
+    $(`heading-${i}`).focus({preventScroll:true});
+    window.scrollTo({top:0, behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
+  }
+  save();
+}
+$('prev').onclick = () => go(state.i - 1, true);
+$('next').onclick = () => go(state.i + 1, true);
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && !$('dock').hidden) closeDock();
+  if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.target.closest('button,a,input,textarea,select,summary,[contenteditable]')) return;
+  if (event.key === 'ArrowRight' && state.i < steps.length - 1) go(state.i + 1, true);
+  if (event.key === 'ArrowLeft' && state.i > 0) go(state.i - 1, true);
+});
+
+let opener;
+function playAt(s, trigger) {
+  if (location.protocol === 'file:') {
+    window.open(watchUrl(s), '_blank', 'noopener,noreferrer');
+    return;
+  }
+  opener = trigger;
+  $('dock').hidden = false;
+  $('yt').src = `https://www.youtube.com/embed/${VID}?start=${s}&autoplay=1&rel=0`;
+  $('ytlink').href = watchUrl(s);
+  $('docklbl').textContent = `Lecture 4 · ${fmt(s)}`;
+  $('close').focus({preventScroll:true});
+}
+function closeDock() {
+  $('dock').hidden = true;
+  $('yt').removeAttribute('src');
+  if (opener?.getClientRects().length) opener.focus({preventScroll:true});
+  else $('video').focus({preventScroll:true});
+}
+$('video').onclick = event => playAt(0, event.currentTarget);
+$('close').onclick = closeDock;
+document.querySelectorAll('.watch').forEach(button => { button.onclick = () => playAt(Number(button.dataset.time), button); });
+
+steps.forEach((step, i) => {
+  (cards[i].quizzes || []).forEach(([, , answer, why], k) => {
+    const box = step.querySelector(`.quiz[data-q="${k}"]`);
+    const options = [...box.querySelectorAll('.opt')];
+    const id = `${i}.${k}`;
+    function mark(choice) {
+      options.forEach((button, j) => {
+        button.classList.toggle('right', answer === j);
+        button.classList.toggle('wrong', choice === j && answer !== j);
+        button.setAttribute('aria-pressed', String(choice === j));
+      });
+      box.querySelector('.why').textContent = `${choice === answer ? 'Correct.' : 'Not quite.'} ${why}`;
+    }
+    options.forEach((button, j) => {
+      button.setAttribute('aria-pressed', 'false');
+      button.onclick = () => { state.quiz[id] = j; save(); mark(j); };
+    });
+    if (Number.isInteger(state.quiz[id]) && options[state.quiz[id]]) mark(state.quiz[id]);
+  });
+});
+
+function pressGroup(attr, value) {
+  document.querySelectorAll(`[${attr}]`).forEach(button => button.setAttribute('aria-pressed', String(button.getAttribute(attr) === String(value))));
+}
+function bindGroup(attr, handler) {
+  document.querySelectorAll(`[${attr}]`).forEach(button => { button.onclick = () => handler(button.getAttribute(attr)); });
+}
+
+function sorter(id, categories, items) {
+  items.forEach(([item, answer, explanation]) => {
+    const row = document.createElement('fieldset');
+    row.innerHTML = `<legend>${item}</legend><div class="choices">${categories.map(label => `<button class="btn" type="button">${label}</button>`).join('')}</div><p role="status"></p>`;
+    row.querySelectorAll('button').forEach(button => {
+      button.onclick = () => {
+        const correct = button.textContent === answer;
+        row.classList.toggle('ok', correct);
+        row.classList.toggle('bad', !correct);
+        row.querySelector('p').textContent = `${correct ? 'Correct.' : `Use ${answer}.`} ${explanation}`;
+      };
+    });
+    $(id).append(row);
+  });
+}
+$('highlight').value = state.highlight;
+$('highlight').oninput = event => { state.highlight = event.target.value; save(); };
+const cardFromHash = () => { const m = location.hash.match(/^#card-(\d+)$/); return m ? Math.max(0, Math.min(steps.length - 1, +m[1] - 1)) : null; };
+window.addEventListener('hashchange', () => { const n = cardFromHash(); if (n !== null) go(n, true); });
+setupFigures();
+go(cardFromHash() ?? state.i);
+</script>
+</body>
+</html>

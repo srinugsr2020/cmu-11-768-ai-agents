@@ -1,0 +1,907 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lecture 4 term guide: skills and memory | CMU 11-768</title>
+<meta name="description" content="Every Lecture 4 term explained with intuition, mechanics, diagrams, worked examples, lecture timestamps and check questions.">
+<style>
+/* ===================================================================
+   SHARED TERM-GUIDE STYLES (reusable for other lectures; no edits needed)
+   =================================================================== */
+:root {
+  color-scheme: light;
+  --red:#a7142c; --red-soft:#fbe9ec; --ink:#14181f; --muted:#5a636e; --line:#d3d9e0; --line-strong:#a9b3bf;
+  --bg:#f7f6f3; --paper:#fffefb; --blue:#0b5cad; --blue-soft:#e3f0fc; --green:#1a6b35; --green-soft:#e2f5e7;
+  --purple:#6a3fb0; --purple-soft:#f0e9fb; --amber:#8a5a00; --amber-soft:#fdf3dc; --hover:#efede8;
+  --serif: "Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Charter,Georgia,serif;
+  --sans: system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono: ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --fs--1:.84rem; --fs-0:1rem; --fs-1:1.18rem; --fs-2:1.42rem; --fs-3:1.85rem; --fs-4:2.5rem; --fs-5:3.3rem;
+  --measure:70ch; --radius:12px;
+}
+:root[data-theme=dark] {
+  color-scheme: dark;
+  --red:#ff8fa0; --red-soft:#3d1a23; --ink:#ecf0f4; --muted:#aab4bf; --line:#39424d; --line-strong:#5a6673;
+  --bg:#0f1318; --paper:#161b22; --blue:#8cc4ff; --blue-soft:#14304a; --green:#8be0a2; --green-soft:#173a25;
+  --purple:#cfb3ff; --purple-soft:#2c2140; --amber:#ffd07a; --amber-soft:#3a2d12; --hover:#212833;
+}
+* { box-sizing:border-box }
+html { scroll-padding-top:76px }
+body { margin:0; background:var(--bg); color:var(--ink); font:var(--fs-0)/1.6 var(--sans); -webkit-text-size-adjust:100% }
+a { color:var(--blue); text-underline-offset:2px }
+button, input, select { font:inherit; color:inherit }
+button { cursor:pointer }
+:focus-visible { outline:3px solid var(--blue); outline-offset:2px; border-radius:4px }
+.skip { position:absolute; left:-999px; top:8px; background:var(--paper); padding:8px 12px; z-index:100 }
+.skip:focus { left:8px }
+code, .mono { font-family:var(--mono); font-size:.9em }
+/* top bar */
+.top { position:sticky; top:0; z-index:30; background:color-mix(in srgb, var(--paper) 92%, transparent); backdrop-filter:blur(8px); border-bottom:1px solid var(--line) }
+.top-in { max-width:1240px; margin:auto; padding:10px 20px; display:flex; align-items:center; gap:10px 16px; flex-wrap:wrap }
+.brand { font-weight:700; white-space:nowrap } .brand span { color:var(--red) }
+.meter { flex:1; min-width:60px; height:6px; background:var(--hover); border-radius:9px; overflow:hidden }
+.meter i { display:block; height:100%; width:0; background:var(--red); transition:width .3s }
+.meter-label { color:var(--muted); font-size:var(--fs--1); white-space:nowrap }
+.tbtn { border:1px solid var(--line); background:var(--paper); padding:6px 11px; border-radius:8px; text-decoration:none; color:var(--ink); font-size:var(--fs--1); white-space:nowrap }
+.tbtn:hover { border-color:var(--red) }
+/* hero */
+.hero { max-width:1240px; margin:auto; padding:44px 20px 18px }
+.eyebrow, .label { font-size:.72rem; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:var(--red) }
+.hero h1 { font-family:var(--serif); font-weight:600; font-size:clamp(2rem,5vw,var(--fs-5)); line-height:1.08; margin:.25em 0 .3em; max-width:22ch; letter-spacing:-.01em }
+.hero p { font-size:var(--fs-1); max-width:var(--measure); color:var(--muted) }
+.legend { display:flex; flex-wrap:wrap; gap:8px 18px; margin-top:16px; font-size:var(--fs--1); color:var(--muted) }
+.legend span::before { content:""; display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:6px; vertical-align:-1px }
+.legend .l-lec::before { background:var(--blue) } .legend .l-said::before { background:var(--amber) } .legend .l-beyond::before { background:var(--purple) }
+/* layout */
+.layout { max-width:1240px; margin:auto; padding:8px 20px 80px; display:grid; grid-template-columns:250px minmax(0,1fr); gap:40px }
+.index { position:sticky; top:72px; align-self:start; max-height:calc(100vh - 88px); overflow:auto; padding:4px 4px 12px }
+.index label { display:block; font-size:var(--fs--1); font-weight:600; margin-bottom:4px }
+.index input { width:100%; padding:7px 10px; border:1px solid var(--line); border-radius:8px; background:var(--paper) }
+.index ol { list-style:none; padding:0; margin:12px 0 0 }
+.index li a { display:flex; gap:10px; align-items:baseline; padding:6px 8px; border-radius:8px; text-decoration:none; color:var(--ink); font-size:.92rem; line-height:1.3 }
+.index li a:hover { background:var(--hover) }
+.index li a[aria-current=true] { background:var(--red-soft); color:var(--red); font-weight:600 }
+.index .n { font-family:var(--serif); color:var(--muted); min-width:1.6em; font-variant-numeric:tabular-nums }
+.index li.done .n { color:var(--green) } .index li.done .n::after { content:" ✓" }
+.index .empty { color:var(--muted); font-size:var(--fs--1); padding:6px 8px }
+.index-toggle { display:none }
+/* term article */
+.term { border-top:1px solid var(--line-strong); padding:44px 0 36px }
+.term:first-of-type { border-top:0; padding-top:8px }
+.term-head { display:grid; grid-template-columns:auto 1fr; gap:0 18px; align-items:start }
+.term-num { font-family:var(--serif); font-size:var(--fs-5); line-height:.9; color:var(--red); margin:0; font-variant-numeric:lining-nums }
+.term h2 { font-family:var(--serif); font-weight:600; font-size:clamp(1.6rem,3.2vw,var(--fs-4)); line-height:1.12; margin:0 0 .2em; letter-spacing:-.005em }
+.dek { font-size:var(--fs-1); color:var(--muted); margin:0 0 12px; max-width:var(--measure) }
+.term-meta { grid-column:1 / -1; display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:8px 0 4px }
+.chip { display:inline-flex; align-items:center; gap:6px; border:1px solid var(--line); background:var(--paper); border-radius:99px; padding:4px 11px; font-size:var(--fs--1); text-decoration:none; color:var(--ink) }
+.chip:hover { border-color:var(--red) }
+.chip.card { border-color:var(--blue); color:var(--blue) }
+.term-part { max-width:var(--measure); margin:26px 0 0 }
+.term-part > h3, .check > h3, .insight > h3 { font-size:.74rem; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); margin:0 0 8px; font-weight:700 }
+.term-part p, .term-part li { margin:0 0 10px }
+.lead { font-family:var(--serif); font-size:var(--fs-2); line-height:1.4; margin:0 }
+.defs { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr)); gap:10px; margin:12px 0 }
+.defs div { border:1px solid var(--line); border-radius:10px; padding:10px 14px; background:var(--paper) }
+.defs dt { font-weight:700 } .defs dd { margin:2px 0 0; color:var(--muted) }
+/* figures */
+.fig { margin:26px 0 0; padding:18px; background:var(--paper); border:1px solid var(--line); border-radius:var(--radius) }
+.fig h4 { margin:0 0 10px; font-size:var(--fs-0) }
+.fig svg { display:block; max-width:100%; height:auto }
+.fig figcaption { margin-top:12px; color:var(--muted); font-size:var(--fs--1); max-width:var(--measure) }
+.fig figcaption b { color:var(--ink) }
+.svg-text { fill:var(--ink); font:12px var(--sans) } .svg-muted { fill:var(--muted); font:11px var(--sans) }
+.s-red { fill:var(--red) } .s-red-soft { fill:var(--red-soft); stroke:var(--red) } .s-blue-soft { fill:var(--blue-soft); stroke:var(--blue) }
+.s-green-soft { fill:var(--green-soft); stroke:var(--green) } .s-purple-soft { fill:var(--purple-soft); stroke:var(--purple) }
+.s-amber-soft { fill:var(--amber-soft); stroke:var(--amber) } .s-line { stroke:var(--line-strong); fill:none } .s-box { fill:var(--paper); stroke:var(--line-strong) }
+.controls { display:flex; flex-wrap:wrap; gap:8px 14px; align-items:center; margin:0 0 12px }
+.seg { display:inline-flex; flex-wrap:wrap; border:1px solid var(--line); border-radius:9px; overflow:hidden }
+.seg button { border:0; border-right:1px solid var(--line); background:var(--paper); padding:6px 11px; font-size:var(--fs--1) }
+.seg button:last-child { border-right:0 }
+.seg button[aria-pressed=true] { background:var(--red-soft); color:var(--red); font-weight:700 }
+.btn { border:1px solid var(--line); background:var(--paper); padding:6px 12px; border-radius:9px; font-size:var(--fs--1) }
+.btn:hover:not(:disabled) { border-color:var(--red) } .btn:disabled { opacity:.45; cursor:default }
+.field { display:inline-flex; flex-direction:column; gap:2px; font-size:var(--fs--1); color:var(--muted) }
+.field input, .field select { width:8.5em; padding:5px 8px; border:1px solid var(--line); border-radius:7px; background:var(--paper); color:var(--ink) }
+.readout { font-size:var(--fs-0); margin:10px 0 0 } .readout strong { font-variant-numeric:tabular-nums }
+.big-num { font-family:var(--serif); font-size:var(--fs-3); line-height:1.1; color:var(--red); font-variant-numeric:tabular-nums }
+/* tables */
+.tbl { overflow-x:auto; margin:14px 0 0 }
+table { border-collapse:collapse; width:100%; font-size:.92rem }
+caption { text-align:left; color:var(--muted); font-size:var(--fs--1); padding-bottom:6px }
+th, td { border-bottom:1px solid var(--line); padding:7px 8px; text-align:left; vertical-align:top }
+thead th { font-size:.78rem; letter-spacing:.04em; text-transform:uppercase; color:var(--muted); border-bottom:2px solid var(--line-strong) }
+td.num, th.num { text-align:right; font-variant-numeric:tabular-nums }
+/* worked example, quotes, labels */
+.worked { background:var(--paper); border:1px solid var(--line); border-radius:var(--radius); padding:16px 18px; max-width:var(--measure) }
+.steps { counter-reset:s; list-style:none; padding:0; margin:0 }
+.steps li { counter-increment:s; padding-left:2.1em; position:relative; margin:0 0 8px }
+.steps li::before { content:counter(s); position:absolute; left:0; top:.05em; width:1.5em; height:1.5em; border-radius:50%; background:var(--red-soft); color:var(--red); font-size:.8rem; font-weight:700; display:grid; place-items:center }
+.formula { display:block; font-family:var(--mono); font-size:.88rem; background:var(--bg); border:1px solid var(--line); border-radius:8px; padding:9px 12px; margin:8px 0 12px; overflow-x:auto; white-space:pre }
+.quote { margin:12px 0; padding:2px 0 2px 16px; border-left:2px solid var(--line-strong); max-width:var(--measure) }
+.quote p { font-family:var(--serif); font-size:var(--fs-1); margin:0 0 4px; font-style:italic }
+.quote footer { display:flex; flex-wrap:wrap; gap:8px; align-items:center; font-size:var(--fs--1); color:var(--muted) }
+.play { display:inline-flex; align-items:center; gap:5px; border:1px solid var(--line); background:var(--paper); border-radius:99px; padding:3px 10px; font-size:var(--fs--1); font-variant-numeric:tabular-nums }
+.play:hover { border-color:var(--red); color:var(--red) }
+.tag { display:inline-block; font-size:.68rem; font-weight:700; letter-spacing:.08em; text-transform:uppercase; padding:2px 7px; border-radius:5px; vertical-align:2px; margin-right:6px }
+.tag.beyond { background:var(--purple-soft); color:var(--purple) } .tag.said { background:var(--amber-soft); color:var(--amber) } .tag.slide { background:var(--blue-soft); color:var(--blue) }
+.note { max-width:var(--measure); margin:14px 0 0; padding:10px 14px; border-radius:10px; border:1px solid var(--line); background:var(--paper) }
+.insight { margin:28px 0 0; max-width:var(--measure); padding:16px 18px; border-radius:var(--radius); background:var(--amber-soft); border:1px solid color-mix(in srgb, var(--amber) 35%, transparent) }
+.insight > h3 { color:var(--amber) } .insight ul { margin:0; padding-left:1.2em } .insight li { margin:0 0 6px }
+.check { margin:28px 0 0; max-width:var(--measure); padding:16px 18px; border-radius:var(--radius); border:2px dashed var(--line-strong) }
+.check > h3 { color:var(--purple) }
+.check .q { font-weight:600; margin:0 0 10px }
+.check details { border-top:1px solid var(--line); padding-top:10px }
+.check summary { cursor:pointer; font-weight:600; color:var(--purple) }
+.check details[open] summary { margin-bottom:8px }
+.check .fix { background:var(--red-soft); border-radius:8px; padding:8px 12px; margin:8px 0 }
+.term-foot { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin:22px 0 0 }
+.understood[aria-pressed=true] { background:var(--green-soft); border-color:var(--green); color:var(--green); font-weight:700 }
+.understood[aria-pressed=true]::before { content:"✓ " }
+/* video dock */
+#dock { position:fixed; right:18px; bottom:18px; width:min(400px,calc(100% - 36px)); background:#000; border-radius:14px; overflow:hidden; box-shadow:0 10px 30px #0006; z-index:50 }
+#dock .bar { display:flex; justify-content:space-between; gap:8px; align-items:center; background:#161b22; color:#fff; font-size:.85rem; padding:6px 10px }
+#dock a { color:#9ecbff } #dock button { background:none; border:1px solid #8994a0; color:#fff; border-radius:6px; padding:2px 7px }
+#dock iframe { display:block; width:100%; aspect-ratio:16/9; border:0 }
+.site-foot { max-width:1240px; margin:auto; padding:0 20px 60px; color:var(--muted); font-size:var(--fs--1) }
+@media (max-width:860px) {
+  .layout { display:block; padding-top:0 }
+  .index { position:sticky; top:52px; z-index:20; max-height:none; background:var(--bg); padding:8px 0; border-bottom:1px solid var(--line) }
+  .index-toggle { display:inline-block }
+  .index:not(.open) .index-body { display:none }
+  .index-body { max-height:60vh; overflow:auto; padding-top:8px }
+  .term-num { font-size:var(--fs-4) }
+  .hero { padding-top:28px }
+}
+@media (max-width:640px) { .top-in { flex-wrap:nowrap; gap:8px } .meter, .tbtn.home { display:none } .brand { font-size:.9rem; flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis } .tbtn { padding:5px 8px } html { scroll-padding-top:104px } }
+@media (max-width:480px) { .top-in { padding:8px 12px } .meter-label { display:none } .term-head { grid-template-columns:1fr } .term-num { font-size:var(--fs-3) } .fig { padding:12px } }
+@media (prefers-reduced-motion:reduce) { *, *::before, *::after { transition:none !important; animation:none !important; scroll-behavior:auto !important } }
+@media print { .top, .index, #dock, .term-foot, .controls { display:none !important } .layout { display:block } .check details { display:block } }
+/* ===================== END SHARED TERM-GUIDE STYLES ===================== */
+
+.term-flow { display:flex; flex-wrap:wrap; align-items:center; gap:6px; padding:0; margin:0; list-style:none }
+.term-flow li { display:flex; align-items:center; gap:6px; max-width:100%; padding:5px 9px; background:var(--hover); border:1px solid var(--line); border-radius:6px; overflow-wrap:anywhere }
+.term-flow li:not(:last-child)::after { content:"→"; color:var(--muted) }
+.term-branches { display:grid; gap:6px }
+</style>
+</head>
+<body>
+<a class="skip" href="#terms">Skip to the terms</a>
+<header class="top" id="top"><div class="top-in">
+  <div class="brand"><span>11-768</span> · Lecture 4 terms</div>
+  <div class="meter" role="progressbar" id="meter" aria-label="Terms marked understood" aria-valuemin="0"><i id="meter-fill"></i></div>
+  <span class="meter-label" id="meter-label"></span>
+  <a class="tbtn" href="index.html">Lecture 4 notes</a>
+  <a class="tbtn home" href="../index.html">All lectures</a>
+  <button class="tbtn" id="theme" type="button" aria-pressed="false">Dark mode</button>
+</div></header>
+<div class="hero">
+  <p class="eyebrow">CMU 11-768 · Agent Capabilities 3 · Term guide</p>
+  <h1>Lecture 4: Skills and memory, term by term</h1>
+  <p>Decide what an agent should remember, when it should load a skill, and what would show that the skill helped. Each term has an example and a check you can try. It is a companion to the <a href="index.html">Lecture 4 study notes</a>, which follow the lecture card by card.</p>
+  <div class="legend"><span class="l-lec">Slide or lecture fact (with slide number or ▶ time)</span><span class="l-said">Said in the recording, not on the slides</span><span class="l-beyond">Beyond the lecture: added context or toy numbers</span></div>
+</div>
+<div class="layout">
+  <nav class="index" id="index" aria-label="Term index">
+    <button class="tbtn index-toggle" id="index-toggle" type="button" aria-expanded="false" aria-controls="index-body">Terms</button>
+    <div class="index-body" id="index-body">
+      <label for="filter">Filter terms</label>
+      <input id="filter" type="search" placeholder="e.g. AWM, judge, retrieval" autocomplete="off">
+      <ol id="index-list"></ol>
+      <p class="empty" id="index-empty" hidden>No term matches.</p>
+    </div>
+  </nav>
+  <main id="terms">
+
+<!-- =================================================================
+     TERM SECTION PATTERN (copy for each term)
+     <article class="term" id="SLUG" data-title="Short index title" data-keywords="search words">
+       <header class="term-head"> .term-num · .label · h2 · .dek · .term-meta (slide chips, ▶ buttons, main-card link) </header>
+       <section class="term-part"> Intuition / How it works / ... </section>   (repeat)
+       <figure class="fig"> ... <figcaption><b>Look for:</b> ...</figcaption></figure>
+       <section class="term-part"><h3>From the lecture</h3><blockquote class="quote">...</blockquote></section>
+       <aside class="insight"><h3>★ Insight</h3><ul>...</ul></aside>
+       <section class="check"><h3>Check yourself</h3><p class="q">...</p><details><summary>Reveal answer</summary>...</details></section>
+       <div class="term-foot"><button class="btn understood" type="button" aria-pressed="false">Mark understood</button> ...</div>
+     </article>
+     The index, filter, progress and ▶ buttons are built from this markup by the shared script.
+     ================================================================= -->
+
+<article class="term" id="agent-updates" data-title="Context, artifacts, and weights" data-keywords="context external artifacts model weights training compaction">
+  <header class="term-head">
+    <p class="term-num" aria-hidden="true">01</p>
+    <div><p class="label">Foundations</p><h2>Context, artifacts, and weights</h2><p class="dek">Where change lives determines how easily you can inspect it and carry it to the next task.</p></div>
+    <div class="term-meta"><a class="chip" href="https://www.cmu-agents.com/slides/lecture-04-memory-and-skills.pdf#page=3">Slide 3 ↗</a><a class="chip" href="../03-long-context/terms.html#compaction">Lecture 3: Compaction</a>
+      <button class="play" type="button" data-t="280">▶ 4:40</button>
+      <a class="chip card" href="index.html#card-2">Main notes, card 2 →</a>
+    </div>
+  </header>
+  <section class="term-part"><h3>Intuition</h3><p>When you learn that the shipping report must exclude refunds, you can keep that note on today’s desk, save it for the next shift, or teach everyone a new habit. Each choice carries the instruction a different distance.</p></section>
+  <section class="term-part"><h3>How it works</h3><p>Working context holds the visible task state and history. An external artifact persists outside that context and can be inspected and changed; the agent must still select and load it. Changing weights changes the model through training. Slide 3 compares the tradeoffs: context preserves detail, artifacts can be edited, weights change behavior more broadly but are harder to inspect.</p></section>
+  <figure class="fig"><div class="term-branches">
+    <ul class="term-flow"><li>Current turn</li><li>Visible history</li></ul>
+    <ul class="term-flow"><li>External artifact</li><li>Selected for a later run</li></ul>
+    <ul class="term-flow"><li>Trained weights</li><li>Behavior on model calls</li></ul>
+  </div><figcaption><b>Look for:</b> Where change lives determines how easily you can inspect it and carry it to the next task.</figcaption></figure>
+  <section class="term-part"><h3>Worked example</h3><div class="tbl"><table>
+<thead>
+<tr>
+<th>Beyond the lecture: report example</th>
+<th>Place it here</th>
+<th>Catch</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>This run already loaded August’s records</td>
+<td>Context</td>
+<td>Keep the pointer through compaction if needed later.</td>
+</tr>
+<tr>
+<td>This team excludes refunds from net shipments</td>
+<td>External policy artifact</td>
+<td>Scope it to that team and load it for the right report.</td>
+</tr>
+<tr>
+<td>Improve report reasoning across customers</td>
+<td>Weights, if justified by the training objective</td>
+<td>Inspect behavior with evaluation rather than editing one policy row.</td>
+</tr>
+</tbody>
+</table></div></section>
+  <section class="term-part"><h3>From the lecture</h3><blockquote class="quote"><p>Slide 3: “External artifacts”. The recording introduces the three paths at <a href="https://www.youtube.com/watch?v=6zigF2a-2Pw&amp;t=280s">4:40</a>; at <a href="https://www.youtube.com/watch?v=6zigF2a-2Pw&amp;t=323s">5:23</a>, the caption reads “storing things outside of the context”.</p></blockquote></section>
+  <aside class="insight"><h3>★ Insight</h3><p>Where a rule lives determines how quickly you can correct it and how it reaches the next model call.</p></aside>
+  <section class="check"><h3>Check yourself</h3><p>A team changes its refund policy tomorrow. Do you need to retrain the model to persist the change?</p>
+    <details><summary>Reveal answer</summary><p>No. Update the scoped policy artifact and make the report workflow retrieve it. Also replace any outdated copy still visible to the agent.</p></details>
+  </section>
+  <div class="term-foot"><button class="btn understood" type="button" aria-pressed="false">Mark understood</button><a class="chip" href="#top">Back to top</a></div>
+</article>
+
+<article class="term" id="memory-vs-skill" data-title="Episode, fact, skill; memory overlap" data-keywords="episode fact skill provenance memory induced trace authored">
+  <header class="term-head">
+    <p class="term-num" aria-hidden="true">02</p>
+    <div><p class="label">Foundations</p><h2>Episode, fact, skill; memory overlap</h2><p class="dek">Keep a trace for what happened, a fact for what is true, and a skill for how to act.</p></div>
+    <div class="term-meta"><a class="chip" href="https://www.cmu-agents.com/slides/lecture-04-memory-and-skills.pdf#page=4">Slide 4 ↗</a><a class="chip" href="https://www.cmu-agents.com/slides/lecture-04-memory-and-skills.pdf#page=5">Slide 5 ↗</a><a class="chip" href="https://www.cmu-agents.com/slides/lecture-04-memory-and-skills.pdf#page=6">Slide 6 ↗</a>
+      <button class="play" type="button" data-t="704">▶ 11:44</button>
+      <a class="chip card" href="index.html#card-3">Main notes, card 3 →</a>
+    </div>
+  </header>
+  <section class="term-part"><h3>Intuition</h3><p>A shopping receipt tells you what happened. A store note tells you what is true. A search recipe tells you what to do next time.</p></section>
+  <section class="term-part"><h3>How it works</h3><p>An episode preserves a sequence of actions and observations. A fact states some reusable information. A skill encodes a reusable action pattern and could be text, code, or both. In the lecture’s terminology, memory is saved from the agent’s interaction. A human-written release checklist can be a skill without being memory in that sense; an induced search routine fits both categories.</p></section>
+  <figure class="fig"><div class="term-branches">
+    <ul class="term-flow"><li>Past interaction</li><li>Episode, fact, or induced skill</li></ul>
+    <ul class="term-flow"><li>Human policy</li><li>Authored skill</li></ul>
+  </div><figcaption><b>Look for:</b> The induced skill comes from a past interaction and tells the agent how to act. The authored skill does only the second.</figcaption></figure>
+  <section class="term-part"><h3>Worked example</h3><div class="tbl"><table>
+<thead>
+<tr>
+<th>Lecture’s shop</th>
+<th>Retention decision</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Later you need the exact prices and clicks</td>
+<td>Preserve a trace with the observations.</td>
+</tr>
+<tr>
+<td>Later you need to know where prices are shown</td>
+<td>Preserve the fact, with scope.</td>
+</tr>
+<tr>
+<td>Later you will look up a different item</td>
+<td>Preserve the search procedure and take a query parameter.</td>
+</tr>
+</tbody>
+</table></div></section>
+  <section class="term-part"><h3>From the lecture</h3><blockquote class="quote"><p>Slides 4–5: “Episode”, “Fact”, “Skill”. At <a href="https://www.youtube.com/watch?v=6zigF2a-2Pw&amp;t=718s">11:58</a>, the caption reads “A skill would be reusable knowledge”.</p></blockquote></section>
+  <aside class="insight"><h3>★ Insight</h3><p>Ask two questions: where did this come from, and what job will it do next time?</p></aside>
+  <section class="check"><h3>Check yourself</h3><p>A person writes the same search steps the agent could have learned. Which label changes?</p>
+    <details><summary>Reveal answer</summary><p>It is still a skill. It is not an induced memory from the agent’s own run. The procedure can be identical even when its provenance differs.</p></details>
+  </section>
+  <div class="term-foot"><button class="btn understood" type="button" aria-pressed="false">Mark understood</button><a class="chip" href="#top">Back to top</a></div>
+</article>
+
+<article class="term" id="progressive-disclosure" data-title="Authored skill package and progressive disclosure" data-keywords="SKILL.md metadata index YAML body Hermes tool script reference">
+  <header class="term-head">
+    <p class="term-num" aria-hidden="true">03</p>
+    <div><p class="label">Authored skills</p><h2>Authored skill package and progressive disclosure</h2><p class="dek">Expose just enough to choose a skill, then load its instructions and resources on demand.</p></div>
+    <div class="term-meta"><a class="chip" href="https://www.cmu-agents.com/slides/lecture-04-memory-and-skills.pdf#page=9">Slide 9 ↗</a><a class="chip" href="https://www.cmu-agents.com/slides/lecture-04-memory-and-skills.pdf#page=10">Slide 10 ↗</a><a class="chip" href="https://www.cmu-agents.com/slides/lecture-04-memory-and-skills.pdf#page=11">Slide 11 ↗</a>
+      <button class="play" type="button" data-t="1064">▶ 17:44</button>
+      <a class="chip card" href="index.html#card-5">Main notes, card 5 →</a>
+    </div>
+  </header>
+  <section class="term-part"><h3>Intuition</h3><p>A cookbook index tells you which recipe to open. You do not read every recipe to find the one for soup.</p></section>
+  <section class="term-part"><h3>How it works</h3><p>In the slides’ skill package, the harness exposes the name and description first. When the skill applies, the agent loads the Markdown body. Bundled references, templates, or scripts can be brought in when needed. In the Hermes example, running the script adds its output to context; reading the script is a different action.</p></section>
+  <figure class="fig"><ul class="term-flow"><li>index [find it]</li><li>body [follow it]</li><li>optional reference [read] OR script [run</li><li>output]</li></ul><figcaption><b>Look for:</b> Expose just enough to choose a skill, then load its instructions and resources on demand.</figcaption></figure>
+  <section class="term-part"><h3>Worked example</h3><div class="tbl"><table>
+<thead>
+<tr>
+<th>Beyond the lecture: report checker</th>
+<th>New evidence in context</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>See <code>report-check</code> in the index</td>
+<td>Name and description.</td>
+</tr>
+<tr>
+<td>Activate <code>report-check</code></td>
+<td>Workflow instructions.</td>
+</tr>
+<tr>
+<td>Run the checker and get <code>missing totals</code></td>
+<td>Checker output, not its source.</td>
+</tr>
+<tr>
+<td>Open the totals reference</td>
+<td>The requested reference text.</td>
+</tr>
+</tbody>
+</table></div></section>
+  <section class="term-part"><h3>From the lecture</h3><blockquote class="quote"><p>Slide 9: “Progressive disclosure”. At <a href="https://www.youtube.com/watch?v=6zigF2a-2Pw&amp;t=1064s">17:44</a>, “progressive disclosure, which is going”; see slides 10–11 and the result entering context at <a href="https://www.youtube.com/watch?v=6zigF2a-2Pw&amp;t=1564s">26:04</a>. The live discussion about an overlong index is <strong>Said in the lecture</strong> at <a href="https://www.youtube.com/watch?v=6zigF2a-2Pw&amp;t=1161s">19:21</a>.</p></blockquote></section>
+  <aside class="insight"><h3>★ Insight</h3><p>Short metadata still needs to distinguish your skill from its neighbors. Otherwise a small index entry can still trigger the wrong workflow.</p></aside>
+  <section class="check"><h3>Check yourself</h3><p>A result says the checker failed, but the model cannot explain how the checker decides failure. Why?</p>
+    <details><summary>Reveal answer</summary><p>The command returned its result. That alone supplies no rule implementation. Read the relevant source or reference if the implementation is needed.</p></details>
+  </section>
+  <div class="term-foot"><button class="btn understood" type="button" aria-pressed="false">Mark understood</button><a class="chip" href="#top">Back to top</a></div>
+</article>
+
+<article class="term" id="skillsbench" data-title="SkillsBench and authored skill maintenance" data-keywords="SkillsBench OpenHands ablation curated pass rate maintenance benchmark">
+  <header class="term-head">
+    <p class="term-num" aria-hidden="true">04</p>
+    <div><p class="label">Authored skills</p><h2>SkillsBench and authored skill maintenance</h2><p class="dek">Compare the same tasks with and without a skill before you trust an average gain.</p></div>
+    <div class="term-meta"><a class="chip" href="https://www.cmu-agents.com/slides/lecture-04-memory-and-skills.pdf#page=12">Slide 12 ↗</a><a class="chip" href="https://www.cmu-agents.com/slides/lecture-04-memory-and-skills.pdf#page=13">Slide 13 ↗</a><a class="chip" href="https://www.cmu-agents.com/slides/lecture-04-memory-and-skills.pdf#page=15">Slide 15 ↗</a>
+      <button class="play" type="button" data-t="1599">▶ 26:39</button>
+      <a class="chip card" href="index.html#card-6">Main notes, card 6 →</a>
+    </div>
+  </header>
+  <section class="term-part"><h3>Intuition</h3><p>A good checklist improves a shift, but you need comparable shifts to know what the checklist did. One favorable average can hide a routine that makes a particular task worse.</p></section>
+  <section class="term-part"><h3>How it works</h3><p>Slide 12 compares matched no-skill and curated-skill conditions on 87 tasks across eight domains and 18 model–harness configurations. Slide 13 shows higher average pass rate with curated skills and reports regressions on 13 tasks. Smaller or shorter bundles correlate with larger gains in the reported comparison. Slide 15 shows a separate OpenHands maintenance loop: log reviews, score acceptance, inspect recurrent errors, then patch the skill.</p></section>
+  <figure class="fig"><ul class="term-flow"><li>matched tasks</li><li>[no skill | curated skill]</li><li>same verifier</li><li>aggregate + task regressions</li><li>inspect and patch</li></ul><figcaption><b>Look for:</b> Compare the same tasks with and without a skill before you trust an average gain.</figcaption></figure>
+  <section class="term-part"><h3>Worked example</h3><div class="tbl"><table>
+<thead>
+<tr>
+<th>Worked comparison</th>
+<th>Reading</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Average pass rate: 33.9% → 50.5%</td>
+<td><code>50.5 − 33.9 = 16.6</code> percentage points.</td>
+</tr>
+<tr>
+<td>Harm on 13 of 87 tasks</td>
+<td>A positive average does not guarantee a gain on any particular task.</td>
+</tr>
+<tr>
+<td>Accepted review suggestions</td>
+<td>A useful signal, but acceptance alone cannot count defects the agent missed.</td>
+</tr>
+</tbody>
+</table></div></section>
+  <section class="term-part"><h3>From the lecture</h3><blockquote class="quote"><p>Slide 13: “Gains and limits of human-authored skills”. At <a href="https://www.youtube.com/watch?v=6zigF2a-2Pw&amp;t=1700s">28:20</a> the lecturer starts explaining the bars; <a href="https://www.youtube.com/watch?v=6zigF2a-2Pw&amp;t=1847s">30:47</a> introduces the OpenHands case study. <a href="https://arxiv.org/abs/2602.12670">SkillsBench</a> · <a href="https://www.openhands.dev/blog/20260227-creating-effective-agent-skills">OpenHands</a>.</p></blockquote></section>
+  <aside class="insight"><h3>★ Insight</h3><p>Test where a skill makes an agent change course. That is where it can replace a working default as well as where it can fix a bad one.</p></aside>
+  <section class="check"><h3>Check yourself</h3><p>A 1–3-skill group improves more than a ≥4-skill group. Does that show that removing one skill improves a four-skill task?</p>
+    <details><summary>Reveal answer</summary><p>No. The groups can differ in task difficulty and content. Test removal on the same tasks with the same harness and verifier, and inspect which tasks regress.</p></details>
+  </section>
+  <div class="term-foot"><button class="btn understood" type="button" aria-pressed="false">Mark understood</button><a class="chip" href="#top">Back to top</a></div>
+</article>
+
+<article class="term" id="memgpt" data-title="MemGPT and working context" data-keywords="MemGPT working context function calls archival recall">
+  <header class="term-head">
+    <p class="term-num" aria-hidden="true">05</p>
+    <div><p class="label">Memory</p><h2>MemGPT and working context</h2><p class="dek">A function call can bring an older record into the model’s active working context.</p></div>
+    <div class="term-meta"><a class="chip" href="https://www.cmu-agents.com/slides/lecture-04-memory-and-skills.pdf#page=17">Slide 17 ↗</a>
+      <button class="play" type="button" data-t="2079">▶ 34:39</button>
+      <a class="chip card" href="index.html#card-7">Main notes, card 7 →</a>
+    </div>
+  </header>
+  <section class="term-part"><h3>Intuition</h3><p>A filing cabinet extends what you can look up. It does not make every file available on the desk at once.</p></section>
+  <section class="term-part"><h3>How it works</h3><p>MemGPT manages tiers beyond the limited active context. The agent uses function calls to read or write memory. When it needs an older interaction, a search can return selected evidence to the working context; the model can then use that evidence to respond.</p></section>
+  <figure class="fig"><ul class="term-flow"><li>question</li><li>search call</li><li>external store</li><li>selected records</li><li>working context</li><li>response</li></ul><figcaption><b>Look for:</b> A function call can bring an older record into the model’s active working context.</figcaption></figure>
+  <section class="term-part"><h3>Worked example</h3><p><strong>Worked example.</strong> In the recording’s Six Flags example, separate the user prompt, the search for past mentions, and the selected prior text returned. A successful store write in a previous session is only the first prerequisite: the current search still has to find the right record and surface it.</p></section>
+  <section class="term-part"><h3>From the lecture</h3><blockquote class="quote"><p>Slide 17: “Managing an external memory”. The paper is introduced at <a href="https://www.youtube.com/watch?v=6zigF2a-2Pw&amp;t=1971s">32:51</a>; at <a href="https://www.youtube.com/watch?v=6zigF2a-2Pw&amp;t=2079s">34:39</a> the caption says “the system could produce a tool call”. <a href="https://arxiv.org/abs/2310.08560">MemGPT</a>.</p></blockquote></section>
+  <aside class="insight"><h3>★ Insight</h3><p>Debug “the agent forgot” in two steps: was it saved, and did the right record reach this turn?</p></aside>
+  <section class="check"><h3>Check yourself</h3><p>Search retrieves a mention of the wrong park. Does a bigger context window necessarily fix the answer?</p>
+    <details><summary>Reveal answer</summary><p>No. First check the search query, available records, and which record was returned. More room does not supply a missing result.</p></details>
+  </section>
+  <div class="term-foot"><button class="btn understood" type="button" aria-pressed="false">Mark understood</button><a class="chip" href="#top">Back to top</a></div>
+</article>
+
+<article class="term" id="mem0" data-title="Mem0 conflict operations" data-keywords="Mem0 conflict ADD UPDATE DELETE NOOP fact correction">
+  <header class="term-head">
+    <p class="term-num" aria-hidden="true">06</p>
+    <div><p class="label">Memory</p><h2>Mem0 conflict operations</h2><p class="dek">Find related records before deciding whether to add, update, delete, or leave them alone.</p></div>
+    <div class="term-meta"><a class="chip" href="https://www.cmu-agents.com/slides/lecture-04-memory-and-skills.pdf#page=18">Slide 18 ↗</a>
+      <button class="play" type="button" data-t="2106">▶ 35:06</button>
+      <a class="chip card" href="index.html#card-7">Main notes, card 7 →</a>
+    </div>
+  </header>
+  <section class="term-part"><h3>Intuition</h3><p>When someone says they changed jobs, add a new entry only if it belongs alongside the old one. If you keep two contradictory answers to “current employer,” both can show up later.</p></section>
+  <section class="term-part"><h3>How it works</h3><p>Extract fact candidates from the new message. Retrieve related stored items. Compare the candidates to those items before deciding to add, update, delete, or do nothing. Similarity finds records worth comparing; it does not settle whether they conflict.</p></section>
+  <figure class="fig"><ul class="term-flow"><li>new message</li><li>fact candidate</li><li>nearby stored facts</li><li>ADD / UPDATE / DELETE / NOOP</li></ul><figcaption><b>Look for:</b> Find related records before deciding whether to add, update, delete, or leave them alone.</figcaption></figure>
+  <section class="term-part"><h3>Worked example</h3><div class="tbl"><table>
+<thead>
+<tr>
+<th>Beyond the lecture: preference records</th>
+<th>Decision for current preference</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>No record; “Use weekly reports”</td>
+<td>ADD.</td>
+</tr>
+<tr>
+<td>Was weekly; “Switch these to monthly”</td>
+<td>UPDATE.</td>
+</tr>
+<tr>
+<td>Was monthly; “I don’t want these reports anymore”</td>
+<td>DELETE the stored cadence if no scheduler cadence applies. Handle any distinct cancellation record separately.</td>
+</tr>
+<tr>
+<td>Was monthly; “Yes, monthly”</td>
+<td>NOOP.</td>
+</tr>
+</tbody>
+</table></div></section>
+  <section class="term-part"><h3>From the lecture</h3><blockquote class="quote"><p>Slide 18 labels “ADD”, “UPDATE”, “DELETE”, and “NOOP”. At <a href="https://www.youtube.com/watch?v=6zigF2a-2Pw&amp;t=2106s">35:06</a>, “But, it's important to be able to do” starts the explanation about more than adding. <a href="https://arxiv.org/abs/2504.19413">Mem0</a>.</p></blockquote></section>
+  <aside class="insight"><h3>★ Insight</h3><p>Compare subject and time scope before treating one memory as a correction to another.</p></aside>
+  <section class="check"><h3>Check yourself</h3><p>“I worked for X in 2023” and “I work for Y now” match semantically. Should the first record be deleted?</p>
+    <details><summary>Reveal answer</summary><p>Not just because the records are similar. The first is a historical claim. Update an existing <em>current employer</em> field to Y if needed and preserve the distinct historical fact if it is worth keeping.</p></details>
+  </section>
+  <div class="term-foot"><button class="btn understood" type="button" aria-pressed="false">Mark understood</button><a class="chip" href="#top">Back to top</a></div>
+</article>
+
+<article class="term" id="reflexion-trajectories" data-title="Reflexion and similar-trajectory conditioning" data-keywords="Reflexion ExpeL similar trajectory few-shot retry lesson feedback">
+  <header class="term-head">
+    <p class="term-num" aria-hidden="true">07</p>
+    <div><p class="label">Memory</p><h2>Reflexion and similar-trajectory conditioning</h2><p class="dek">A retry can use the lesson from a mistake; a new task can use the trace of another run.</p></div>
+    <div class="term-meta"><a class="chip" href="https://www.cmu-agents.com/slides/lecture-04-memory-and-skills.pdf#page=19">Slide 19 ↗</a><a class="chip" href="https://www.cmu-agents.com/slides/lecture-04-memory-and-skills.pdf#page=20">Slide 20 ↗</a>
+      <button class="play" type="button" data-t="2348">▶ 39:08</button>
+      <a class="chip card" href="index.html#card-8">Main notes, card 8 →</a>
+    </div>
+  </header>
+  <section class="term-part"><h3>Intuition</h3><p>On a retry, one coach’s note may be enough. On a new course, you may need to see how another runner took every turn.</p></section>
+  <section class="term-part"><h3>How it works</h3><p>Slide 19’s Reflexion loop takes an attempt, evaluates the outcome, generates textual feedback, and tries the same task again with that feedback. Slide 20 describes a different pattern: retrieve similar past trajectories as few-shot examples for a new task, potentially with annotations. A trace preserves specific actions but gives the agent more details to sift through.</p></section>
+  <figure class="fig"><ul class="term-flow"><li>attempt</li><li>judge</li><li>reflection</li><li>same task again vs. new task</li><li>retrieve from pool</li><li>examples</li><li>new attempt</li></ul><figcaption><b>Look for:</b> A retry can use the lesson from a mistake; a new task can use the trace of another run.</figcaption></figure>
+  <section class="term-part"><h3>Worked example</h3><div class="tbl"><table>
+<thead>
+<tr>
+<th>Lecture source</th>
+<th>What to retain</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Reflexion: one battle was offered where a series was requested</td>
+<td>A lesson about matching the scope of the question before retrying.</td>
+</tr>
+<tr>
+<td>Similar-trajectory methods</td>
+<td>Prior action sequence and useful observations; select a relevant run as an example.</td>
+</tr>
+</tbody>
+</table></div></section>
+  <section class="term-part"><h3>From the lecture</h3><blockquote class="quote"><p>Slide 19: “GENERATED FEEDBACK”; slide 20: “Similar-trajectory conditioning”. The same-task distinction appears at <a href="https://www.youtube.com/watch?v=6zigF2a-2Pw&amp;t=2460s">41:00</a>: “improving on the same task, but you”. The recording shifts to whole traces at <a href="https://www.youtube.com/watch?v=6zigF2a-2Pw&amp;t=2483s">41:23</a>. <a href="https://arxiv.org/abs/2303.11366">Reflexion</a> · <a href="https://arxiv.org/abs/2308.10144">ExpeL</a>.</p></blockquote></section>
+  <aside class="insight"><h3>★ Insight</h3><p>Choose the smallest unit that preserves the signal the next agent needs: the mistake, or the actions and observations that expose it.</p></aside>
+  <section class="check"><h3>Check yourself</h3><p>The old task succeeds by using a control absent from the new site. What could still transfer?</p>
+    <details><summary>Reveal answer</summary><p>The lesson or intent behind the action might transfer, such as reducing the result set before scanning it. The specific control and click sequence should be treated as examples tied to the old site.</p></details>
+  </section>
+  <div class="term-foot"><button class="btn understood" type="button" aria-pressed="false">Mark understood</button><a class="chip" href="#top">Back to top</a></div>
+</article>
+
+<article class="term" id="online-evaluation" data-title="Reusable subroutine and online evaluation" data-keywords="online evaluation cumulative success reusable subroutine shared tasks">
+  <header class="term-head">
+    <p class="term-num" aria-hidden="true">08</p>
+    <div><p class="label">Induction</p><h2>Reusable subroutine and online evaluation</h2><p class="dek">Reuse a shared action pattern on later tasks, then measure results in task order.</p></div>
+    <div class="term-meta"><a class="chip" href="https://www.cmu-agents.com/slides/lecture-04-memory-and-skills.pdf#page=22">Slide 22 ↗</a><a class="chip" href="https://www.cmu-agents.com/slides/lecture-04-memory-and-skills.pdf#page=24">Slide 24 ↗</a>
+      <button class="play" type="button" data-t="2908">▶ 48:28</button>
+      <a class="chip card" href="index.html#card-9">Main notes, card 9 →</a>
+    </div>
+  </header>
+  <section class="term-part"><h3>Intuition</h3><p>Two errands start at the same front desk. Learn how to get there once, then leave the rest of each errand to the caller.</p></section>
+  <section class="term-part"><h3>How it works</h3><p>Find the repeated action span and identify inputs that vary. Online evaluation presents tasks sequentially; eligible runs may update the library only for later tasks. The cumulative success rate at task <code>i</code> is successes through <code>i</code> divided by <code>i</code>, not the pass rate of the last task alone.</p></section>
+  <figure class="fig"><ul class="term-flow"><li>find(query)</li><li>choose result</li><li>wish list or find(query)</li><li>read results</li><li>min/max</li></ul><figcaption><b>Look for:</b> Reuse a shared action pattern on later tasks, then measure results in task order.</figcaption></figure>
+  <section class="term-part"><h3>Worked example</h3><p><strong>Worked example, Beyond the lecture.</strong> Outcomes by task are <code>pass, fail, pass, pass</code>. The cumulative rates are <code>1/1, 1/2, 2/3, 3/4</code>. If task 1 produced search guidance used in task 3, record that use separately. The cumulative curve alone cannot show which task used it or what would have happened without it.</p></section>
+  <section class="term-part"><h3>From the lecture</h3><blockquote class="quote"><p>Slide 22: “Skills as reusable chunks of a task”. Slide 24: “Inducing skills online”. At <a href="https://www.youtube.com/watch?v=6zigF2a-2Pw&amp;t=2908s">48:28</a>, “A typical way that will evaluate systems” begins the explanation of sequential evaluation.</p></blockquote></section>
+  <aside class="insight"><h3>★ Insight</h3><p>Task order is part of the experiment. Give two agents the same sequence when comparing whether their libraries help.</p></aside>
+  <section class="check"><h3>Check yourself</h3><p>Can the verifier for the current evaluation task provide a skill before you score that task’s first attempt?</p>
+    <details><summary>Reveal answer</summary><p>Not under the sequential protocol shown in slide 24. Score the attempt, then update memory for later tasks. Changing that order tests a different setting.</p></details>
+  </section>
+  <div class="term-foot"><button class="btn understood" type="button" aria-pressed="false">Mark understood</button><a class="chip" href="#top">Back to top</a></div>
+</article>
+
+<article class="term" id="skill-lifecycle" data-title="Induced skill lifecycle" data-keywords="learn judge induce admit retrieve act maintain repair retire">
+  <header class="term-head">
+    <p class="term-num" aria-hidden="true">09</p>
+    <div><p class="label">Induction</p><h2>Induced skill lifecycle</h2><p class="dek">Learning, retrieval, and maintenance can each go wrong in different ways.</p></div>
+    <div class="term-meta"><a class="chip" href="https://www.cmu-agents.com/slides/lecture-04-memory-and-skills.pdf#page=25">Slide 25 ↗</a>
+      <button class="play" type="button" data-t="3033">▶ 50:33</button>
+      <a class="chip card" href="index.html#card-9">Main notes, card 9 →</a>
+    </div>
+  </header>
+  <section class="term-part"><h3>Intuition</h3><p>A recipe file needs a decision about what goes in, a way to find the right recipe, and review when ingredients or equipment change.</p></section>
+  <section class="term-part"><h3>How it works</h3><p>Learn: judge the episode, induce a candidate, and admit it if appropriate. Use: select or retrieve, act, and observe outcomes. Maintain: add, repair, or retire based on the evidence those outcomes provide. The three stages give different explanations for the same outward mistake.</p></section>
+  <figure class="fig"><ul class="term-flow"><li>episode</li><li>judge</li><li>induce</li><li>admit</li><li>library</li><li>select</li><li>act</li><li>outcome ↺ repair / retire</li></ul><figcaption><b>Look for:</b> Learning, retrieval, and maintenance can each go wrong in different ways.</figcaption></figure>
+  <section class="term-part"><h3>Worked example</h3><div class="tbl"><table>
+<thead>
+<tr>
+<th>Beyond the lecture: a bad report</th>
+<th>Inspect first</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Wrong workflow was stored as approved</td>
+<td>Admission and supporting evidence.</td>
+</tr>
+<tr>
+<td>Right report skill exists but a different one ran</td>
+<td>Selection and routing.</td>
+</tr>
+<tr>
+<td>Right skill ran, but input columns changed</td>
+<td>Maintenance: inspect failure, then repair or retire.</td>
+</tr>
+</tbody>
+</table></div></section>
+  <section class="term-part"><h3>From the lecture</h3><blockquote class="quote"><p>Slide 25: “The lifecycle of an induced skill”. At <a href="https://www.youtube.com/watch?v=6zigF2a-2Pw&amp;t=3033s">50:33</a>, “generally like a learning step where” starts the lifecycle walkthrough.</p></blockquote></section>
+  <aside class="insight"><h3>★ Insight</h3><p>Give use and maintenance their own measurements. A count of admitted skills cannot tell you whether the agent selected them well.</p></aside>
+  <section class="check"><h3>Check yourself</h3><p>The right workflow never reached the prompt. Rewriting it has no effect. What would you inspect?</p>
+    <details><summary>Reveal answer</summary><p>Check the index description, retrieval results and routing rule. A write-stage change helps only if it fixes the actual selection problem.</p></details>
+  </section>
+  <div class="term-foot"><button class="btn understood" type="button" aria-pressed="false">Mark understood</button><a class="chip" href="#top">Back to top</a></div>
+</article>
+
+<article class="term" id="awm" data-title="Agent Workflow Memory (AWM)" data-keywords="AWM Agent Workflow Memory text action abstraction parameter">
+  <header class="term-head">
+    <p class="term-num" aria-hidden="true">10</p>
+    <div><p class="label">Induction</p><h2>Agent Workflow Memory (AWM)</h2><p class="dek">A text workflow keeps the common steps and replaces yesterday’s inputs with variables.</p></div>
+    <div class="term-meta"><a class="chip" href="https://www.cmu-agents.com/slides/lecture-04-memory-and-skills.pdf#page=26">Slide 26 ↗</a><a class="chip" href="https://www.cmu-agents.com/slides/lecture-04-memory-and-skills.pdf#page=27">Slide 27 ↗</a><a class="chip" href="https://www.cmu-agents.com/slides/lecture-04-memory-and-skills.pdf#page=28">Slide 28 ↗</a>
+      <button class="play" type="button" data-t="3092">▶ 51:32</button>
+      <a class="chip card" href="index.html#card-10">Main notes, card 10 →</a>
+    </div>
+  </header>
+  <section class="term-part"><h3>Intuition</h3><p>A useful recipe says “add your chosen fruit,” not “use the three pears I had yesterday.”</p></section>
+  <section class="term-part"><h3>How it works</h3><p>In the slide example, the agent uses a successful natural-language request and action trace to induce a text workflow with example actions. It replaces the search term with a variable while retaining repeated actions. The agent still interprets the workflow and issues actions on the new task. Slide 27’s example prompt asks for non-overlapping routines of at least two steps and descriptive variable names.</p></section>
+  <figure class="fig"><ul class="term-flow"><li>request + review-search trace + judged outcome</li><li>reusable recipe with {term}</li><li>next agent emits actions</li></ul><figcaption><b>Look for:</b> A text workflow keeps the common steps and replaces yesterday’s inputs with variables.</figcaption></figure>
+  <section class="term-part"><h3>Worked example</h3><div class="tbl"><table>
+<thead>
+<tr>
+<th>Worked example from slide 26</th>
+<th>Treatment</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Open the reviews page and search</td>
+<td>Keep the repeated structure.</td>
+</tr>
+<tr>
+<td>Search term <code>satisfied</code></td>
+<td>Turn into <code>{term}</code>.</td>
+</tr>
+<tr>
+<td>Prior answer <code>2</code></td>
+<td>Omit. New results determine the answer.</td>
+</tr>
+</tbody>
+</table></div></section>
+  <section class="term-part"><h3>From the lecture</h3><blockquote class="quote"><p>Slide 26: “Inducing textual representations of skills”. At <a href="https://www.youtube.com/watch?v=6zigF2a-2Pw&amp;t=3092s">51:32</a>, the caption begins “Um but this paper is called agent”; the next line completes the name. The slide 27 prompt is slide-only; it is skipped at <a href="https://www.youtube.com/watch?v=6zigF2a-2Pw&amp;t=3261s">54:21</a>. <a href="https://arxiv.org/abs/2409.07429">AWM</a>.</p></blockquote></section>
+  <aside class="insight"><h3>★ Insight</h3><p>Keep instructions that tell the next run how to obtain the answer. Leave the old answer in the episode.</p></aside>
+  <section class="check"><h3>Check yourself</h3><p>A workflow always uses the old search term or old answer. Is that a retrieval failure?</p>
+    <details><summary>Reveal answer</summary><p>If the right workflow was retrieved, fix the workflow itself: parameterize the term and obtain the answer from the new result. Inspect the trace on a task with a different term to catch this bug.</p></details>
+  </section>
+  <div class="term-foot"><button class="btn understood" type="button" aria-pressed="false">Mark understood</button><a class="chip" href="#top">Back to top</a></div>
+</article>
+
+<article class="term" id="asi" data-title="Agent Skill Induction (ASI) and admission tests" data-keywords="ASI Agent Skill Induction SkillWeaver code executable replay testing">
+  <header class="term-head">
+    <p class="term-num" aria-hidden="true">11</p>
+    <div><p class="label">Representation</p><h2>Agent Skill Induction (ASI) and admission tests</h2><p class="dek">Test a proposed function on a task that uses it and check the resulting state.</p></div>
+    <div class="term-meta"><a class="chip" href="https://www.cmu-agents.com/slides/lecture-04-memory-and-skills.pdf#page=29">Slide 29 ↗</a><a class="chip" href="https://www.cmu-agents.com/slides/lecture-04-memory-and-skills.pdf#page=30">Slide 30 ↗</a><a class="chip" href="https://www.cmu-agents.com/slides/lecture-04-memory-and-skills.pdf#page=31">Slide 31 ↗</a><a class="chip" href="https://www.cmu-agents.com/slides/lecture-04-memory-and-skills.pdf#page=33">Slide 33 ↗</a>
+      <button class="play" type="button" data-t="3456">▶ 57:36</button>
+      <a class="chip card" href="index.html#card-11">Main notes, card 11 →</a>
+    </div>
+  </header>
+  <section class="term-part"><h3>Intuition</h3><p>A written checklist lets someone find a different door. An automated door opener moves faster when the hardware matches and fails predictably when it does not.</p></section>
+  <section class="term-part"><h3>How it works</h3><p>ASI extracts callable functions. Slide 30 uses the reviews example to show two functions: opening the reviews page and searching for a supplied term. Replay the task using the proposed tools and check that they actually ran and that the resulting state was judged correct. Slide 31 uses SkillWeaver to illustrate practice and revision. Lint catches a defect category such as an unused parameter; it does not establish that a task succeeded.</p></section>
+  <figure class="fig"><ul class="term-flow"><li>trace</li><li>functions</li><li>practice using functions</li><li>[used? + final state correct?]</li><li>admit or revise</li></ul><figcaption><b>Look for:</b> Test a proposed function on a task that uses it and check the resulting state.</figcaption></figure>
+  <section class="term-part"><h3>Worked example</h3><div class="tbl"><table>
+<thead>
+<tr>
+<th>Beyond the lecture: toy review fixture</th>
+<th>What it checks</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Run with two terms that produce different records</td>
+<td>The parameter affects behavior.</td>
+</tr>
+<tr>
+<td>Record which tool was used</td>
+<td>Success was not a fallback path that bypassed the candidate.</td>
+</tr>
+<tr>
+<td>Assert expected result set</td>
+<td>The induced code achieved a task condition.</td>
+</tr>
+<tr>
+<td>Try a different layout</td>
+<td>Tests a separate portability assumption.</td>
+</tr>
+</tbody>
+</table></div></section>
+  <section class="term-part"><h3>From the lecture</h3><blockquote class="quote"><p>Slide 30: “Skills used?” Slide 31: “Code skills allow testing”. At <a href="https://www.youtube.com/watch?v=6zigF2a-2Pw&amp;t=3564s">59:24</a> the lecturer begins explaining testing. Slide 33 reports checkpoints reached of 41.3%, 59.5%, and 80.2% and steps per task of 24.5, 20.6, and 15.0 (no memory, text, code), averaged over five WebArena sites. Checkpoints are not full-task pass rate; agent steps are not time. <a href="https://arxiv.org/abs/2504.06821">ASI</a> · <a href="https://arxiv.org/abs/2504.07079">SkillWeaver</a>.</p></blockquote></section>
+  <aside class="insight"><h3>★ Insight</h3><p>A passing task does not validate a candidate tool that the agent never called.</p></aside>
+  <section class="check"><h3>Check yourself</h3><p>The replay ends correctly, but logs show it used only primitive actions. Should this pass the skill’s admission test?</p>
+    <details><summary>Reveal answer</summary><p>No. Test with evidence of actual tool use and a correct final state. Keep independent tests for portability and inputs the initial trajectory did not cover.</p></details>
+  </section>
+  <div class="term-foot"><button class="btn understood" type="button" aria-pressed="false">Mark understood</button><a class="chip" href="#top">Back to top</a></div>
+</article>
+
+<article class="term" id="polyskill" data-title="PolySkill and portability" data-keywords="PolySkill transfer adapter abstract interface site implementation">
+  <header class="term-head">
+    <p class="term-num" aria-hidden="true">12</p>
+    <div><p class="label">Representation</p><h2>PolySkill and portability</h2><p class="dek">Give the shared workflow one interface and adapt the primitives to each site.</p></div>
+    <div class="term-meta"><a class="chip" href="https://www.cmu-agents.com/slides/lecture-04-memory-and-skills.pdf#page=34">Slide 34 ↗</a><a class="chip" href="https://www.cmu-agents.com/slides/lecture-04-memory-and-skills.pdf#page=35">Slide 35 ↗</a><a class="chip" href="https://www.cmu-agents.com/slides/lecture-04-memory-and-skills.pdf#page=36">Slide 36 ↗</a>
+      <button class="play" type="button" data-t="3870">▶ 64:30</button>
+      <a class="chip card" href="index.html#card-12">Main notes, card 12 →</a>
+    </div>
+  </header>
+  <section class="term-part"><h3>Intuition</h3><p>The instruction “sort by price” can stay the same even if the control moves from a dropdown to a sidebar.</p></section>
+  <section class="term-part"><h3>How it works</h3><p>Separate task-level composition from environment-specific primitives. A shared interface names what an action must do. Each site implements the primitive for its own controls; shared workflows call the interface. Slide 34 motivates that separation with the difference between a dropdown and Target’s sidebar, while slide 35 presents PolySkill.</p></section>
+  <figure class="fig"><ul class="term-flow"><li>shared price workflow</li><li>sort_by_price()</li><li>[site A: dropdown | site B: sidebar]</li><li>ordered results</li></ul><figcaption><b>Look for:</b> Give the shared workflow one interface and adapt the primitives to each site.</figcaption></figure>
+  <section class="term-part"><h3>Worked example</h3><div class="tbl"><table>
+<thead>
+<tr>
+<th>Beyond the lecture: a changed shop</th>
+<th>What to revise</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Same prices and sort semantics; UI moved</td>
+<td>Site implementation.</td>
+</tr>
+<tr>
+<td>Site sorts by item price, but task needs total shipped price</td>
+<td>Contract or workflow, not just a different click.</td>
+</tr>
+<tr>
+<td>No sort is supported</td>
+<td>Surface the unsupported capability or adopt a different task-level plan.</td>
+</tr>
+</tbody>
+</table></div></section>
+  <section class="term-part"><h3>From the lecture</h3><blockquote class="quote"><p>Slide 35: “PolySkill: one interface, many implementations”. At <a href="https://www.youtube.com/watch?v=6zigF2a-2Pw&amp;t=3870s">64:30</a>, “this paper called PolySkill which does”. <a href="https://arxiv.org/abs/2510.15863">PolySkill</a>.</p></blockquote></section>
+  <aside class="insight"><h3>★ Insight</h3><p>Portability depends on stable semantics, not stable selectors. A new adapter cannot repair a broken contract by itself.</p></aside>
+  <section class="check"><h3>Check yourself</h3><p>Which test should live at the shared interface boundary?</p>
+    <details><summary>Reveal answer</summary><p>Check the common contract, for example that the resulting order matches the requested price sort. Each site can separately test how that ordering is selected on its UI.</p></details>
+  </section>
+  <div class="term-foot"><button class="btn understood" type="button" aria-pressed="false">Mark understood</button><a class="chip" href="#top">Back to top</a></div>
+</article>
+
+<article class="term" id="reasoningbank" data-title="ReasoningBank, failures, and judge accuracy" data-keywords="ReasoningBank judge accuracy failures Synapse label noise strategy">
+  <header class="term-head">
+    <p class="term-num" aria-hidden="true">13</p>
+    <div><p class="label">Lifecycle</p><h2>ReasoningBank, failures, and judge accuracy</h2><p class="dek">Turn a failed run into a conditional strategy rather than copying its actions.</p></div>
+    <div class="term-meta"><a class="chip" href="https://www.cmu-agents.com/slides/lecture-04-memory-and-skills.pdf#page=38">Slide 38 ↗</a><a class="chip" href="https://www.cmu-agents.com/slides/lecture-04-memory-and-skills.pdf#page=39">Slide 39 ↗</a><a class="chip" href="https://www.cmu-agents.com/slides/lecture-04-memory-and-skills.pdf#page=40">Slide 40 ↗</a>
+      <button class="play" type="button" data-t="3982">▶ 66:22</button>
+      <a class="chip card" href="index.html#card-13">Main notes, card 13 →</a>
+    </div>
+  </header>
+  <section class="term-part"><h3>Intuition</h3><p>Save the advice you wish you had before the mistake. A recording of walking the wrong way is more useful if it tells you where to turn.</p></section>
+  <section class="term-part"><h3>How it works</h3><p>ReasoningBank extracts general strategies from judged successes and failures. Slide 38’s failed shopping run pages through 5,578 results and hits the step limit; the lesson is to narrow the query or apply filters before paging. Slide 40 isolates judge accuracy by flipping gold outcome labels with a fixed probability. That controls average label noise in the experiment, not systematic blind spots a real judge might have.</p></section>
+  <figure class="fig"><ul class="term-flow"><li>failed run</li><li>judge labels failure</li><li>explain why</li><li>conditional rule</li><li>retrieve on a similar bottleneck</li></ul><figcaption><b>Look for:</b> Turn a failed run into a conditional strategy rather than copying its actions.</figcaption></figure>
+  <section class="term-part"><h3>Worked example</h3><div class="tbl"><table>
+<thead>
+<tr>
+<th>Slide 39: WebArena shopping, <code>Gemini-2.5-flash</code></th>
+<th align="right">Success only</th>
+<th align="right">With failures</th>
+<th align="right">Difference</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Synapse</td>
+<td align="right">40.6%</td>
+<td align="right">41.7%</td>
+<td align="right">+1.1 pp</td>
+</tr>
+<tr>
+<td>AWM</td>
+<td align="right">44.4%</td>
+<td align="right">42.2%</td>
+<td align="right">−2.2 pp</td>
+</tr>
+<tr>
+<td>ReasoningBank</td>
+<td align="right">46.5%</td>
+<td align="right">49.7%</td>
+<td align="right">+3.2 pp</td>
+</tr>
+</tbody>
+</table></div>
+<p>The chart’s no-memory reference is 39.0%. These are the slide’s reported values in one setting, not a general ranking of representations.</p></section>
+  <section class="term-part"><h3>From the lecture</h3><blockquote class="quote"><p>Slide 38: “Search query optimization”; slides 39–40 give the comparison and the judge setup. At <a href="https://www.youtube.com/watch?v=6zigF2a-2Pw&amp;t=4119s">68:39</a> the caption reads “general way how not to fail,”. <a href="https://arxiv.org/abs/2509.25140">ReasoningBank</a>.</p></blockquote></section>
+  <aside class="insight"><h3>★ Insight</h3><p>A failure label is only the start. The most useful retained lesson says what signal to notice, when it applies, and what to do differently.</p></aside>
+  <section class="check"><h3>Check yourself</h3><p>The judge marks “answered the question” as success even when a requested side effect is missing. Would random label-flip calibration diagnose that?</p>
+    <details><summary>Reveal answer</summary><p>Not on its own. This is a structured error tied to a class of outcomes. Audit that class and verify the side effect directly where possible.</p></details>
+  </section>
+  <div class="term-foot"><button class="btn understood" type="button" aria-pressed="false">Mark understood</button><a class="chip" href="#top">Back to top</a></div>
+</article>
+
+<article class="term" id="retrieval-consolidation" data-title="Over-retrieval and consolidation" data-keywords="over-retrieval top-k consolidate TroVE frequency pruning">
+  <header class="term-head">
+    <p class="term-num" aria-hidden="true">14</p>
+    <div><p class="label">Lifecycle</p><h2>Over-retrieval and consolidation</h2><p class="dek">Choosing what to show now and deciding what to keep are separate policies.</p></div>
+    <div class="term-meta"><a class="chip" href="https://www.cmu-agents.com/slides/lecture-04-memory-and-skills.pdf#page=41">Slide 41 ↗</a><a class="chip" href="https://www.cmu-agents.com/slides/lecture-04-memory-and-skills.pdf#page=42">Slide 42 ↗</a>
+      <button class="play" type="button" data-t="4225">▶ 70:25</button>
+      <a class="chip card" href="index.html#card-14">Main notes, card 14 →</a>
+    </div>
+  </header>
+  <section class="term-part"><h3>Intuition</h3><p>You can keep a full shelf while opening only one book. Removing every rarely opened book would solve a different problem.</p></section>
+  <section class="term-part"><h3>How it works</h3><p>Retrieval decides which entries enter the prompt now. Consolidation changes what stays available later through repair, merging, or retirement. Slide 41 shows that additional experiences can degrade results; they may be irrelevant or the model may struggle to condition on all of them. Slide 42 gives TroVE’s example of dropping a function used fewer than <code>½·log₁₀(n)</code> times after <code>n</code> examples.</p></section>
+  <figure class="fig"><ul class="term-flow"><li>library</li><li>selector/top-k</li><li>prompt</li><li>outcome, with a separate use evidence</li><li>consolidation</li><li>library loop</li></ul><figcaption><b>Look for:</b> Choosing what to show now and deciding what to keep are separate policies.</figcaption></figure>
+  <section class="term-part"><h3>Worked example</h3><p><strong>Worked example, Beyond the lecture.</strong> At <code>n = 10,000</code>, <code>½·log₁₀(10,000) = 2</code>; one use is below the threshold, two are not. That policy could prune a rarely needed but high-value exception. Whether to protect such an item is a design decision; the rule itself is only the example reported on the slide.</p></section>
+  <section class="term-part"><h3>From the lecture</h3><blockquote class="quote"><p>Slide 41: “The cost of over-retrieval”. At <a href="https://www.youtube.com/watch?v=6zigF2a-2Pw&amp;t=4225s">70:25</a>, “We had a question before about does” reopens the retrieval question. Slide 42: “Memory consolidation”; the frequency explanation is at <a href="https://www.youtube.com/watch?v=6zigF2a-2Pw&amp;t=4335s">72:15</a>. <a href="https://arxiv.org/abs/2401.12869">TroVE</a>.</p></blockquote></section>
+  <aside class="insight"><h3>★ Insight</h3><p>Try a narrower retrieval policy while holding the library fixed. That separates the cost of showing too much from the value of keeping it.</p></aside>
+  <section class="check"><h3>Check yourself</h3><p>Top-8 performs worse than top-2 on the same tasks. Should you delete everything ranked third or lower?</p>
+    <details><summary>Reveal answer</summary><p>No. Those records could be the best matches for different tasks. Compare relevance and outcomes under different retrieval budgets; prune stale or redundant entries using separate evidence.</p></details>
+  </section>
+  <div class="term-foot"><button class="btn understood" type="button" aria-pressed="false">Mark understood</button><a class="chip" href="#top">Back to top</a></div>
+</article>
+
+<article class="term" id="reuse-credit" data-title="Delayed reuse credit and decision ownership" data-keywords="SAGE AgeMem reward credit ownership delayed reuse accountability">
+  <header class="term-head">
+    <p class="term-num" aria-hidden="true">15</p>
+    <div><p class="label">Lifecycle</p><h2>Delayed reuse credit and decision ownership</h2><p class="dek">Credit skill reuse when it happens; use human judgment when correctness needs an owner.</p></div>
+    <div class="term-meta"><a class="chip" href="https://www.cmu-agents.com/slides/lecture-04-memory-and-skills.pdf#page=43">Slide 43 ↗</a><a class="chip" href="https://www.cmu-agents.com/slides/lecture-04-memory-and-skills.pdf#page=44">Slide 44 ↗</a><a class="chip" href="https://www.cmu-agents.com/slides/lecture-04-memory-and-skills.pdf#page=45">Slide 45 ↗</a>
+      <button class="play" type="button" data-t="4361">▶ 72:41</button>
+      <a class="chip card" href="index.html#card-15">Main notes, card 15 →</a>
+    </div>
+  </header>
+  <section class="term-part"><h3>Intuition</h3><p>Finishing one repair tells you that you fixed the appliance. Only a later repair tells you whether the guide you wrote helped anyone else.</p></section>
+  <section class="term-part"><h3>How it works</h3><p>Put reuse inside the observed training horizon. Slide 43 contrasts SAGE’s two related tasks in one rollout with AgeMem’s longer trajectory. Compare outcome-only training to a term that rewards both tasks succeeding and the second task using the saved skill. The ownership matrix on slide 45 distinguishes known policy and high-stakes admission, where human judgment is valuable, from repeatable routing and executable checks, where automation can supply evidence.</p></section>
+  <figure class="fig"><ul class="term-flow"><li>task 1 success + save</li><li>library</li><li>task 2 retrieves and uses</li><li>task 2 outcome</li><li>reuse credit</li></ul><figcaption><b>Look for:</b> Credit skill reuse when it happens; use human judgment when correctness needs an owner.</figcaption></figure>
+  <section class="term-part"><h3>Worked example</h3><div class="tbl"><table>
+<thead>
+<tr>
+<th>Slide 43: AppWorld test-normal scenario completion, Qwen2.5-32B</th>
+<th align="right">Score</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Outcome only</td>
+<td align="right">55.4</td>
+</tr>
+<tr>
+<td>Both tasks succeed</td>
+<td align="right">56.6</td>
+</tr>
+<tr>
+<td>Successful skill reuse</td>
+<td align="right">60.7</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Worked design example, Beyond the lecture.</strong> Task 1 succeeds and saves a search helper. Task 2 succeeds with no skill call. Under <code>r₁ + 1[both succeed] · 1[task 2 reused its skill]</code>, the extra term is zero. For a high-impact reporting rule, keep an accountable human owner even if fixture tests can run automatically.</p></section>
+  <section class="term-part"><h3>From the lecture</h3><blockquote class="quote"><p>Slide 43: “value unknown until reuse”; slide 45: “Ownership of memory decisions”. At <a href="https://www.youtube.com/watch?v=6zigF2a-2Pw&amp;t=4452s">74:12</a>, “did the second task succeed?” <a href="https://aclanthology.org/2026.acl-long.69/">SAGE</a> · <a href="https://aclanthology.org/2026.acl-long.981/">AgeMem</a>.</p></blockquote></section>
+  <aside class="insight"><h3>★ Insight</h3><p>A reuse reward is observable credit, not proof of causal value. For a deployment decision, compare outcomes with and without the artifact as well.</p></aside>
+  <section class="check"><h3>Check yourself</h3><p>Both tasks succeed and the second calls an unneeded helper. What can the reward miss?</p>
+    <details><summary>Reveal answer</summary><p>It can reward a recorded call that did not improve the result. Use an ablation, check which actions the helper replaced, and measure any new costs before declaring the skill useful.</p></details>
+  </section>
+  <div class="term-foot"><button class="btn understood" type="button" aria-pressed="false">Mark understood</button><a class="chip" href="#top">Back to top</a></div>
+</article>
+  </main>
+</div>
+<footer class="site-foot">
+  <p>Sources: <a href="https://www.cmu-agents.com/slides/lecture-04-memory-and-skills.pdf">official slides</a> and <a href="https://www.youtube.com/watch?v=6zigF2a-2Pw">recording</a>. Supporting papers are linked where used.</p>
+  <p><a href="index.html">← Lecture 4 study notes</a> · <a href="../index.html">All lectures</a></p>
+</footer>
+<div id="dock" hidden>
+  <div class="bar"><span id="dock-label">Lecture 4</span><span><a id="dock-yt" href="#" target="_blank" rel="noopener">YouTube ↗</a> <button type="button" id="dock-close" aria-label="Close video">✕</button></span></div>
+  <div id="dock-frame"></div>
+</div>
+<script>
+/* =====================================================================
+   SHARED TERM-GUIDE SCRIPT (reusable: set the CONFIG values, keep the rest)
+   Builds the index from <article class="term">, adds filter, scroll-spy,
+   "Mark understood" progress, light/dark theme and the video dock.
+   ===================================================================== */
+const CONFIG = { videoId: '6zigF2a-2Pw', storageKey: 'cmu11768-l4-terms', label: 'Lecture 4' };
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const store = {
+  get() { try { return JSON.parse(localStorage.getItem(CONFIG.storageKey)) || {}; } catch (e) { return {}; } },
+  set(v) { try { localStorage.setItem(CONFIG.storageKey, JSON.stringify(v)); } catch (e) {} }
+};
+const fmt = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+
+(function theme() {
+  const btn = $('#theme'), root = document.documentElement;
+  const saved = store.get().theme;
+  const apply = t => { root.dataset.theme = t; btn.setAttribute('aria-pressed', String(t === 'dark')); btn.textContent = t === 'dark' ? 'Light mode' : 'Dark mode'; };
+  apply(saved || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+  btn.addEventListener('click', () => { const t = root.dataset.theme === 'dark' ? 'light' : 'dark'; apply(t); const s = store.get(); s.theme = t; store.set(s); });
+})();
+
+const terms = $$('article.term');
+(function index() {
+  const list = $('#index-list');
+  terms.forEach((t, i) => {
+    const li = document.createElement('li'); li.dataset.id = t.id;
+    li.innerHTML = `<a href="#${t.id}"><span class="n">${String(i + 1).padStart(2, '0')}</span><span>${t.dataset.title}</span></a>`;
+    list.append(li);
+  });
+  const filter = $('#filter'), empty = $('#index-empty');
+  filter.addEventListener('input', () => {
+    const q = filter.value.trim().toLowerCase(); let shown = 0;
+    terms.forEach(t => {
+      const hit = !q || (t.dataset.title + ' ' + t.dataset.keywords + ' ' + t.textContent).toLowerCase().includes(q);
+      t.hidden = !hit; $(`li[data-id="${t.id}"]`, list).hidden = !hit; if (hit) shown++;
+    });
+    empty.hidden = shown > 0;
+  });
+  const nav = $('#index'), tog = $('#index-toggle');
+  tog.addEventListener('click', () => { const open = nav.classList.toggle('open'); tog.setAttribute('aria-expanded', String(open)); });
+  list.addEventListener('click', e => { if (e.target.closest('a') && nav.classList.contains('open')) { nav.classList.remove('open'); tog.setAttribute('aria-expanded', 'false'); } });
+  const spy = new IntersectionObserver(entries => {
+    entries.forEach(en => { if (en.isIntersecting) $$('#index-list a').forEach(a => a.setAttribute('aria-current', String(a.getAttribute('href') === '#' + en.target.id))); });
+  }, { rootMargin: '-30% 0px -60% 0px' });
+  terms.forEach(t => spy.observe(t));
+})();
+
+(function progress() {
+  const render = () => {
+    const done = store.get().done || {}; let n = 0;
+    terms.forEach(t => {
+      const on = !!done[t.id]; if (on) n++;
+      const b = $('.term-foot .understood', t); b.setAttribute('aria-pressed', String(on)); b.textContent = on ? 'Understood' : 'Mark understood';
+      const li = $(`#index-list li[data-id="${t.id}"]`); if (li) li.classList.toggle('done', on);
+    });
+    $('#meter-fill').style.width = (100 * n / terms.length) + '%';
+    $('#meter').setAttribute('aria-valuemax', terms.length); $('#meter').setAttribute('aria-valuenow', n);
+    $('#meter-label').textContent = `${n} / ${terms.length} understood`;
+  };
+  terms.forEach(t => $('.term-foot .understood', t).addEventListener('click', () => {
+    const s = store.get(); s.done = s.done || {}; s.done[t.id] = !s.done[t.id]; store.set(s); render();
+  }));
+  render();
+})();
+
+(function video() {
+  const dock = $('#dock'), frame = $('#dock-frame');
+  const play = s => {
+    const watch = `https://www.youtube.com/watch?v=${CONFIG.videoId}&t=${s}s`;
+    if (location.protocol === 'file:') { window.open(watch, '_blank', 'noopener'); return; }
+    frame.innerHTML = `<iframe src="https://www.youtube.com/embed/${CONFIG.videoId}?start=${s}&autoplay=1&rel=0" title="${CONFIG.label} recording at ${fmt(s)}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
+    $('#dock-yt').href = watch; $('#dock-label').textContent = `${CONFIG.label} · ${fmt(s)}`; dock.hidden = false;
+  };
+  $$('button.play[data-t]').forEach(b => { const s = +b.dataset.t; b.setAttribute('aria-label', `Play the recording from ${fmt(s)}`); b.addEventListener('click', () => play(s)); });
+  $('#dock-close').addEventListener('click', () => { frame.innerHTML = ''; dock.hidden = true; });
+})();
+
+/* Segmented buttons: [data-*] groups with aria-pressed. */
+function bindSeg(group, attr, on) {
+  const btns = $$(`button[data-${attr}]`, group);
+  const pick = b => { btns.forEach(x => x.setAttribute('aria-pressed', String(x === b))); on(b.dataset[attr]); };
+  btns.forEach(b => b.addEventListener('click', () => pick(b)));
+  pick(btns.find(b => b.getAttribute('aria-pressed') === 'true') || btns[0]);
+}
+const svgNS = 'http://www.w3.org/2000/svg';
+function el(tag, attrs = {}, text) { const e = document.createElementNS(svgNS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text != null) e.textContent = text; return e; }
+/* ===================== END SHARED TERM-GUIDE SCRIPT ===================== */
+
+</script>
+</body>
+</html>
