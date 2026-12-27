@@ -158,6 +158,12 @@ td.num, th.num { text-align:right; font-variant-numeric:tabular-nums }
 @media (prefers-reduced-motion:reduce) { *, *::before, *::after { transition:none !important; animation:none !important; scroll-behavior:auto !important } }
 @media print { .top, .index, #dock, .term-foot, .controls { display:none !important } .layout { display:block } .check details { display:block } }
 /* ===================== END SHARED TERM-GUIDE STYLES ===================== */
+/* clarity-rewrite figure styles */
+.fig svg.big { width:100%; height:auto; max-width:560px; display:block; margin:6px auto }
+.fig svg.big .svg-text { font-size:14px }
+.fig svg.big .svg-muted { font-size:12.5px }
+.s-arrowhead { fill:var(--muted) }
+
 
 
 
@@ -258,47 +264,75 @@ td.num, th.num { text-align:right; font-variant-numeric:tabular-nums }
       <a class="chip card" href="index.html#card-3">Card 3: when to call →</a>
     </div>
   </header>
-  <section class="term-part">
-    <h3>Intuition</h3>
-    <p class="lead">Check a clock when you need the current time. Use a calculator when you already have all the numbers but want the exact answer.</p>
-  </section>
-  <section class="term-part">
-    <h3>How it works</h3>
-    <p>Slide 3: a tool is "an interface through which a language model can invoke an external computer program", such as search, a calculator, a browser, Python or an API. The model proposes; external software decides whether and how to execute.</p>
-    <dl class="defs">
-      <div><dt>Extend</dt><dd>Access information or actions unavailable in the model's parameters (slide 4).</dd></div>
-      <div><dt>Facilitate</dt><dd>Delegate operations that external programs perform more reliably or efficiently (slide 4).</dd></div>
-    </dl>
-    <div class="tbl"><table><caption>Slide 5: tool-use scenarios. "Call tools only when their benefit outweighs latency, cost, failure, and risk."</caption>
-      <thead><tr><th>Need</th><th>Example tool</th><th>Benefit</th></tr></thead>
-      <tbody><tr><td>Current information</td><td>Search</td><td>Fresh evidence</td></tr>
-      <tr><td>Exact computation</td><td>Calculator or Python</td><td>Reliable execution</td></tr>
-      <tr><td>Private state</td><td>Account API</td><td>Authorized application data</td></tr>
-      <tr><td>External action</td><td>Browser or API</td><td>Changes the environment</td></tr></tbody></table></div>
-  </section>
-  <figure class="fig sorter" id="ef-sorter">
+<section class="term-part">
+<h3>Intuition</h3>
+<p class="lead">You can do long division with pencil and paper, but you reach for a calculator because it's faster and never slips. You can't tell today's date from memory after four months away, so you check your phone. The calculator <strong>helps with something you could do</strong>; the phone <strong>gives you something you couldn't know</strong>.</p>
+<p>For a language model these are the two reasons to use a tool: <strong>facilitate</strong> (could do it, but a program does it better) and <strong>extend</strong> (can't do it at all).</p>
+</section>
+<section class="term-part">
+<h3>In the lecture</h3>
+<p>Graham's definition <button class="play" type="button" data-t="15">▶ 0:15</button> (slide 3): a tool is an interface through which a language model can invoke an external computer program. The model can't do this alone because "it's fundamentally a token predicting machine". The calling method is standardized; what happens downstream varies widely (search, calculator, browser, Python, arbitrary APIs).</p>
+<p>His two examples <button class="play" type="button" data-t="125">▶ 2:05</button> (slide 4):</p>
+<ul><li><strong>Extend</strong>: getting the time. The model's newest data is "from four months ago" and its parameters are frozen, so it can't know the current time without calling something.</li><li><strong>Facilitate</strong>: math. Models can do math "quite well nowadays", but multiplying two seven-digit numbers takes them "a very long time" of reasoning, while a calculator is instant.</li></ul>
+<p>He then splits these into four uses <button class="play" type="button" data-t="163">▶ 2:43</button> (slide 5): look up current information (fresh evidence), exact computation (Python, calculators), access private state (information about the user), and change the external environment (browsing, calling an API).</p>
+</section>
+<figure class="fig">
+<h4>Four uses, two reasons</h4>
+<svg class="big" viewBox="0 0 480 200" role="img" aria-label="Two columns. Extend, which the model cannot do alone: fresh evidence, private state, change the environment. Facilitate, which it could do but slower or less reliably: exact computation."><defs><marker id="arr-tool-extend-facilitate-1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="s-arrowhead"/></marker></defs>
+<rect x="10" y="12" width="290" height="176" rx="10" class="s-blue-soft"/>
+<text x="155" y="34" text-anchor="middle" class="svg-text" font-weight="700">Extend: the model can't</text>
+<rect x="24" y="50" width="262" height="36" rx="7" class="s-box"/><text x="36" y="73" class="svg-text">🕐 fresh evidence: time, news</text>
+<rect x="24" y="94" width="262" height="36" rx="7" class="s-box"/><text x="36" y="117" class="svg-text">🔒 private state: the user's data</text>
+<rect x="24" y="138" width="262" height="36" rx="7" class="s-box"/><text x="36" y="161" class="svg-text">🛒 change the environment: API</text>
+<rect x="314" y="12" width="156" height="176" rx="10" class="s-green-soft"/>
+<text x="392" y="34" text-anchor="middle" class="svg-text" font-weight="700">Facilitate</text>
+<text x="392" y="52" text-anchor="middle" class="svg-muted">could, but slower</text>
+<rect x="326" y="72" width="132" height="54" rx="7" class="s-box"/><text x="392" y="95" text-anchor="middle" class="svg-text">🧮 exact</text><text x="392" y="113" text-anchor="middle" class="svg-text">computation</text>
+<text x="392" y="156" text-anchor="middle" class="svg-muted">7-digit × 7-digit</text>
+</svg>
+<figcaption><b>Look for:</b> only one of the four uses sits under "facilitate". The others reach information or actions that no amount of reasoning could produce.</figcaption>
+</figure>
+<section class="term-part">
+<h3>How it works, step by step</h3>
+<ol class="steps"><li>Ask: <strong>can the model produce this from what's in its weights and context?</strong> If not (today's time, your calendar), a tool <em>extends</em> it.</li><li>If it can, ask: <strong>would a program do it faster or more reliably?</strong> If so (big arithmetic), a tool <em>facilitates</em>.</li><li>If neither, answer directly. Every call costs a round trip, and tools can fail.</li><li>The calling mechanism is the same in every case; only the downstream program differs.</li></ol>
+</section>
+<figure class="fig sorter" id="ef-sorter">
     <h4>Extend, facilitate, or no tool?</h4>
     <div id="ef-box"></div>
     <div class="controls"><button class="btn" type="button" id="ef-check">Check</button><button class="btn" type="button" id="ef-reset">Reset</button><span class="readout" id="ef-read" role="status"></span></div>
     <figcaption><b>Look for:</b> classify by what the tool adds to <em>this</em> request, not by the tool's name. <span class="tag beyond">Beyond the lecture</span>Example requests.</figcaption>
   </figure>
-  <section class="term-part">
-    <h3>From the lecture</h3>
-    <blockquote class="quote"><p>"language model cannot do this on its own because it's fundamentally a token predicting machine"</p><footer>Graham Neubig <button class="play" type="button" data-t="33">▶ 0:33</button></footer></blockquote>
-    <blockquote class="quote"><p>"the method for tool calling is standardized but what you do downstream with the tool call can be very different"</p><footer>Graham Neubig <button class="play" type="button" data-t="58">▶ 0:58</button></footer></blockquote>
-  </section>
-  <aside class="insight"><h3>★ Insight</h3><ul>
-    <li>Every call costs latency and money and can fail. A tool earns its place only when the benefit is bigger.</li>
-    <li>The calling mechanism is the same for every tool; what happens downstream is wildly different. That's why the rest of this lecture separates mechanics from consequences.</li>
-  </ul></aside>
-  <section class="check">
-    <h3>Check yourself</h3>
-    <p class="q">The model knows a city exists. Can it reliably say whether a train station there is closed today without a tool?</p>
-    <details><summary>Reveal answer</summary>
-      <p><strong>No.</strong> Today's closure isn't in its parameters. A suitable lookup would <em>extend</em> what it can know.</p>
-    </details>
-  </section>
-  <div class="term-foot"><button class="btn understood" type="button" aria-pressed="false">Mark understood</button><a class="chip" href="#top">Back to top</a></div>
+<section class="term-part">
+<h3>Extend vs. facilitate</h3>
+<div class="tbl"><table><thead><tr><th scope="col"></th><th scope="col">Extend</th><th scope="col">Facilitate</th></tr></thead><tbody><tr><th scope="row">Can the model do it alone?</th><td>No</td><td>Yes, but slower or less reliably</td></tr><tr><th scope="row">Graham's example</th><td>Current time (data "four months ago")</td><td>Multiply two seven-digit numbers</td></tr><tr><th scope="row">Slide 5 uses</th><td>Fresh evidence, private state, change the environment</td><td>Exact computation</td></tr><tr><th scope="row">Without the tool</th><td>A guess, or "I don't know"</td><td>A slow, possibly wrong, reasoning chain</td></tr></tbody></table></div>
+
+</section>
+<section class="term-part">
+<h3>In their words</h3>
+<blockquote class="quote"><p>“a tool is basically an interface through which a language model can invoke an external computer program.”</p><footer>Graham Neubig <button class="play" type="button" data-t="22">▶ 0:22</button></footer></blockquote>
+<blockquote class="quote"><p>“one thing the the language model fundamentally cannot do would be get the time four months ago or something like that. So the most recent information it saw is from four months ago and then its parameters are frozen.”</p><footer>Graham Neubig <button class="play" type="button" data-t="126">▶ 2:06</button></footer></blockquote>
+<blockquote class="quote"><p>“language models can do math actually quite well nowadays, but they take a lot longer than calling a calculator to do math”</p><footer>Graham Neubig <button class="play" type="button" data-t="149">▶ 2:29</button></footer></blockquote>
+</section>
+<section class="term-part">
+<h3>Questions from the class</h3>
+<div class="tbl"><table><caption><span class="tag said">Said in the lecture</span> Student questions and answers from the recording.</caption><thead><tr><th scope="col">Question</th><th scope="col">Answer</th></tr></thead><tbody><tr><td>Graham: what are your top uses of ChatGPT now, and what tool would each need? (<button class="play" type="button" data-t="229">▶ 3:49</button>)</td><td>Students: writing code (it can run Blender, so code execution plus display), generating images (an image-generation tool), recommending products (web search, or APIs to Google or Amazon), rendering LaTeX and producing a PDF (a tool; Graham first wondered if it was just front-end rendering), and interacting with Slack (a specialized API).</td></tr></tbody></table></div>
+</section>
+<section class="term-part">
+<h3>Connections to other lectures</h3>
+<ul><li>Lecture 1, <a href="../01-what-is-an-agent/terms.html#tool-definition">Tool definition and chat template</a>: Daniel's weather.gov example of a tool as an interface to the environment.</li><li>Term 2, <a href="#finish-vs-tools">External tools vs. finish</a>: the five everyday tool categories Graham built from these answers.</li><li>Lecture 4, <a href="../04-skills-and-memory/terms.html#memory-vs-skill">Memory vs. skill</a>: private state becomes even more important once agents remember users.</li></ul>
+</section>
+<aside class="insight"><h3>★ Insight</h3>
+<ul><li>Classify by <strong>what the tool adds for this task</strong>: the same Python tool facilitates arithmetic but extends the model when it reads your files.</li><li>"Facilitate" is a cost argument. As models get better at math, the line moves; "extend" doesn't move, because frozen weights can't know today's date.</li><li>The four uses also hint at risk: changing the environment is the one that can't be undone.</li></ul>
+</aside>
+<section class="check">
+<h3>Check yourself</h3>
+<p class="q">Which reason applies, extend or facilitate? (a) "What's the weather in Pittsburgh right now?" (b) "Sort these 2,000 numbers I pasted." (c) "What did I order last week?"</p>
+<details><summary>Reveal the worked answer</summary>
+<div class="tbl"><table><thead><tr><th scope="col">Request</th><th scope="col">Reason</th><th scope="col">Why</th></tr></thead><tbody><tr><td>(a)</td><td>Extend</td><td>Current conditions aren't in frozen weights.</td></tr><tr><td>(b)</td><td>Facilitate</td><td>The numbers are in the context; the model could sort them, but code is faster and exact.</td></tr><tr><td>(c)</td><td>Extend</td><td>Private state: the user's order history isn't in the model at all.</td></tr></tbody></table></div>
+<p><strong>Common wrong answer:</strong> calling (b) "extend" because 2,000 numbers feels too big. Size makes it slow, not impossible; that is what <em>facilitate</em> means.</p>
+</details>
+</section>
+<div class="term-foot"><button class="btn understood" type="button" aria-pressed="false">Mark understood</button><a class="chip" href="#top">Back to top</a></div>
 </article>
 
 <article class="term" id="finish-vs-tools" data-title="External tools vs. finish" data-keywords="finish control action search_web execute_code generate_image create_grocery_cart custom function ChatGPT agent">
@@ -315,22 +349,21 @@ td.num, th.num { text-align:right; font-variant-numeric:tabular-nums }
       <a class="chip card" href="index.html#card-4">Main notes, card 4 →</a>
     </div>
   </header>
-  <section class="term-part">
-    <h3>Intuition</h3>
-    <p class="lead">Closing a work order is different from phoning a supplier or placing a new order.</p>
-  </section>
-  <section class="term-part">
-    <h3>The five examples (building ChatGPT)</h3>
-    <div class="tbl"><table><caption>Slides 8–12, each with the slide's own example call.</caption>
-      <thead><tr><th>Kind</th><th>Call</th><th>What comes back</th></tr></thead>
-      <tbody><tr><td>Textual response <span class="tag slide">control</span></td><td><code>finish("Accra is the capital of Ghana.")</code></td><td>Nothing: the loop stops</td></tr>
-      <tr><td>Information retrieval</td><td><code>search_web("site:cmu.edu announced today")</code></td><td>Three matching news items…</td></tr>
-      <tr><td>Code execution</td><td><code>execute_code("sum([18,23,41,54])/4")</code></td><td><code>34.0</code></td></tr>
-      <tr><td>Image generation</td><td><code>generate_image("watercolor robot studying in a library")</code></td><td><code>generated_image.png</code></td></tr>
-      <tr><td>Custom function</td><td><code>create_grocery_cart(["bananas","milk","coffee"])</code></td><td>Cart C17 · 3 items · $31.42</td></tr></tbody></table></div>
-    <p>Slide 8 says it plainly: <code>finish(text)</code> returns the final text and stops the loop. It is "a harness control action, not an external program."</p>
-  </section>
-  <figure class="fig">
+<section class="term-part">
+<h3>Intuition</h3>
+<p class="lead">At the end of a phone call with a help desk, the agent can <strong>hang up with an answer</strong> ("your order ships Friday"), or <strong>put you on hold to call the warehouse</strong>. Hanging up ends the call. Calling the warehouse starts more work, and the answer comes back before the call goes on.</p>
+<p>An agent's turn ends the same two ways: <strong>finish</strong> (return text and stop the loop), or <strong>call an external tool</strong> (get a result and continue).</p>
+</section>
+<section class="term-part">
+<h3>In the lecture</h3>
+<p>Graham groups the ChatGPT answers into five categories <button class="play" type="button" data-t="372">▶ 6:12</button> (slides 7–12). He adds that ChatGPT "is an agent now" <button class="play" type="button" data-t="390">▶ 6:30</button>, because it makes iterative tool calls.</p>
+<ol class="steps"><li><strong>Textual responses</strong> <button class="play" type="button" data-t="372">▶ 6:12</button>, "the boring one". Two ways to end the loop: a <strong>finish tool</strong> that outputs the text, or simply <strong>not calling any tool</strong>.</li><li><strong>Web search / retrieval</strong> <button class="play" type="button" data-t="431">▶ 7:11</button>. "Rag is dead" claims got laughs, but retrieval-augmented generation is "so alive that people think it's dead": it is now just normal.</li><li><strong>Code execution</strong> <button class="play" type="button" data-t="498">▶ 8:18</button> for calculations.</li><li><strong>Image generation</strong> <button class="play" type="button" data-t="515">▶ 8:35</button>. The model <strong>expands the query</strong>: the slide's image is a "watercolor robot studying in a library", and the prompt sent to the image tool differed from what the user wrote.</li><li><strong>Custom functions</strong> <button class="play" type="button" data-t="593">▶ 9:53</button>: "buy me bananas, milk and coffee" could build a grocery cart through the Instacart API.</li></ol>
+</section>
+<section class="term-part">
+<h3>How it works, step by step</h3>
+<ol class="steps"><li>The model generates a turn.</li><li>If the turn contains <strong>no tool call</strong>, or calls <code>finish(text)</code>, the harness returns the text to the user and <strong>stops the loop</strong>.</li><li>If it contains an <strong>external call</strong> (search, code, image, custom), the harness runs it and appends the result.</li><li>The model is called again with the result in view.</li><li>Note what kind of external call it was: retrieval returns information; a custom function like the grocery cart can <strong>change state</strong>.</li></ol>
+</section>
+<figure class="fig">
     <h4>Two exits from a model turn</h4>
     <svg viewBox="0 0 640 150" role="img" aria-labelledby="f-l2-2t">
       <title id="f-l2-2t">From a model turn, finish goes straight to the final response and ends the loop. An external call goes to a program, whose observation returns to the model.</title>
@@ -345,23 +378,34 @@ td.num, th.num { text-align:right; font-variant-numeric:tabular-nums }
     </svg>
     <figcaption><b>Look for:</b> only the lower path touches the outside world. Both look like a call in the model's output.</figcaption>
   </figure>
-  <section class="term-part">
-    <h3>From the lecture</h3>
-    <blockquote class="quote"><p>"It's an agent because it makes iterative tool calls to answer your queries"</p><footer>Graham Neubig, on ChatGPT <button class="play" type="button" data-t="397">▶ 6:37</button></footer></blockquote>
-    <p><span class="tag said">Said in the lecture</span>He gave two ways to implement a textual response: a finish tool, or simply ending the loop when the agent decides not to call a tool (<button class="play" type="button" data-t="409">▶ 6:49</button>).</p>
-  </section>
-  <aside class="insight"><h3>★ Insight</h3><ul>
-    <li>Track control actions, retrieval and mutations separately. They fail differently and need different checks.</li>
-    <li>A call-shaped interface tells you nothing about consequences. <code>create_grocery_cart</code> changes state; <code>search_web</code> doesn't.</li>
-  </ul></aside>
-  <section class="check">
-    <h3>Check yourself</h3>
-    <p class="q">An agent calls <code>finish("Draft saved")</code> without ever calling the save tool. Was anything saved?</p>
-    <details><summary>Reveal answer</summary>
-      <p><strong>No.</strong> <code>finish</code> only delivers the claim and stops the loop. Check the trace for an actual save call and its result.</p>
-    </details>
-  </section>
-  <div class="term-foot"><button class="btn understood" type="button" aria-pressed="false">Mark understood</button><a class="chip" href="#top">Back to top</a></div>
+<section class="term-part">
+<h3>The five categories (slides 7–12)</h3>
+<div class="tbl"><table><thead><tr><th scope="col"></th><th scope="col">Ends the loop?</th><th scope="col">Returns</th><th scope="col">Can change the world?</th></tr></thead><tbody><tr><th scope="row">Text / finish</th><td>Yes</td><td>Final text</td><td>No</td></tr><tr><th scope="row">Web search (RAG)</th><td>No</td><td>Retrieved information</td><td>No</td></tr><tr><th scope="row">Code execution</th><td>No</td><td>Program output</td><td>Possibly (files, processes)</td></tr><tr><th scope="row">Image generation</th><td>No</td><td>An image (from an expanded query)</td><td>No</td></tr><tr><th scope="row">Custom function (Instacart)</th><td>No</td><td>Result of the action</td><td>Yes (a cart is created)</td></tr></tbody></table></div>
+
+</section>
+<section class="term-part">
+<h3>In their words</h3>
+<blockquote class="quote"><p>“It's an agent because it makes iterative tool calls to answer your queries.”</p><footer>Graham Neubig <button class="play" type="button" data-t="393">▶ 6:33</button></footer></blockquote>
+<blockquote class="quote"><p>“One way you can implement these is you can have a finish tool that says, "Okay, I'm done interacting with the user, so I'm just going to finish and and output some text." The other way you can do it is if the agent decides to not call a tool, you can just finish the agentic loop.”</p><footer>Graham Neubig <button class="play" type="button" data-t="406">▶ 6:46</button></footer></blockquote>
+<blockquote class="quote"><p>“it's it's so alive that people think it's dead.”</p><footer>Graham Neubig <button class="play" type="button" data-t="481">▶ 8:01</button></footer></blockquote>
+</section>
+<section class="term-part">
+<h3>Connections to other lectures</h3>
+<ul><li>Lecture 1, <a href="../01-what-is-an-agent/terms.html#react-loop">ReAct loop</a>: Daniel's "some tool calls end the task", the same finish idea.</li><li>Lecture 1, <a href="../01-what-is-an-agent/terms.html#autonomy">Autonomy and oversight</a>: the custom-function category is where "ask first" matters.</li><li>Term 3, <a href="#codeact">CodeAct</a>: code execution as a meta-tool.</li></ul>
+</section>
+<aside class="insight"><h3>★ Insight</h3>
+<ul><li><code>finish</code> is a control signal to the harness, not an action in the world. It can say "saved" without anything being saved.</li><li>Image generation shows the model doing real work <strong>before</strong> the call: writing a better query is part of using the tool.</li><li>Graham's RAG point: a technique disappears from discussion once it becomes the default, not when it dies.</li></ul>
+</aside>
+<section class="check">
+<h3>Check yourself</h3>
+<p class="q">An agent's last turn is <code>finish("I've added bananas, milk and coffee to your cart.")</code>. The trace has no Instacart call. What's in the cart?</p>
+<details><summary>Reveal the worked answer</summary>
+<p><strong>Nothing from this run.</strong> <code>finish</code> only returns text and stops the loop; it doesn't call Instacart. The claim is unsupported. Only an <code>add_to_cart</code> (or similar) call with a successful result would put items in the cart.</p>
+<p>Fix: in evaluation, check the external system (or the tool results), not the final message.</p>
+<p><strong>Common wrong answer:</strong> "The cart has the three items, because the agent said so." The final text is a claim; the tool result is the evidence.</p>
+</details>
+</section>
+<div class="term-foot"><button class="btn understood" type="button" aria-pressed="false">Mark understood</button><a class="chip" href="#top">Back to top</a></div>
 </article>
 
 <article class="term" id="codeact" data-title="CodeAct and programmatic composition" data-keywords="CodeAct code as action meta-tool programmatic tool calling composition loops variables success rate turns">
@@ -379,41 +423,76 @@ td.num, th.num { text-align:right; font-variant-numeric:tabular-nums }
       <a class="chip card" href="index.html#card-5">Main notes, card 5 →</a>
     </div>
   </header>
-  <section class="term-part">
-    <h3>Intuition</h3>
-    <p class="lead">Instead of going back to the model after every calculator keystroke, send one small program that does the whole calculation.</p>
-  </section>
-  <section class="term-part">
-    <h3>How it works</h3>
-    <p>Slide 14: code composes control flow, libraries and multiple operations in one action. Variables hold intermediate results, loops repeat, and branches react to values, all without another model turn. <span class="tag said">Said in the lecture</span>Graham described any piece of code as a tree of function calls (assignment, subtraction and so on), which is why code works as a "meta-tool".</p>
-  </section>
-  <figure class="fig" id="turns-fig">
+<section class="term-part">
+<h3>Intuition</h3>
+<p class="lead">Ordering one dish at a time and waiting for each before deciding the next is slow. Handing the kitchen a whole <strong>written order</strong> ("starter for four, then two mains, swap fries for salad if they're out") lets them do everything in one go, including the "if".</p>
+<p>Calling tools one at a time is ordering dish by dish. <strong>CodeAct</strong> hands over a small program: several calls, variables, loops and ifs in one action.</p>
+</section>
+<section class="term-part">
+<h3>In the lecture</h3>
+<p>Graham <button class="play" type="button" data-t="628">▶ 10:28</button>: one way to give tools is "a list of 50 or 70 API functions", one call per step. Code is special <button class="play" type="button" data-t="645">▶ 10:45</button>: it's a <strong>meta-tool</strong>. His example <button class="play" type="button" data-t="661">▶ 11:01</button>: "the bakers baked 200 loaves of bread, how many did they have left": each line calls an assignment tool, a subtraction tool, and so on. A program is a <strong>tree of function calls</strong>, and it can include loops and other control flow. You can import libraries <button class="play" type="button" data-t="709">▶ 11:49</button> (calling pandas "opened up all of the tools in pandas") and write your own helpers.</p>
+<p>The task from the CodeAct paper <button class="play" type="button" data-t="775">▶ 12:55</button> (slide 15): find the most cost-effective country to buy a phone, considering the <strong>US, Japan, Germany and India</strong>. With JSON tool calls you look up rates, look up the price, convert and tax, then do it again for the next country, step after step. With code <button class="play" type="button" data-t="808">▶ 13:28</button> it is "a single program". Results <button class="play" type="button" data-t="824">▶ 13:44</button> (slide 16): success goes up and turns go down, even "for tasks that didn't traditionally require code".</p>
+</section>
+<figure class="fig">
+<h4>Twelve round trips vs. one program</h4>
+<svg class="big" viewBox="0 0 480 226" role="img" aria-label="Left: separate calls for each country, each returning to the model: lookup rate, lookup price, convert, repeated for four countries. Right: one program loops over the four countries, calls the same functions inside, and returns the cheapest."><defs><marker id="arr-codeact-1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="s-arrowhead"/></marker></defs>
+<text x="110" y="20" text-anchor="middle" class="svg-text" font-weight="700">One tool per turn</text>
+<rect x="14" y="32" width="192" height="26" rx="5" class="s-box"/><text x="22" y="50" class="svg-muted">rates(DE) ↩ model</text>
+<rect x="14" y="62" width="192" height="26" rx="5" class="s-box"/><text x="22" y="80" class="svg-muted">price(DE) ↩ model</text>
+<rect x="14" y="92" width="192" height="26" rx="5" class="s-box"/><text x="22" y="110" class="svg-muted">convert_and_tax ↩ model</text>
+<rect x="14" y="122" width="192" height="26" rx="5" class="s-box"/><text x="22" y="140" class="svg-muted">rates(JP) ↩ model …</text>
+<text x="110" y="176" text-anchor="middle" class="svg-text">≈ 3 calls × 4 countries</text>
+<text x="110" y="196" text-anchor="middle" class="svg-muted">a model turn after each</text>
+<path d="M240 20V210" class="s-line" stroke-dasharray="4 4"/>
+<text x="360" y="20" text-anchor="middle" class="svg-text" font-weight="700">CodeAct</text>
+<rect x="258" y="32" width="212" height="128" rx="8" class="s-green-soft"/>
+<text x="270" y="54" class="svg-text">for c in [US, JP, DE, IN]:</text>
+<text x="286" y="76" class="svg-text">r = rates(c)</text>
+<text x="286" y="98" class="svg-text">p = price(c)</text>
+<text x="286" y="120" class="svg-text">cost[c] = convert(p, r)</text>
+<text x="270" y="144" class="svg-text">min(cost)</text>
+<text x="360" y="186" text-anchor="middle" class="svg-text">1 action, 1 result</text>
+</svg>
+<figcaption><b>Look for:</b> the same functions run in both panels. CodeAct moves the loop out of the model's turns and into the program. The function names are simplified from slide 15 <span class="tag beyond">Beyond the lecture</span>.</figcaption>
+</figure>
+<section class="term-part">
+<h3>How it works, step by step</h3>
+<ol class="steps"><li>Give the agent a code-execution tool, plus the functions (or libraries) it may use.</li><li>The model writes a program instead of one JSON call: variables hold intermediate values, a loop covers all four countries, an <code>if</code> handles a missing price.</li><li>The harness runs the whole program once, in a sandbox.</li><li>One observation comes back: the printed result, or an error trace.</li><li>Fewer model turns mean fewer chances to lose track and less re-sent context.</li></ol>
+</section>
+<figure class="fig" id="turns-fig">
     <h4>Count the model turns</h4>
     <div class="controls"><div class="seg" role="group" aria-label="Action style"><button type="button" data-style="json" aria-pressed="true">One call per turn</button><button type="button" data-style="code">CodeAct program</button></div><label class="field">Prices to compare<input id="turns-n" type="number" min="1" max="20" value="3"></label></div>
     <div class="log" id="turns-log"></div>
     <p class="readout" id="turns-read"></p>
     <figcaption><b>Look for:</b> the underlying lookups and conversions still happen; what shrinks is the number of round trips through the model. <span class="tag beyond">Beyond the lecture</span>Toy task: convert prices to one currency and pick the cheapest.</figcaption>
   </figure>
-  <section class="term-part">
-    <h3>The CodeAct results (slide 16)</h3>
-    <p>In the displayed subset, code had the best success rate for <strong>8 of 8</strong> models and used the fewest turns for <strong>7 of 8</strong>. Across all 17 models, both counts are <strong>12 of 17</strong>. That's a result on the compared tasks and models, not a guarantee for every tool.</p>
-  </section>
-  <section class="term-part">
-    <h3>From the lecture</h3>
-    <blockquote class="quote"><p>"the success rate goes up and the average number of interaction turns goes down … this is even for tasks that didn't traditionally require code"</p><footer>Graham Neubig <button class="play" type="button" data-t="836">▶ 13:56</button></footer></blockquote>
-  </section>
-  <aside class="insight"><h3>★ Insight</h3><ul>
-    <li>Composition moves control flow out of model turns and into executable code. It doesn't remove the work itself.</li>
-    <li>A typed API could expose the same batch operation. Code is the general version of that idea.</li>
-  </ul></aside>
-  <section class="check">
-    <h3>Check yourself</h3>
-    <p class="q">Does one CodeAct call mean only one underlying operation ran?</p>
-    <details><summary>Reveal answer</summary>
-      <p><strong>No.</strong> The program can run many operations; the harness only made one execution call.</p>
-    </details>
-  </section>
-  <div class="term-foot"><button class="btn understood" type="button" aria-pressed="false">Mark understood</button><a class="chip" href="#top">Back to top</a></div>
+<section class="term-part">
+<h3>Slide 16 results (CodeAct, Wang et al., ICML 2024)</h3>
+<div class="tbl"><table><thead><tr><th scope="col"></th><th scope="col">Displayed subset (8 models)</th><th scope="col">All 17 models</th></tr></thead><tbody><tr><th scope="row">Code had the best success rate</th><td>8 of 8</td><td>12 of 17</td></tr><tr><th scope="row">Code used the fewest turns</th><td>7 of 8</td><td>12 of 17</td></tr></tbody></table></div>
+
+</section>
+<section class="term-part">
+<h3>In their words</h3>
+<blockquote class="quote"><p>“code is kind of a special API because code is extremely you know expressive and you can view code as like a meta tool right”</p><footer>Graham Neubig <button class="play" type="button" data-t="653">▶ 10:53</button></footer></blockquote>
+<blockquote class="quote"><p>“if you write code, you can just write like a single program to perform this.”</p><footer>Graham Neubig <button class="play" type="button" data-t="805">▶ 13:25</button></footer></blockquote>
+<blockquote class="quote"><p>“the success rate goes up and the average number of interaction turns goes down. And this is even for tasks that didn't traditionally require code.”</p><footer>Graham Neubig <button class="play" type="button" data-t="836">▶ 13:56</button></footer></blockquote>
+</section>
+<section class="term-part">
+<h3>Connections to other lectures</h3>
+<ul><li>Lecture 1, <a href="../01-what-is-an-agent/terms.html#tool-calls-results">Tool calls and results</a>: the student who suggested "write code directly", and Daniel's "often more effective" reply.</li><li>Term 4, <a href="#high-power">High-power tools</a>: the price of all that expressiveness.</li><li>Term 15, <a href="#parallel-calls">Parallel calls</a>: another way to cut round trips, without handing over a full language.</li></ul>
+</section>
+<aside class="insight"><h3>★ Insight</h3>
+<ul><li>A program is a tree of tool calls with control flow. CodeAct lets the model write the tree instead of walking it one node per turn.</li><li>The gain held even on tasks that "didn't traditionally require code".</li><li>It's not free: one action can now do a lot, including a lot of damage (next term).</li></ul>
+</aside>
+<section class="check">
+<h3>Check yourself</h3>
+<p class="q">A CodeAct trace shows <strong>one</strong> tool call (<code>execute_python</code>) that returned the cheapest country. How many price lookups happened?</p>
+<details><summary>Reveal the worked answer</summary>
+<p><strong>Probably four, one per country, inside the program.</strong> The harness records one execution call, but the program called <code>price()</code> in a loop. To count them, read the program or log the inner calls.</p>
+<p><strong>Common wrong answer:</strong> "One, because the trace shows one call." One action can contain many operations; that is the point of composition.</p>
+</details>
+</section>
+<div class="term-foot"><button class="btn understood" type="button" aria-pressed="false">Mark understood</button><a class="chip" href="#top">Back to top</a></div>
 </article>
 
 <article class="term" id="high-power" data-title="High-power tools" data-keywords="code high-power expressive harder to constrain higher impact sandboxing resource limits permissions audit logs infinite loop compromised library">
@@ -431,20 +510,22 @@ td.num, th.num { text-align:right; font-variant-numeric:tabular-nums }
       <a class="chip card" href="index.html#card-6">Main notes, card 6 →</a>
     </div>
   </header>
-  <section class="term-part">
-    <h3>Intuition</h3>
-    <p class="lead">You can lend someone a label maker, or give them the whole workshop. The workshop takes more supervising.</p>
-  </section>
-  <section class="term-part">
-    <h3>Slide 17's three columns</h3>
-    <dl class="defs">
-      <div><dt>Expressive</dt><dd>Loops, variables, libraries. Good for multi-step data manipulation and composition.</dd></div>
-      <div><dt>Harder to constrain</dt><dd>A broad action space. Validation is less precise than for a narrow typed function.</dd></div>
-      <div><dt>Higher impact</dt><dd>Files, network, processes. Use sandboxing, resource limits, permissions and audit logs.</dd></div>
-    </dl>
-    <p><span class="tag said">Said in the lecture</span>Graham asked for downsides. A student said the agent could get stuck, and Graham agreed: it could write an infinite loop, so your system has to handle that. On libraries, he named security problems (and versioning): one of the major issues with agents in cybersecurity right now is pulling in a compromised library.</p>
-  </section>
-  <figure class="fig">
+<section class="term-part">
+<h3>Intuition</h3>
+<p class="lead">Lending someone a <strong>label maker</strong> is low-risk: it can only print labels. Giving them the <strong>keys to your whole workshop</strong> lets them build anything, and also lets them leave the saw running all night or bring in a dodgy part.</p>
+<p>A narrow typed tool is the label maker. A code-execution tool is the workshop.</p>
+</section>
+<section class="term-part">
+<h3>In the lecture</h3>
+<p>Graham <button class="play" type="button" data-t="858">▶ 14:18</button> (slide 17): there's a reason people don't use programmatic tool calling for everything: "code is very high-powered". It's expressive, with loops, variables and libraries. He asks for downsides.</p>
+<ul><li>A student: it could <strong>get stuck</strong> <button class="play" type="button" data-t="886">▶ 14:46</button>. Graham: yes, it could write an infinite loop, so the system needs a way to handle that.</li><li>Libraries: a student says <strong>security</strong>, and maybe versioning <button class="play" type="button" data-t="900">▶ 15:00</button>. Graham: a major issue in cybersecurity right now is agents pulling in <strong>a library that has been compromised</strong>; the agent is compromised, then the whole system.</li></ul>
+<p>Code is also harder to constrain (a broad action space, so harder to validate and predict), and has higher impact: more memory, disk and CPU <button class="play" type="button" data-t="920">▶ 15:20</button>. Once you move to programmatic tool calling you need <strong>sandboxes</strong> <button class="play" type="button" data-t="936">▶ 15:36</button>, covered in the safety lecture.</p>
+</section>
+<section class="term-part">
+<h3>How it works, step by step</h3>
+<ol class="steps"><li>List what the tool can reach: files, network, processes, CPU, memory, installed packages.</li><li>A narrow tool (<code>get_weather(city)</code>) reaches one thing; its schema says almost everything about its behavior.</li><li>A code tool's schema is just "a string of code". Validation can't tell you what the code will do.</li><li>So the limits must come from <strong>where it runs</strong>: a sandbox with time and resource limits (infinite loops), a network allow-list and pinned packages (compromised libraries), and no unneeded credentials.</li><li>Give each task the least powerful tool that can do it.</li></ol>
+</section>
+<figure class="fig">
     <h4>Narrow tool vs code runner</h4>
     <svg viewBox="0 0 640 170" role="img" aria-labelledby="f-l2-4t">
       <title id="f-l2-4t">Left: a typed lookup with one allowed operation inside a small box. Right: a code runner that can reach files, the network and processes, bounded by a sandbox.</title>
@@ -461,23 +542,37 @@ td.num, th.num { text-align:right; font-variant-numeric:tabular-nums }
     </svg>
     <figcaption><b>Look for:</b> on the right, the dashed sandbox, not the schema, decides what the code can touch.</figcaption>
   </figure>
-  <section class="term-part">
-    <h3>From the lecture</h3>
-    <blockquote class="quote"><p>"it could write an infinite loop"</p><footer>Graham Neubig, agreeing with a student <button class="play" type="button" data-t="889">▶ 14:49</button></footer></blockquote>
-    <blockquote class="quote"><p>"the agents will pull in a library that has been compromised"</p><footer>Graham Neubig <button class="play" type="button" data-t="913">▶ 15:13</button></footer></blockquote>
-  </section>
-  <aside class="insight"><h3>★ Insight</h3><ul>
-    <li>Pick enough expressivity for the task. Decide separately what the execution environment allows.</li>
-    <li>The identity the code runs as (its credentials and mounts) matters more than the tool's friendly name.</li>
-  </ul></aside>
-  <section class="check">
-    <h3>Check yourself</h3>
-    <p class="q">The code tool's schema requires <code>code</code> to be a string. Does that protect your filesystem?</p>
-    <details><summary>Reveal answer</summary>
-      <p><strong>No.</strong> It validates the container for the program, not what the program does or what it can reach.</p>
-    </details>
-  </section>
-  <div class="term-foot"><button class="btn understood" type="button" aria-pressed="false">Mark understood</button><a class="chip" href="#top">Back to top</a></div>
+<section class="term-part">
+<h3>Narrow tool vs. code runner (slide 17)</h3>
+<div class="tbl"><table><thead><tr><th scope="col"></th><th scope="col">Narrow typed tool</th><th scope="col">Code execution</th></tr></thead><tbody><tr><th scope="row">Expressiveness</th><td>One operation</td><td>Loops, variables, libraries</td></tr><tr><th scope="row">Can get stuck?</th><td>Rarely</td><td>Infinite loops</td></tr><tr><th scope="row">Supply-chain risk</th><td>None</td><td>Compromised libraries</td></tr><tr><th scope="row">Validate before running</th><td>Schema says a lot</td><td>Schema says almost nothing</td></tr><tr><th scope="row">Resource impact</th><td>Small, predictable</td><td>Memory, disk, CPU</td></tr><tr><th scope="row">Needed control</th><td>Schema checks</td><td>Sandbox, limits, monitoring</td></tr></tbody></table></div>
+
+</section>
+<section class="term-part">
+<h3>In their words</h3>
+<blockquote class="quote"><p>“So it's expressive. It gives you loop variables and libraries. This is good. But what could be a downside of this?”</p><footer>Graham Neubig <button class="play" type="button" data-t="872">▶ 14:32</button></footer></blockquote>
+<blockquote class="quote"><p>“one of the major issues with agents in cyber security right now is the agents will pull in a library that has been compromised. the agent gets compromised and then your whole system gets compromised.”</p><footer>Graham Neubig <button class="play" type="button" data-t="910">▶ 15:10</button></footer></blockquote>
+</section>
+<section class="term-part">
+<h3>Questions from the class</h3>
+<div class="tbl"><table><caption><span class="tag said">Said in the lecture</span> Student questions and answers from the recording.</caption><thead><tr><th scope="col">Question</th><th scope="col">Answer</th></tr></thead><tbody><tr><td>Graham: what could go wrong with loops and variables? (<button class="play" type="button" data-t="874">▶ 14:34</button>)</td><td>A student: it could get stuck. Graham: it could write an infinite loop, which your system then has to handle.</td></tr><tr><td>What about libraries? (<button class="play" type="button" data-t="896">▶ 14:56</button>)</td><td>A student: security problems, maybe versioning. Graham: agents pulling in compromised libraries is a major issue in cybersecurity right now.</td></tr></tbody></table></div>
+</section>
+<section class="term-part">
+<h3>Connections to other lectures</h3>
+<ul><li>Lecture 1, <a href="../01-what-is-an-agent/terms.html#sandbox">Sandbox</a>: isolation and limits on compute, network and files.</li><li>Lecture 1, <a href="../01-what-is-an-agent/terms.html#harness-orchestrator">Coding harness and orchestrator</a>: "more guardrail but less expressive" is the same trade-off.</li><li>Term 10, <a href="#json-schema">JSON Schema</a>: why schema validation can't protect you from what a code string does.</li></ul>
+</section>
+<aside class="insight"><h3>★ Insight</h3>
+<ul><li>Power and checkability trade off. The more a tool can do, the less its schema can promise.</li><li>For code tools the safety boundary moves from the schema to the execution environment.</li><li>"Get stuck" is a real failure mode, not a theoretical one: plan time limits from day one.</li></ul>
+</aside>
+<section class="check">
+<h3>Check yourself</h3>
+<p class="q">Your code tool's schema requires <code>code</code> to be a non-empty string under 10,000 characters. Does that stop <code>while True: pass</code>, or <code>pip install evil-package</code>?</p>
+<details><summary>Reveal the worked answer</summary>
+<p><strong>No.</strong> Both are short, valid strings. The schema checks the <em>container</em> of the program, not its behavior.</p>
+<p>What stops them: a timeout and CPU limit for the loop; no network (or a package allow-list) for the install; a sandbox so damage stays contained.</p>
+<p><strong>Common wrong answer:</strong> "Add a regex that blocks <code>while True</code>." There are endless ways to write a loop or fetch code; you can't filter behavior by text. Limit what the running code can reach instead.</p>
+</details>
+</section>
+<div class="term-foot"><button class="btn understood" type="button" aria-pressed="false">Mark understood</button><a class="chip" href="#top">Back to top</a></div>
 </article>
 
 <article class="term" id="calls-as-tokens" data-title="Tool calls as tokens" data-keywords="tool calls as tokens text continuation tool continuation tool_call get_weather ReAct both in the same output">
@@ -494,20 +589,22 @@ td.num, th.num { text-align:right; font-variant-numeric:tabular-nums }
       <a class="chip card" href="index.html#card-7">Main notes, card 7 →</a>
     </div>
   </header>
-  <section class="term-part">
-    <h3>Intuition</h3>
-    <p class="lead">Two written continuations of the same prompt. Only one is formatted as a request for work.</p>
-  </section>
-  <section class="term-part">
-    <h3>How it works</h3>
-    <div class="compare">
-      <div><h5>Text continuation</h5><pre class="log">The weather is sunny.</pre></div>
-      <div><h5>Tool continuation</h5><pre class="log"><b>&lt;tool_call&gt;</b>
-get_weather(...)</pre></div>
-    </div>
-    <p>Slide 19: "The model requests an action. The harness executes it." Both are model output; only the second follows a protocol the serving stack and harness recognize.</p>
-  </section>
-  <figure class="fig">
+<section class="term-part">
+<h3>Intuition</h3>
+<p class="lead">A waiter writes everything on one notepad: a chatty note to the customer, then the actual order in the box at the bottom. Same pen, same paper. What makes the box an <em>order</em> is that the kitchen knows to look there.</p>
+<p>A model's output is one stream of tokens. A tool call is a stretch of those tokens in a format the harness knows to look for.</p>
+</section>
+<section class="term-part">
+<h3>In the lecture</h3>
+<p>Graham <button class="play" type="button" data-t="966">▶ 16:06</button> (slide 19): every model is pretty good at calling tools now, but that wasn't always so. Tool calls are <strong>expressed as tokens</strong>. A text continuation might be "the weather is sunny"; a tool continuation is a tool-call marker with <code>get_weather</code> inside. "Very often you have both in the same output."</p>
+<p>He draws ReAct on the board <button class="play" type="button" data-t="1018">▶ 16:58</button>: text to the user, then the tool call, then the end-of-call marker. So the ReAct loop "is no longer expressed as like separate code. It's expressed more as like just a single completion" <button class="play" type="button" data-t="1051">▶ 17:31</button>. With reasoning models <button class="play" type="button" data-t="1069">▶ 17:49</button> you may have <strong>thinking</strong> tokens (verbose, not shown to the user), then a <strong>message</strong> (shorter, shown), then the <strong>tool calls</strong>.</p>
+<p>A student asked whether these special tokens must be in the vocabulary during pretraining <button class="play" type="button" data-t="1085">▶ 18:05</button>.</p>
+</section>
+<section class="term-part">
+<h3>How it works, step by step</h3>
+<ol class="steps"><li>The model generates one sequence: maybe thinking, then a message, then one or more calls between special markers.</li><li>The serving stack (or harness) <strong>scans</strong> for the call markers.</li><li>Text outside the markers goes to the user (and thinking may be hidden).</li><li>Text inside is <strong>parsed</strong> into a function name and arguments.</li><li>Only parsed calls go to dispatch. A model <em>describing</em> a call in plain prose produces no call.</li></ol>
+</section>
+<figure class="fig">
     <h4>Same output stream, two destinations</h4>
     <svg viewBox="0 0 640 130" role="img" aria-labelledby="f-l2-5t">
       <title id="f-l2-5t">Model output splits: ordinary text goes to the user; a recognized tool call goes to the harness and then the tool.</title>
@@ -520,21 +617,37 @@ get_weather(...)</pre></div>
     </svg>
     <figcaption><b>Look for:</b> prose that merely mentions <code>get_weather</code> takes the top path. Only the protocol format takes the bottom one.</figcaption>
   </figure>
-  <section class="term-part">
-    <h3>From the lecture</h3>
-    <blockquote class="quote"><p>"very often you have both in the same output"</p><footer>Graham Neubig, recalling ReAct: text, then a tool call <button class="play" type="button" data-t="1006">▶ 16:46</button></footer></blockquote>
-  </section>
-  <aside class="insight"><h3>★ Insight</h3><ul>
-    <li>Separate three things: what the model emitted, what the API recognized, and what the harness executed.</li>
-  </ul></aside>
-  <section class="check">
-    <h3>Check yourself</h3>
-    <p class="q">The model writes "I called the lookup tool", but the trace has no call entry. Is that evidence the call ran?</p>
-    <details><summary>Reveal answer</summary>
-      <p><strong>No.</strong> Inspect the structured calls and tool results. The sentence is just text.</p>
-    </details>
-  </section>
-  <div class="term-foot"><button class="btn understood" type="button" aria-pressed="false">Mark understood</button><a class="chip" href="#top">Back to top</a></div>
+<section class="term-part">
+<h3>Three parts of one completion</h3>
+<div class="tbl"><table><thead><tr><th scope="col"></th><th scope="col">Thinking</th><th scope="col">Message</th><th scope="col">Tool call</th></tr></thead><tbody><tr><th scope="row">Shown to the user?</th><td>Usually not</td><td>Yes</td><td>No (the harness reads it)</td></tr><tr><th scope="row">Length</th><td>Verbose</td><td>Short</td><td>Structured</td></tr><tr><th scope="row">What happens next</th><td>Nothing directly</td><td>Displayed</td><td>Parsed, validated, executed</td></tr></tbody></table></div>
+
+</section>
+<section class="term-part">
+<h3>In their words</h3>
+<blockquote class="quote"><p>“basically tool calls are expressed as tokens like this. And so you know a text continuation is the weather is sunny. A tool continuation is like a tool call and then you have get weather or something like this within the the tool call. And very often you have both in the same output.”</p><footer>Graham Neubig <button class="play" type="button" data-t="990">▶ 16:30</button></footer></blockquote>
+<blockquote class="quote"><p>“the react loop is no longer expressed as like separate code. It's expressed more as like just a single completion.”</p><footer>Graham Neubig <button class="play" type="button" data-t="1051">▶ 17:31</button></footer></blockquote>
+</section>
+<section class="term-part">
+<h3>Questions from the class</h3>
+<div class="tbl"><table><caption><span class="tag said">Said in the lecture</span> Student questions and answers from the recording.</caption><thead><tr><th scope="col">Question</th><th scope="col">Answer</th></tr></thead><tbody><tr><td>Do the tool-call tokens have to be in the vocabulary during pretraining? (<button class="play" type="button" data-t="1085">▶ 18:05</button>)</td><td>Graham first said yes, then corrected himself: "the answer might be no". If you pretrain on the whole internet you don't necessarily have them yet. It's more typical to introduce them in <strong>mid-training</strong> (moderately large amounts of data in the format you want), then RL.</td></tr></tbody></table></div>
+</section>
+<section class="term-part">
+<h3>Connections to other lectures</h3>
+<ul><li>Lecture 1, <a href="../01-what-is-an-agent/terms.html#next-token-cot">Next-token prediction and chain of thought</a>: tool calls are produced by the same token-by-token process.</li><li>Lecture 1, <a href="../01-what-is-an-agent/terms.html#training-pipeline">Pretraining, SFT, RL</a>: mid-training is where call formats are usually taught.</li><li>Term 7, <a href="#protocols">Model-specific protocols</a>: the markers differ from model to model.</li></ul>
+</section>
+<aside class="insight"><h3>★ Insight</h3>
+<ul><li>"The model called a tool" really means: the model wrote tokens in a format, <strong>and</strong> something parsed them.</li><li>One completion can mix reasoning, a user message and several calls. ReAct became a token format.</li><li>Graham changed his answer live: special tokens usually arrive in mid-training, not pretraining.</li></ul>
+</aside>
+<section class="check">
+<h3>Check yourself</h3>
+<p class="q">A model replies, in plain text: "I'll call get_weather(city="Pittsburgh") now." No call markers appear. Will the weather tool run?</p>
+<details><summary>Reveal the worked answer</summary>
+<p><strong>No.</strong> The harness only dispatches text inside the model's tool-call markers. This is a <em>message that describes</em> a call. Nothing is parsed, so nothing runs.</p>
+<p>If this happens often, check that the right chat template is used (term 6) and that the model was trained on that call format.</p>
+<p><strong>Common wrong answer:</strong> "Yes, the function name and arguments are right there." The harness doesn't search prose for function names; the format is what makes tokens a call.</p>
+</details>
+</section>
+<div class="term-foot"><button class="btn understood" type="button" aria-pressed="false">Mark understood</button><a class="chip" href="#top">Back to top</a></div>
 </article>
 
 <article class="term" id="template-schema" data-title="Chat template and tool schema" data-keywords="chat template tool schema messages roles system user assistant Qwen im_start tools get_weather city required call ID">
@@ -552,42 +665,84 @@ get_weather(...)</pre></div>
       <a class="chip card" href="index.html#card-8">Main notes, card 8 →</a>
     </div>
   </header>
-  <section class="term-part">
-    <h3>Intuition</h3>
-    <p class="lead">The application fills in structured fields. The serving system writes them out in the dialect the model was trained on.</p>
-  </section>
-  <section class="term-part">
-    <h3>How it works</h3>
-    <ol class="steps">
-      <li>Your code calls the API with <code>messages</code> (roles: system, user, assistant) and <code>tools=[weather_tool]</code> (slide 21).</li>
-      <li>The chat template serializes both into one model-input sequence, for Qwen with <code>&lt;|im_start|&gt;</code> markers (slide 20).</li>
-      <li>The model emits the call content (name + arguments); the API response attaches a unique call ID (slide 22).</li>
-    </ol>
-  </section>
-  <figure class="fig" id="views-fig">
+<section class="term-part">
+<h3>Intuition</h3>
+<p class="lead">You fill in an online form with neat boxes: name, address, items. The shop's printer turns it into a single printed slip in the format the warehouse reads. Same information, but a different shape for a different reader.</p>
+<p>Your API request (messages and tool schemas as JSON) is the form. The <strong>chat template</strong> prints it as one token sequence in the format this model was trained on.</p>
+</section>
+<section class="term-part">
+<h3>In the lecture</h3>
+<p>Graham <button class="play" type="button" data-t="1150">▶ 19:10</button> (slides 20–22): in the OpenAI chat format you have system, user and assistant messages. In Python these are JSON-like, but they're converted into text with <strong>special tokens</strong> around each message ("this is a system prompt", "be concise"). "Each chat message gets its own format", and the slide shows Qwen's.</p>
+<p>"Tools basically add a structure to the request" <button class="play" type="button" data-t="1199">▶ 19:59</button>: a tool definition says it's a function named <code>get_weather</code>, its parameter <code>city</code> is a string, and it's required. That schema goes to a function such as chat completions <button class="play" type="button" data-t="1233">▶ 20:33</button>; it ends up in the <strong>tools section of the prompt</strong>; and the output is something like name <code>get_weather</code> with arguments such as the city of Pittsburgh.</p>
+</section>
+<figure class="fig">
+<h4>One request, through the template and back</h4>
+<svg class="big" viewBox="0 0 480 210" role="img" aria-label="An API request with messages and a tools schema goes through the chat template into one token sequence, including a tools section. The model's output tokens are parsed back into a structured call: get_weather with city Pittsburgh."><defs><marker id="arr-template-schema-1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="s-arrowhead"/></marker></defs>
+<rect x="10" y="16" width="150" height="74" rx="8" class="s-box"/>
+<text x="22" y="36" class="svg-muted">API request (JSON)</text>
+<text x="22" y="58" class="svg-text">messages: sys, user</text>
+<text x="22" y="78" class="svg-text">tools: get_weather</text>
+<path d="M160 53H190" class="s-line" stroke-width="1.5" marker-end="url(#arr-template-schema-1)"/>
+<rect x="192" y="33" width="84" height="40" rx="8" class="s-amber-soft"/><text x="234" y="58" text-anchor="middle" class="svg-text">template</text>
+<path d="M276 53H304" class="s-line" stroke-width="1.5" marker-end="url(#arr-template-schema-1)"/>
+<rect x="306" y="16" width="164" height="74" rx="8" class="s-blue-soft"/>
+<text x="318" y="36" class="svg-muted">model input (tokens)</text>
+<text x="318" y="58" class="svg-text">⟨sys⟩ ⟨tools⟩ …</text>
+<text x="318" y="78" class="svg-text">⟨user⟩ Pgh weather?</text>
+<path d="M388 90V122" class="s-line" stroke-width="1.5" marker-end="url(#arr-template-schema-1)"/>
+<rect x="306" y="124" width="164" height="54" rx="8" class="s-red-soft"/>
+<text x="318" y="144" class="svg-muted">model output (tokens)</text>
+<text x="318" y="166" class="svg-text">⟨call⟩ get_weather</text>
+<path d="M306 151H162" class="s-line" stroke-width="1.5" marker-end="url(#arr-template-schema-1)"/>
+<text x="234" y="143" text-anchor="middle" class="svg-muted">parse</text>
+<rect x="10" y="124" width="150" height="54" rx="8" class="s-green-soft"/>
+<text x="22" y="144" class="svg-muted">structured call</text>
+<text x="22" y="166" class="svg-text">city: "Pittsburgh"</text>
+<text x="240" y="202" text-anchor="middle" class="svg-muted">markers shown as ⟨…⟩; real ones vary by model</text>
+</svg>
+<figcaption><b>Look for:</b> the schema travels <strong>into</strong> the prompt as text, and the call travels <strong>out</strong> as text. JSON sits at both ends only because something converts it.</figcaption>
+</figure>
+<section class="term-part">
+<h3>How it works, step by step</h3>
+<ol class="steps"><li>Your code builds a request: a list of messages with roles, plus a list of tool schemas (name, description, JSON Schema for the parameters).</li><li>The template for <strong>this model</strong> turns it into one string: special tokens around each message and a tools section listing the schemas.</li><li>The string is tokenized and the model generates.</li><li>If the output contains a call in the model's format, the API parses it back into structured data: name, arguments and an ID.</li><li>Your harness receives that structured call; it never has to read the raw tokens.</li></ol>
+</section>
+<figure class="fig" id="views-fig">
     <h4>One request, three views</h4>
     <div class="controls"><div class="seg" role="group" aria-label="View"><button type="button" data-view="api" aria-pressed="true">1 · API request</button><button type="button" data-view="tpl">2 · Model input</button><button type="button" data-view="out">3 · Model output</button></div></div>
     <pre class="log" id="views-log"></pre>
     <p class="readout" id="views-read"></p>
     <figcaption><b>Look for:</b> "Pittsburgh" (highlighted) travels from the user's words to an argument only because the model writes it there. Text adapted from slides 20–22.</figcaption>
   </figure>
-  <section class="term-part">
-    <h3>From the lecture</h3>
-    <blockquote class="quote"><p>"each chat message gets its own format"</p><footer>Graham Neubig <button class="play" type="button" data-t="1196">▶ 19:56</button></footer></blockquote>
-    <blockquote class="quote"><p>"tools basically add a structure to the request"</p><footer>Graham Neubig <button class="play" type="button" data-t="1211">▶ 20:11</button></footer></blockquote>
-  </section>
-  <aside class="insight"><h3>★ Insight</h3><ul>
-    <li>When an integration breaks, inspect both the request schema and the model-facing rendering.</li>
-    <li>Registering a function in your runtime and advertising it to the model are two separate steps.</li>
-  </ul></aside>
-  <section class="check">
-    <h3>Check yourself</h3>
-    <p class="q">You register a runtime function but never send its definition in <code>tools</code>. What is missing?</p>
-    <details><summary>Reveal answer</summary>
-      <p><strong>The advertised interface in the model's input.</strong> Without it, the model doesn't know the tool exists or how to call it.</p>
-    </details>
-  </section>
-  <div class="term-foot"><button class="btn understood" type="button" aria-pressed="false">Mark understood</button><a class="chip" href="#top">Back to top</a></div>
+<section class="term-part">
+<h3>The three views of one request (slides 20–22)</h3>
+<div class="tbl"><table><thead><tr><th scope="col"></th><th scope="col">API request</th><th scope="col">Model input</th><th scope="col">API response</th></tr></thead><tbody><tr><th scope="row">Form</th><td>JSON: messages + tools</td><td>One token sequence</td><td>JSON: tool_calls with ID</td></tr><tr><th scope="row">Who reads it</th><td>Your code, the API</td><td>The model</td><td>Your harness</td></tr><tr><th scope="row">Weather example</th><td><code>get_weather</code>, <code>city</code> string, required</td><td>Tools section in the prompt</td><td>name <code>get_weather</code>, city Pittsburgh</td></tr></tbody></table></div>
+
+</section>
+<section class="term-part">
+<h3>In their words</h3>
+<blockquote class="quote"><p>“So like each chat message gets its own format”</p><footer>Graham Neubig <button class="play" type="button" data-t="1196">▶ 19:56</button></footer></blockquote>
+<blockquote class="quote"><p>“So tools basically add a structure to the request and so you have a tool definition like this and this tells you that it's a function.”</p><footer>Graham Neubig <button class="play" type="button" data-t="1211">▶ 20:11</button></footer></blockquote>
+</section>
+<section class="term-part">
+<h3>Questions from the class</h3>
+<div class="tbl"><table><caption><span class="tag said">Said in the lecture</span> Student questions and answers from the recording.</caption><thead><tr><th scope="col">Question</th><th scope="col">Answer</th></tr></thead><tbody><tr><td>(Partly inaudible) If you fine-tune on a new format, do you lose generalizability? (<button class="play" type="button" data-t="1337">▶ 22:17</button>)</td><td>Graham: if you fine-tune a model that's already been trained, you "100% want to match the tool call format"; don't make it do something it wasn't trained on. Hugging Face's <code>apply_chat_template</code> implements each model's template; if it's wrong, ask them to fix it or fix it yourself.</td></tr></tbody></table></div>
+</section>
+<section class="term-part">
+<h3>Connections to other lectures</h3>
+<ul><li>Lecture 1, <a href="../01-what-is-an-agent/terms.html#tool-definition">Tool definition and chat template</a>: Daniel's <code>read_file</code> version of the same pipeline.</li><li>Term 7, <a href="#protocols">Model-specific protocols</a>: why the template must match the model.</li><li>Lecture 3, <a href="../03-long-context/terms.html#prompt-caching">Prompt caching</a>: the tools section sits at the front of every prompt, so a stable order keeps the cache valid.</li></ul>
+</section>
+<aside class="insight"><h3>★ Insight</h3>
+<ul><li>The model never sees your JSON objects, only the template's rendering of them. Debug by printing the rendered prompt.</li><li>Schemas cost tokens on every call, because they're part of the prompt.</li><li>Mismatched template and model is a silent failure: text replies may still work while calls break.</li></ul>
+</aside>
+<section class="check">
+<h3>Check yourself</h3>
+<p class="q">You register <code>get_weather</code> in your harness's tool map but forget to include it in the request's <code>tools</code> list. The user asks for the weather. What happens?</p>
+<details><summary>Reveal the worked answer</summary>
+<p><strong>The model doesn't know the tool exists.</strong> The tools section of the rendered prompt has no <code>get_weather</code>, so the model answers from memory, says it can't check, or calls something else. Your registration is never reached.</p>
+<p><strong>Common wrong answer:</strong> "It works, because the harness can run it." The harness can only run what the model asks for, and the model only asks for what the template showed it.</p>
+</details>
+</section>
+<div class="term-foot"><button class="btn understood" type="button" aria-pressed="false">Mark understood</button><a class="chip" href="#top">Back to top</a></div>
 </article>
 
 <article class="term" id="protocols" data-title="Model-specific protocols" data-keywords="tool call format protocol Qwen Mistral DeepSeek DSML TOOL_CALLS function parameter tags parser adapter">
@@ -604,34 +759,55 @@ get_weather(...)</pre></div>
       <a class="chip card" href="index.html#card-9">Main notes, card 9 →</a>
     </div>
   </header>
-  <section class="term-part">
-    <h3>Intuition</h3>
-    <p class="lead">Three order slips can request the same item even when their boxes and codes look nothing alike.</p>
-  </section>
-  <figure class="fig" id="proto-fig">
+<section class="term-part">
+<h3>Intuition</h3>
+<p class="lead">"Bring me a coffee" can be written in English, French or Japanese. Same request, different words and punctuation. A waiter who only reads French will miss the English order, even though it's perfectly clear.</p>
+<p>Each model family writes its tool calls in its own "language" of markers. A parser written for one won't read another.</p>
+</section>
+<section class="term-part">
+<h3>In the lecture</h3>
+<p>Graham <button class="play" type="button" data-t="1265">▶ 21:05</button> (slide 23): at least from mid-training on, you train a model to fit a particular tool-call format, and "every model has a different tool call format. Maybe not everyone but many". Examples:</p>
+<ul><li><strong>Qwen</strong>: <code>im_start</code>, tool call, <code>im_end</code> style tags.</li><li><strong>Mistral</strong>: a tool-calls marker followed by all the tool calls.</li><li><strong>DeepSeek</strong>: DSML ("DeepSeek markup language"), which calls them <strong>function calls</strong> with an <code>invoke</code> block.</li></ul>
+<p>"Any of these works" <button class="play" type="button" data-t="1298">▶ 21:38</button>, with maybe minor performance differences if you trained the same model on the same data. What you need to know <button class="play" type="button" data-t="1314">▶ 21:54</button>: they are different, so parsing code that works with DeepSeek won't suddenly work with Qwen, and vice versa.</p>
+</section>
+<section class="term-part">
+<h3>How it works, step by step</h3>
+<ol class="steps"><li>The application keeps <strong>one</strong> schema and one structured call format (name + arguments + ID).</li><li>For each model, a <strong>template</strong> writes the schemas into the prompt in that model's style.</li><li>The model emits calls in <strong>its</strong> trained format.</li><li>A <strong>model-specific parser</strong> finds the markers and extracts name and arguments.</li><li>Everything after the parser is shared: validation, dispatch, results.</li><li>Switching models means switching template <strong>and</strong> parser together.</li></ol>
+</section>
+<figure class="fig" id="proto-fig">
     <h4>Same call, three protocols (slide 23)</h4>
     <div class="controls"><div class="seg" role="group" aria-label="Model"><button type="button" data-proto="qwen" aria-pressed="true">Qwen 3.8</button><button type="button" data-proto="mistral">Mistral Small 4</button><button type="button" data-proto="deepseek">DeepSeek V3.2</button></div></div>
     <div class="compare"><div><h5 id="proto-h">Raw model output</h5><pre class="log" id="proto-raw"></pre></div><div><h5>After the parser</h5><pre class="log">{"name": "get_weather",
  "arguments": {"city": "Pittsburgh"}}</pre></div></div>
     <figcaption><b>Look for:</b> the right side never changes. Only the parser between the two sides is model-specific.</figcaption>
   </figure>
-  <section class="term-part">
-    <h3>From the lecture</h3>
-    <blockquote class="quote"><p>"every model has a different tool call format"</p><footer>Graham Neubig <button class="play" type="button" data-t="1276">▶ 21:16</button></footer></blockquote>
-    <p><span class="tag said">Said in the lecture</span>He added that "any of these works", with perhaps minor differences in performance if you trained the same model on the same data (<button class="play" type="button" data-t="1304">▶ 21:44</button>).</p>
-  </section>
-  <aside class="insight"><h3>★ Insight</h3><ul>
-    <li>Tool portability at the API layer depends on a compatible adapter below it.</li>
-    <li>If tool calls vanish after a model switch while plain text still works, suspect the template/parser before the schema.</li>
-  </ul></aside>
-  <section class="check">
-    <h3>Check yourself</h3>
-    <p class="q">A new model wraps the same function and arguments in different delimiters. Which layer should normalize them?</p>
-    <details><summary>Reveal answer</summary>
-      <p><strong>The model-facing parser or provider adapter.</strong> The application's weather schema doesn't need to change.</p>
-    </details>
-  </section>
-  <div class="term-foot"><button class="btn understood" type="button" aria-pressed="false">Mark understood</button><a class="chip" href="#top">Back to top</a></div>
+<section class="term-part">
+<h3>Same call, three protocols (slide 23)</h3>
+<div class="tbl"><table><thead><tr><th scope="col"></th><th scope="col">Qwen</th><th scope="col">Mistral</th><th scope="col">DeepSeek</th></tr></thead><tbody><tr><th scope="row">Name for it</th><td>Tool call</td><td>Tool calls</td><td>Function calls</td></tr><tr><th scope="row">Marker style</th><td>Chat-turn tags around a call</td><td>One marker, then a list of calls</td><td>DSML markup with <code>invoke</code></td></tr><tr><th scope="row">Parser reusable for the others?</th><td>No</td><td>No</td><td>No</td></tr><tr><th scope="row">Application schema</th><td>Same</td><td>Same</td><td>Same</td></tr></tbody></table></div>
+
+</section>
+<section class="term-part">
+<h3>In their words</h3>
+<blockquote class="quote"><p>“The interesting thing is every model has a different tool call format. Maybe not everyone but many of the different ones.”</p><footer>Graham Neubig <button class="play" type="button" data-t="1274">▶ 21:14</button></footer></blockquote>
+<blockquote class="quote"><p>“what you need to know is you need to know that these are different.”</p><footer>Graham Neubig <button class="play" type="button" data-t="1314">▶ 21:54</button></footer></blockquote>
+</section>
+<section class="term-part">
+<h3>Connections to other lectures</h3>
+<ul><li>Term 6, <a href="#template-schema">Chat template and tool schema</a>: the input side of the same adapter.</li><li>Term 16, <a href="#tool-eval">BFCL</a>: BFCL measures <strong>format sensitivity</strong>, how much results change with the format.</li><li>Lecture 3, <a href="../03-long-context/terms.html#paged-radix-routing">Paged, radix, routing</a>: the serving engines (vLLM, SGLang) that ship these parsers.</li></ul>
+</section>
+<aside class="insight"><h3>★ Insight</h3>
+<ul><li>The model-facing format is an implementation detail <strong>below</strong> your application, but getting it wrong breaks everything above it.</li><li>Parsing failures often look like "the model stopped calling tools" when the model is calling them fine, in a format nobody reads.</li><li><code>apply_chat_template</code> covers input. Make sure the output parser matches too.</li></ul>
+</aside>
+<section class="check">
+<h3>Check yourself</h3>
+<p class="q">You switch from a Qwen model to a DeepSeek model. Chat replies still work, but your agent never runs a tool. The schemas didn't change. What do you check first?</p>
+<details><summary>Reveal the worked answer</summary>
+<p><strong>The output parser (and template) for the new model.</strong> DeepSeek writes calls in DSML function-call markup; a parser looking for Qwen's tags finds nothing, so every call is treated as plain text.</p>
+<p>Use the provider's or serving engine's parser for DeepSeek, then confirm by logging the raw output next to the parsed calls.</p>
+<p><strong>Common wrong answer:</strong> "Rewrite the tool schemas for DeepSeek." The schemas are fine; the meaning of the call didn't change, only its spelling.</p>
+</details>
+</section>
+<div class="term-foot"><button class="btn understood" type="button" aria-pressed="false">Mark understood</button><a class="chip" href="#top">Back to top</a></div>
 </article>
 
 <article class="term" id="dispatch" data-title="Registration, dispatch, validation" data-keywords="OpenHands register resolve tools_map dispatch parse lookup validate execute observation action_from_arguments executor">
@@ -649,22 +825,23 @@ get_weather(...)</pre></div>
       <a class="chip card" href="index.html#card-10">Main notes, card 10 →</a>
     </div>
   </header>
-  <section class="term-part">
-    <h3>Intuition</h3>
-    <p class="lead">A dispatcher needs a directory before anyone can send it a work order.</p>
-  </section>
-  <section class="term-part">
-    <h3>How OpenHands does it (slide 24)</h3>
-    <ol class="steps">
-      <li><strong>Register</strong> at initialization: <code>resolve_tool(spec, state)</code> builds <code>tools_map[name]</code>, each a ToolDefinition with schema, Action and executor.</li>
-      <li><strong>Parse</strong> the model output into <code>{ name, args }</code>.</li>
-      <li><strong>Look up</strong> <code>tools_map[name]</code>.</li>
-      <li><strong>Validate</strong> with <code>action_from_arguments(args)</code>.</li>
-      <li><strong>Execute</strong> <code>executor(action)</code>.</li>
-      <li><strong>Return</strong> an <code>ObservationEvent(call_id)</code>.</li>
-    </ol>
-  </section>
-  <figure class="fig" id="disp-fig">
+<section class="term-part">
+<h3>Intuition</h3>
+<p class="lead">A switchboard operator has a <strong>directory</strong> of extensions, set up before any calls arrive. When a call comes in for "Accounts", they look it up, check the caller gave what's needed, and connect. If there's no "Accounts" in the directory, they say so; they don't guess.</p>
+<p>The harness does the same: <strong>register</strong> tools up front, then for every call <strong>parse → look up → validate → execute → return</strong>.</p>
+</section>
+<section class="term-part">
+<h3>In the lecture</h3>
+<p>Graham <button class="play" type="button" data-t="1405">▶ 23:25</button> (slide 24, from OpenHands). Assume parsing works (details next section). You <strong>register</strong> tools at initialization and <strong>resolve</strong> them so you get a map from name to tool <button class="play" type="button" data-t="1436">▶ 23:56</button>. Most agent frameworks let you add tools: each gets a name and a Python (or TypeScript, or any language) function, and calls are dispatched with the right arguments <button class="play" type="button" data-t="1455">▶ 24:15</button>.</p>
+<p>At each step <button class="play" type="button" data-t="1470">▶ 24:30</button>: "you parse you look up the tool, you validate the action from the arguments and you execute and then you return." Two kinds of failure:</p>
+<ul><li><strong>Validation</strong> fails if the model gave you the wrong tool call.</li><li><strong>Execution</strong> fails when something isn't explicitly invalid but implicitly is <button class="play" type="button" data-t="1490">▶ 24:50</button>. An execute-Python tool "might accept any string as Python", but the Python fails when you run it.</li></ul>
+<p>Either way <button class="play" type="button" data-t="1506">▶ 25:06</button>, you get an observation out of it.</p>
+</section>
+<section class="term-part">
+<h3>How it works, step by step</h3>
+<ol class="steps"><li><strong>Register</strong> (once): build <code>{name → (schema, function)}</code> for every tool.</li><li><strong>Parse</strong> the model's output into name and arguments. Malformed text fails here.</li><li><strong>Look up</strong> the name in the registry. An unknown name fails here; don't guess a close match.</li><li><strong>Validate</strong> the arguments against the schema (and permissions). Wrong types or missing fields fail here.</li><li><strong>Execute</strong> the function. Runtime errors, timeouts and bad code fail here.</li><li><strong>Return</strong> an observation tagged with the call ID, success or error, so the model can react.</li></ol>
+</section>
+<figure class="fig" id="disp-fig">
     <h4>Dispatch walkthrough: where does it fail?</h4>
     <div class="controls"><div class="seg" role="group" aria-label="Model output"><button type="button" data-case="ok" aria-pressed="true">Good call</button><button type="button" data-case="parse">Unclosed JSON</button><button type="button" data-case="lookup">get_weather2</button><button type="button" data-case="validate">city: 42</button><button type="button" data-case="exec">Times out</button></div></div>
     <pre class="log" id="disp-call"></pre>
@@ -672,22 +849,34 @@ get_weather(...)</pre></div>
     <p class="verdict" id="disp-read" role="status"></p>
     <figcaption><b>Look for:</b> each failure stops at its own stage, so a good error message can name the stage. <span class="tag beyond">Beyond the lecture</span>The failure cases are ours.</figcaption>
   </figure>
-  <section class="term-part">
-    <h3>From the lecture</h3>
-    <blockquote class="quote"><p>"you look up the tool, you validate the action from the arguments and you execute"</p><footer>Graham Neubig <button class="play" type="button" data-t="1470">▶ 24:30</button></footer></blockquote>
-    <p><span class="tag said">Said in the lecture</span>Validation catches calls that are explicitly wrong. Execution can still fail on things that are only implicitly invalid: an execute-Python tool "might accept any string as Python" (<button class="play" type="button" data-t="1498">▶ 24:58</button>), and the error only shows when it runs.</p>
-  </section>
-  <aside class="insight"><h3>★ Insight</h3><ul>
-    <li>Schema, Action and executor have distinct jobs. Keep them separate and you can tell exactly which one broke.</li>
-  </ul></aside>
-  <section class="check">
-    <h3>Check yourself</h3>
-    <p class="q">The model calls a tool that isn't in <code>tools_map</code>. Should the executor guess what it meant?</p>
-    <details><summary>Reveal answer</summary>
-      <p><strong>No.</strong> Stop at lookup and return a clear "unknown tool" observation before anything executes.</p>
-    </details>
-  </section>
-  <div class="term-foot"><button class="btn understood" type="button" aria-pressed="false">Mark understood</button><a class="chip" href="#top">Back to top</a></div>
+<section class="term-part">
+<h3>Where each failure is caught</h3>
+<div class="tbl"><table><thead><tr><th scope="col">Failure</th><th scope="col">Stage</th><th scope="col">Observation to return</th></tr></thead><tbody><tr><td><code>{"city": "Pgh"</code> (unclosed)</td><td>Parse</td><td>"Could not parse arguments"</td></tr><tr><td><code>weather2(...)</code> not registered</td><td>Look up</td><td>"Unknown tool weather2; available: get_weather"</td></tr><tr><td><code>city: 42</code></td><td>Validate</td><td>"city must be a string"</td></tr><tr><td>Valid Python string that raises an error</td><td>Execute</td><td>The traceback</td></tr><tr><td>API timeout after a valid call</td><td>Execute</td><td>"Timed out after 10 s"</td></tr></tbody></table></div>
+
+</section>
+<section class="term-part">
+<h3>In their words</h3>
+<blockquote class="quote"><p>“you register the tool at initialization and you have a way to resolve it so that you get a map from the name to the tool that you want to execute.”</p><footer>Graham Neubig <button class="play" type="button" data-t="1436">▶ 23:56</button></footer></blockquote>
+<blockquote class="quote"><p>“you parse you look up the tool, you validate the action from the arguments and you execute and then you return.”</p><footer>Graham Neubig <button class="play" type="button" data-t="1469">▶ 24:29</button></footer></blockquote>
+<blockquote class="quote"><p>“if you have an execute Python tool, it might accept any string as Python, but then when you actually try to run the Python, it it might fail. So that that would be like an execution error.”</p><footer>Graham Neubig <button class="play" type="button" data-t="1493">▶ 24:53</button></footer></blockquote>
+</section>
+<section class="term-part">
+<h3>Connections to other lectures</h3>
+<ul><li>Lecture 1, <a href="../01-what-is-an-agent/terms.html#model-vs-harness">Model vs. harness</a>: dispatch is the harness's core job.</li><li>Term 10, <a href="#json-schema">JSON Schema and validation levels</a>: what the validate stage can check.</li><li>Term 9, <a href="#call-ids">Call IDs</a>: how the returned observation finds its call.</li></ul>
+</section>
+<aside class="insight"><h3>★ Insight</h3>
+<ul><li>Name the stage in every error. "Lookup failed: weather2" teaches the model something; "Error" doesn't.</li><li>Validation passing doesn't mean execution will: a valid string can still be broken Python.</li><li>Every path ends in an observation. A failure the model never sees can't be corrected.</li></ul>
+</aside>
+<section class="check">
+<h3>Check yourself</h3>
+<p class="q">The model calls <code>get_wether(city="Pittsburgh")</code> (typo). Your teammate wants the dispatcher to auto-correct it to the closest registered name. Good idea?</p>
+<details><summary>Reveal the worked answer</summary>
+<p><strong>No; fail at lookup and say why.</strong> Return "Unknown tool get_wether; available: get_weather". The model will usually fix it next turn.</p>
+<p>Auto-correcting means running something the model didn't ask for. With <code>delete_file</code> vs <code>delete_files</code>, a "closest match" could do real damage.</p>
+<p><strong>Common wrong answer:</strong> "Yes, it saves a turn." It saves a turn in the easy case and runs the wrong action in the hard one. Lookup should be exact.</p>
+</details>
+</section>
+<div class="term-foot"><button class="btn understood" type="button" aria-pressed="false">Mark understood</button><a class="chip" href="#top">Back to top</a></div>
 </article>
 <article class="term" id="call-ids" data-title="Call IDs" data-keywords="call id tool_call_id call_123 matching results parallel out of order Anthropic invalid history">
   <header class="term-head">
@@ -704,45 +893,54 @@ get_weather(...)</pre></div>
       <a class="chip card" href="index.html#card-11">Main notes, card 11 →</a>
     </div>
   </header>
-  <section class="term-part">
-    <h3>Intuition</h3>
-    <p class="lead">Match deliveries to order numbers, especially when two people ordered the same thing.</p>
-  </section>
-  <section class="term-part">
-    <h3>How it works</h3>
-    <div class="compare">
-      <div><h5>Assistant tool call</h5><pre class="log">{"id": "<span class="hl">call_123</span>",
- "name": "get_weather",
- "arguments": {"city": "Pittsburgh"}}</pre></div>
-      <div><h5>Tool-result message</h5><pre class="log">{"role": "tool",
- "tool_call_id": "<span class="hl">call_123</span>",
- "content": "72°F · sunny"}</pre></div>
-    </div>
-    <p>Slide 25: <code>tool_call_id</code> matches results to calls, including parallel calls. <span class="tag said">Said in the lecture</span>The ID can be assigned by the language-model inference code or by the agent code.</p>
-  </section>
-  <figure class="fig" id="ids-fig">
+<section class="term-part">
+<h3>Intuition</h3>
+<p class="lead">Two friends both order "a latte" at a busy café. The barista calls out "latte for <strong>#41</strong>", then "latte for <strong>#42</strong>". Without the numbers, whoever is closest grabs the first cup, and one of them gets oat milk they didn't ask for.</p>
+<p>When an agent makes several calls (even to the same tool), each gets an <strong>ID</strong>, and each result carries the ID of the call it answers.</p>
+</section>
+<section class="term-part">
+<h3>In the lecture</h3>
+<p>Graham <button class="play" type="button" data-t="1506">▶ 25:06</button> (slide 25) calls this "pretty helpful but also really annoying" if you get it wrong. Each tool call is assigned an ID <button class="play" type="button" data-t="1524">▶ 25:24</button>, by "either the language model inference code or the agent code". The result has a matching call ID <button class="play" type="button" data-t="1542">▶ 25:42</button>, which matters especially with <strong>parallel</strong> calls: "having the IDs matched lets you know which tool call is associated with which result."</p>
+<p>The trap <button class="play" type="button" data-t="1557">▶ 25:57</button>: with Anthropic's API, "if you have a tool call with no matched tool result it will die on you": it rejects the history as invalid. In his experience <button class="play" type="button" data-t="1574">▶ 26:14</button>, the assistant makes a call, the program dies before writing out the result, and when you resume, the result is missing and the API refuses to continue.</p>
+<p>A student asked whether tool calls are asynchronous <button class="play" type="button" data-t="1607">▶ 26:47</button>; Graham deferred it to the parallel-calls section (term 15).</p>
+</section>
+<section class="term-part">
+<h3>How it works, step by step</h3>
+<ol class="steps"><li>The model emits one or more calls; each gets a unique ID (<code>call_a</code>, <code>call_b</code>).</li><li>The harness runs them, possibly at the same time.</li><li>Results may finish <strong>in any order</strong>: Accra before Pittsburgh.</li><li>Each result is appended as a tool message with <code>tool_call_id</code> = the ID of its call, <strong>not</strong> its position.</li><li>Before the next model request, check that <strong>every</strong> call ID has exactly one result. If a run crashed, write an error result ("interrupted") for the missing ones rather than leaving a gap.</li></ol>
+</section>
+<figure class="fig" id="ids-fig">
     <h4>Two calls, results arrive out of order</h4>
     <div class="controls"><div class="seg" role="group" aria-label="Matching rule"><button type="button" data-match="id" aria-pressed="true">Match by ID</button><button type="button" data-match="order">Match by arrival order</button></div></div>
     <div class="tbl"><table id="ids-table"><thead><tr><th>Call</th><th>Result attached</th><th></th></tr></thead><tbody></tbody></table></div>
     <figcaption><b>Look for:</b> Accra's result comes back first. Matched by arrival order, it is filed under Pittsburgh. Both calls use the same tool name, so the name can't tell them apart either. <span class="tag beyond">Beyond the lecture</span>Toy values.</figcaption>
   </figure>
-  <section class="term-part">
-    <h3>From the lecture</h3>
-    <blockquote class="quote"><p>"having the IDs matched lets you know which tool call is associated"</p><footer>Graham Neubig <button class="play" type="button" data-t="1553">▶ 25:53</button></footer></blockquote>
-    <blockquote class="quote"><p>"if you have a tool call with no matched tool result it will die on you"</p><footer>Graham Neubig, on Anthropic's API, which rejects such a history as invalid <button class="play" type="button" data-t="1564">▶ 26:04</button></footer></blockquote>
-  </section>
-  <aside class="insight"><h3>★ Insight</h3><ul>
-    <li>An ID belongs to one invocation, not to the tool or its output.</li>
-    <li>Preserve it through execution and error handling: even a timeout needs a result with the right ID.</li>
-  </ul></aside>
-  <section class="check">
-    <h3>Check yourself</h3>
-    <p class="q">Can two results from the same tool be matched to their calls by tool name alone?</p>
-    <details><summary>Reveal answer</summary>
-      <p><strong>No.</strong> The shared name can't say which invocation produced which result. That's the ID's job.</p>
-    </details>
-  </section>
-  <div class="term-foot"><button class="btn understood" type="button" aria-pressed="false">Mark understood</button><a class="chip" href="#top">Back to top</a></div>
+<section class="term-part">
+<h3>Matching by ID vs. by name vs. by order</h3>
+<div class="tbl"><table><thead><tr><th scope="col">Matching rule</th><th scope="col">Two calls to <code>get_weather</code></th><th scope="col">Results arrive out of order</th><th scope="col">Crash leaves one missing</th></tr></thead><tbody><tr><td>By name</td><td>Ambiguous: both are <code>get_weather</code></td><td>Can't tell</td><td>Can't tell</td></tr><tr><td>By arrival order</td><td>Works only if in order</td><td>Wrong results swapped</td><td>Shifts everything</td></tr><tr><td>By ID</td><td>Correct</td><td>Correct</td><td>Missing ID is detectable</td></tr></tbody></table></div>
+
+</section>
+<section class="term-part">
+<h3>In their words</h3>
+<blockquote class="quote"><p>“each tool call is assigned an ID when you when you run it basically by either the language model inference code or the agent code and then you get a result and the result has a matching call ID”</p><footer>Graham Neubig <button class="play" type="button" data-t="1527">▶ 25:27</button></footer></blockquote>
+<blockquote class="quote"><p>“if you have a tool call with no matched tool result it will die on you and so it will tell you this is an invalid history and I'm not going to accept this history”</p><footer>Graham Neubig <button class="play" type="button" data-t="1563">▶ 26:03</button></footer></blockquote>
+</section>
+<section class="term-part">
+<h3>Connections to other lectures</h3>
+<ul><li>Lecture 1, <a href="../01-what-is-an-agent/terms.html#tool-calls-results">Tool calls and results</a>: the <code>call_7</code> example on Daniel's slide 12.</li><li>Term 15, <a href="#parallel-calls">Parallel calls</a>: where out-of-order results are the normal case.</li><li>Lecture 3, <a href="../03-long-context/terms.html#continuation-eval">Continuation-based evaluation</a>: resuming saved histories is exactly where missing results bite.</li></ul>
+</section>
+<aside class="insight"><h3>★ Insight</h3>
+<ul><li>The ID belongs to one <strong>invocation</strong>, not to the tool. Two calls to the same tool have two IDs.</li><li>Out-of-order completion is normal once calls run concurrently; IDs make order irrelevant.</li><li>A crash between "call made" and "result written" leaves an invalid history. Repair it with an explicit error result.</li></ul>
+</aside>
+<section class="check">
+<h3>Check yourself</h3>
+<p class="q">Your agent calls <code>get_weather("Pittsburgh")</code> (<code>call_a</code>) and <code>get_weather("Accra")</code> (<code>call_b</code>). Accra returns first. Your harness labels results in arrival order: first result → <code>call_a</code>. What does the model believe?</p>
+<details><summary>Reveal the worked answer</summary>
+<p><strong>That Pittsburgh has Accra's weather</strong> (and vice versa). The labels were assigned by arrival, so the results are swapped. Every later step builds on the wrong data, and nothing errors.</p>
+<p>Fix: carry each call's ID through execution and attach it to that call's own result.</p>
+<p><strong>Common wrong answer:</strong> "It's fine, the model can tell from the content." The result says "31 °C, sunny"; nothing in it names the city. The ID is the only link.</p>
+</details>
+</section>
+<div class="term-foot"><button class="btn understood" type="button" aria-pressed="false">Mark understood</button><a class="chip" href="#top">Back to top</a></div>
 </article>
 
 <article class="term" id="json-schema" data-title="JSON Schema and validation levels" data-keywords="JSON Schema syntax shape types values enum required additionalProperties malformed tool call form not truth">
@@ -760,48 +958,55 @@ get_weather(...)</pre></div>
       <a class="chip card" href="index.html#card-12">Main notes, card 12 →</a>
     </div>
   </header>
-  <section class="term-part">
-    <h3>Intuition</h3>
-    <p class="lead">A form can have perfect handwriting and still have the wrong boxes filled in.</p>
-  </section>
-  <section class="term-part">
-    <h3>The four levels (slide 28)</h3>
-    <dl class="defs">
-      <div><dt>Syntax</dt><dd>Valid JSON. It parses.</dd></div>
-      <div><dt>Shape</dt><dd>The expected fields are there.</dd></div>
-      <div><dt>Types</dt><dd><code>city</code> is a string.</dd></div>
-      <div><dt>Values</dt><dd><code>units</code> is C or F.</dd></div>
-    </dl>
-    <p>Slide 28's warning: constraints ensure form, "not truth, permissions, tool choice, or task success." Slide 29 writes the rules as JSON Schema:</p>
-    <pre class="formula">{ "type": "object",
-  "properties": { "city": {"type": "string"}, "units": {"enum": ["C", "F"]} },
-  "required": ["city"],
-  "additionalProperties": false }</pre>
-  </section>
-  <figure class="fig" id="val-fig">
+<section class="term-part">
+<h3>Intuition</h3>
+<p class="lead">A passport form can fail in different ways. The scanner can't read it at all (<strong>syntax</strong>). It reads, but the "date of birth" box is missing (<strong>shape</strong>). The date box contains "blue" (<strong>type</strong>). The "sex" box says "Q" when only M, F or X are allowed (<strong>value</strong>). And a perfectly filled form can still be for a person who doesn't exist, which no form check can catch.</p>
+</section>
+<section class="term-part">
+<h3>In the lecture</h3>
+<p>Graham <button class="play" type="button" data-t="1623">▶ 27:03</button> calls this "a very technically algorithmically difficult problem" and says if it doesn't interest you, "be glad that other people are solving it for you". Models are "definitely not guaranteed to generate well-formed tool calls" <button class="play" type="button" data-t="1641">▶ 27:21</button>. Slide 27 shows JSON missing its last closing bracket; your JSON parser throws an exception. "I've seen a million people" try to add the missing bracket after the fact <button class="play" type="button" data-t="1659">▶ 27:39</button>: "you don't want to be doing that."</p>
+<p>The levels <button class="play" type="button" data-t="1676">▶ 27:56</button> (slides 28–29):</p>
+<ol class="steps"><li><strong>Syntax</strong>: valid JSON, "kind of like table stakes".</li><li><strong>Shape</strong>: required fields are present.</li><li><strong>Types</strong>: <code>city</code> must be a string.</li><li><strong>Values</strong>: units must be valid units.</li></ol>
+<p>All of this can be expressed in <strong>JSON Schema</strong> <button class="play" type="button" data-t="1709">▶ 28:29</button>. The slide's schema: <code>city</code> is a string, <code>units</code> is Celsius or Fahrenheit, <code>city</code> is required. The good thing <button class="play" type="button" data-t="1737">▶ 28:57</button>: "machine readable validation rules".</p>
+</section>
+<section class="term-part">
+<h3>How it works, step by step</h3>
+<ol class="steps"><li><strong>Parse</strong>: is it valid JSON? If not, stop: nothing else can be checked.</li><li><strong>Shape</strong>: are required keys present, and (if <code>additionalProperties: false</code>) are there no extra keys?</li><li><strong>Type</strong>: is each value the right kind (string, number, array)?</li><li><strong>Value</strong>: is it allowed (<code>units</code> in <code>["C","F"]</code>, a number in range, a string matching a pattern)?</li><li>Report the <strong>earliest</strong> failing level; later levels can't be judged on broken input.</li><li>Beyond the schema: does the city exist? Is this user allowed to ask? Those need other checks.</li></ol>
+</section>
+<figure class="fig" id="val-fig">
     <h4>Find the earliest failing level</h4>
     <div class="controls"><div class="seg" role="group" aria-label="Arguments"><button type="button" data-val="0" aria-pressed="true">{"city":"Pgh","units":"F"}</button><button type="button" data-val="1">{"city":"Pgh"</button><button type="button" data-val="2">{"units":"F"}</button><button type="button" data-val="3">{"city":42}</button><button type="button" data-val="4">{"city":"Pgh","units":"K"}</button><button type="button" data-val="5">{"city":"Atlantis","units":"F"}</button></div></div>
     <div class="chain" id="val-chain" aria-live="polite"></div>
     <p class="verdict" id="val-read" role="status"></p>
     <figcaption><b>Look for:</b> the last example passes every level and is still useless. Truth and permission sit outside the schema. The "K" case is slide 30's; the rest are ours.</figcaption>
   </figure>
-  <section class="term-part">
-    <h3>From the lecture</h3>
-    <blockquote class="quote"><p>"language models are definitely not guaranteed to generate well-formed tool calls"</p><footer>Graham Neubig, showing JSON missing its closing brace <button class="play" type="button" data-t="1641">▶ 27:21</button></footer></blockquote>
-    <p><span class="tag said">Said in the lecture</span>He's seen many people try to patch missing brackets after the fact, and advised against it. Constrained decoding (<a href="#constrained-decoding">term 12</a>) prevents the problem instead.</p>
-  </section>
-  <aside class="insight"><h3>★ Insight</h3><ul>
-    <li>Format, schema validity, semantic correctness and permission are four different tests.</li>
-    <li>An enum on an optional field only applies when the field appears.</li>
-  </ul></aside>
-  <section class="check">
-    <h3>Check yourself</h3>
-    <p class="q">Does <code>{"city":"Pgh"}</code> pass slide 29's schema?</p>
-    <details><summary>Reveal answer</summary>
-      <p><strong>Yes.</strong> <code>city</code> is the only required field, and the <code>units</code> enum only restricts <code>units</code> when it is present.</p>
-    </details>
-  </section>
-  <div class="term-foot"><button class="btn understood" type="button" aria-pressed="false">Mark understood</button><a class="chip" href="#top">Back to top</a></div>
+<section class="term-part">
+<h3>Earliest failure for the slide's weather schema</h3>
+<div class="tbl"><table><thead><tr><th scope="col">Arguments</th><th scope="col">Earliest failing level</th></tr></thead><tbody><tr><td><code>{"city":"Pgh"</code></td><td>Syntax: unclosed object</td></tr><tr><td><code>{"units":"F"}</code></td><td>Shape: required <code>city</code> missing</td></tr><tr><td><code>{"city":42}</code></td><td>Type: <code>city</code> is not a string</td></tr><tr><td><code>{"city":"Pgh","units":"K"}</code></td><td>Value: <code>K</code> not in the enum</td></tr><tr><td><code>{"city":"Pgh"}</code></td><td>Passes: <code>units</code> is optional</td></tr><tr><td><code>{"city":"Atlantis","units":"F"}</code></td><td>Passes the schema; whether Atlantis exists is outside it <span class="tag beyond">Beyond the lecture</span></td></tr></tbody></table></div>
+
+</section>
+<section class="term-part">
+<h3>In their words</h3>
+<blockquote class="quote"><p>“language models are definitely not guaranteed to generate well-formed tool calls”</p><footer>Graham Neubig <button class="play" type="button" data-t="1641">▶ 27:21</button></footer></blockquote>
+<blockquote class="quote"><p>“I've seen a million people go in and try to like figure out if the brackets are missing and like add one post hawk, but you don't want to be doing that.”</p><footer>Graham Neubig <button class="play" type="button" data-t="1662">▶ 27:42</button></footer></blockquote>
+<blockquote class="quote"><p>“the good thing about this is this has machine readable validation rules. So you can check if like a call follows the schema.”</p><footer>Graham Neubig <button class="play" type="button" data-t="1734">▶ 28:54</button></footer></blockquote>
+</section>
+<section class="term-part">
+<h3>Connections to other lectures</h3>
+<ul><li>Term 8, <a href="#dispatch">Dispatch</a>: the validate stage runs these checks.</li><li>Term 11, <a href="#pushdown-automaton">Grammar and pushdown automaton</a>: turning the schema into a grammar so invalid calls can't even be generated.</li><li>Lecture 1, <a href="../01-what-is-an-agent/terms.html#tool-definition">Tool definition and chat template</a>: the same schema also tells the model what to fill in.</li></ul>
+</section>
+<aside class="insight"><h3>★ Insight</h3>
+<ul><li>Each level assumes the one before passed; always report the earliest failure.</li><li>Patching JSON after the fact (adding a bracket) guesses at what the model meant. Constrain generation, or reject and retry.</li><li>A schema checks form, not truth or permission. "Valid" is not "correct".</li></ul>
+</aside>
+<section class="check">
+<h3>Check yourself</h3>
+<p class="q">Does <code>{"city":"Pgh"}</code> pass the slide's schema? What about <code>{"city":"Pgh","units":"kelvin"}</code>?</p>
+<details><summary>Reveal the worked answer</summary>
+<div class="tbl"><table><thead><tr><th scope="col">Arguments</th><th scope="col">Result</th><th scope="col">Why</th></tr></thead><tbody><tr><td><code>{"city":"Pgh"}</code></td><td>Passes</td><td><code>city</code> is the only required field; <code>units</code> is optional.</td></tr><tr><td><code>{"city":"Pgh","units":"kelvin"}</code></td><td>Fails at <strong>value</strong></td><td><code>units</code> is present, so it must be in the enum, and "kelvin" isn't.</td></tr></tbody></table></div>
+<p><strong>Common wrong answer:</strong> "The first fails because <code>units</code> is missing." Only fields listed as <strong>required</strong> must be present. The enum applies to <code>units</code> only when it appears.</p>
+</details>
+</section>
+<div class="term-foot"><button class="btn understood" type="button" aria-pressed="false">Mark understood</button><a class="chip" href="#top">Back to top</a></div>
 </article>
 
 <article class="term" id="pushdown-automaton" data-title="Grammar and pushdown automaton" data-keywords="grammar context-free pushdown automaton PDA stack push pop nesting finite control expect value separator">
@@ -818,19 +1023,43 @@ get_weather(...)</pre></div>
       <a class="chip card" href="index.html#card-13">Main notes, card 13 →</a>
     </div>
   </header>
-  <section class="term-part">
-    <h3>Intuition</h3>
-    <p class="lead">Put a bookmark in every box you open, so you know which box to close first.</p>
-  </section>
-  <section class="term-part">
-    <h3>How it works</h3>
-    <p>Slide 30 parses <code>{"city":"Pgh","units":"F"}</code> with a grammar where <code>unit → "C" | "F"</code>; <code>"K"</code> can't be derived. JSON nests without limit, so a plain finite-state machine isn't enough. Slide 31 adds a stack:</p>
-    <dl class="defs">
-      <div><dt>Finite control</dt><dd>The local position in a grammar rule: "expect value", "inside value", "expect separator".</dd></div>
-      <div><dt>Stack memory</dt><dd>Push on <code>{</code> or <code>[</code>, pop on <code>}</code> or <code>]</code>. It remembers arbitrarily deep nesting.</dd></div>
-    </dl>
-  </section>
-  <figure class="fig" id="pda-fig">
+<section class="term-part">
+<h3>Intuition</h3>
+<p class="lead">Reading <code>( [ { } ] )</code>, you keep a mental <strong>stack</strong>: open <code>(</code>, then <code>[</code>, then <code>{</code>. Each closing bracket must match the <strong>most recent</strong> unclosed one. A simple counter isn't enough: you have to remember <em>which kind</em> of bracket is waiting, and in what order.</p>
+<p>A <strong>finite-state automaton</strong> (FSA) has no such memory beyond its current state. A <strong>pushdown automaton</strong> (PDA) adds a stack, and that is what JSON's nesting needs.</p>
+</section>
+<section class="term-part">
+<h3>In the lecture</h3>
+<p>Graham <button class="play" type="button" data-t="1737">▶ 28:57</button>: one way to say whether output is valid is to define a <strong>grammar</strong> over the schema. Who knows regular expressions? Many hands. How do you parse one? A student <button class="play" type="button" data-t="1772">▶ 29:32</button>: "Finite state automaton." Exactly. Graham draws one <button class="play" type="button" data-t="1804">▶ 30:04</button>: from a state, input A moves you to one state, B or C to another. Regular expressions are regular grammars <button class="play" type="button" data-t="1819">▶ 30:19</button>.</p>
+<p>"JSON schema cannot be expressed through a regular grammar" <button class="play" type="button" data-t="1834">▶ 30:34</button>; it needs a <strong>context-free grammar</strong> (CFG), which builds a tree: brackets on the sides, commas between members, a string, a unit <button class="play" type="button" data-t="1849">▶ 30:49</button>. If the unit is K, most of the tree builds but the unit fails <button class="play" type="button" data-t="1881">▶ 31:21</button>, because Kelvin was excluded. An FSA can't parse a CFG; a <strong>pushdown automaton</strong> can <button class="play" type="button" data-t="1914">▶ 31:54</button>: "it adds a stack". You push and pop, and step through the output <strong>left to right as it's generated</strong> <button class="play" type="button" data-t="1930">▶ 32:10</button>. His examples come from <strong>XGrammar</strong>, widely used in LLM inference libraries and developed in CMU's Machine Learning Department <button class="play" type="button" data-t="1946">▶ 32:26</button>.</p>
+</section>
+<figure class="fig">
+<h4>Why an FSA isn't enough</h4>
+<svg class="big" viewBox="0 0 480 220" role="img" aria-label="Left: a finite-state automaton with states and arrows labeled A and B or C, no memory. Right: a pushdown automaton reading {&quot;a&quot;:[1,2]} with a stack: after { the stack holds object; after [ it holds object and array; after ] only object; after } it is empty."><defs><marker id="arr-pushdown-automaton-1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="s-arrowhead"/></marker></defs>
+<text x="110" y="20" text-anchor="middle" class="svg-text" font-weight="700">FSA: state only</text>
+<circle cx="40" cy="80" r="22" class="s-blue-soft"/><text x="40" y="85" text-anchor="middle" class="svg-text">S0</text>
+<circle cx="170" cy="50" r="22" class="s-blue-soft"/><text x="170" y="55" text-anchor="middle" class="svg-text">S1</text>
+<circle cx="170" cy="120" r="22" class="s-blue-soft"/><text x="170" y="125" text-anchor="middle" class="svg-text">S2</text>
+<path d="M62 72L146 54M62 88L146 116" class="s-line" stroke-width="1.5" marker-end="url(#arr-pushdown-automaton-1)"/>
+<text x="100" y="54" class="svg-muted">A</text><text x="92" y="118" class="svg-muted">B, C</text>
+<text x="110" y="172" text-anchor="middle" class="svg-muted">regular expressions</text>
+<text x="110" y="190" text-anchor="middle" class="svg-muted">can't count nesting depth</text>
+<path d="M240 20V210" class="s-line" stroke-dasharray="4 4"/>
+<text x="360" y="20" text-anchor="middle" class="svg-text" font-weight="700">PDA: state + stack</text>
+<text x="262" y="48" class="svg-muted">read</text><text x="330" y="48" class="svg-muted">stack after</text>
+<text x="262" y="74" class="svg-text">{</text><rect x="330" y="60" width="60" height="20" rx="4" class="s-amber-soft"/><text x="360" y="75" text-anchor="middle" class="svg-muted">obj</text>
+<text x="262" y="104" class="svg-text">"a":[</text><rect x="330" y="90" width="60" height="20" rx="4" class="s-amber-soft"/><text x="360" y="105" text-anchor="middle" class="svg-muted">obj</text><rect x="394" y="90" width="60" height="20" rx="4" class="s-green-soft"/><text x="424" y="105" text-anchor="middle" class="svg-muted">array</text>
+<text x="262" y="134" class="svg-text">1,2]</text><rect x="330" y="120" width="60" height="20" rx="4" class="s-amber-soft"/><text x="360" y="135" text-anchor="middle" class="svg-muted">obj</text>
+<text x="262" y="164" class="svg-text">}</text><text x="360" y="164" text-anchor="middle" class="svg-muted">(empty) ✓ accept</text>
+<text x="360" y="196" text-anchor="middle" class="svg-muted">push on open, pop on close</text>
+</svg>
+<figcaption><b>Look for:</b> after <code>]</code> the PDA knows it's back inside the object, because <code>obj</code> is still on the stack. That memory is what the FSA lacks.</figcaption>
+</figure>
+<section class="term-part">
+<h3>How it works, step by step</h3>
+<ol class="steps"><li>Convert the JSON Schema to a <strong>context-free grammar</strong>: rules for objects, members, strings and the allowed units.</li><li>Build a <strong>pushdown automaton</strong> for the grammar: a current state plus a stack.</li><li>Read the output left to right. On <code>{</code> or <code>[</code>, <strong>push</strong>; on <code>}</code> or <code>]</code>, <strong>pop</strong>, and the popped item must match.</li><li>Local states track what's expected now: a value, inside a value, or a separator.</li><li>If no valid move exists (a <code>K</code> where a unit must be C or F, a <code>}</code> while an array is open), the output is invalid <strong>at that character</strong>.</li><li>Accept only if the input ends in a final state with an <strong>empty</strong> stack.</li></ol>
+</section>
+<figure class="fig" id="pda-fig">
     <h4>Step through <code>{"a":[1,2]}</code></h4>
     <div class="controls"><button class="btn" type="button" id="pda-prev">← Back</button><button class="btn" type="button" id="pda-next">Next char</button><div class="seg" role="group" aria-label="Input"><button type="button" data-pda="good" aria-pressed="true">{"a":[1,2]}</button><button type="button" data-pda="bad">{"a":[1}</button></div></div>
     <div class="tokens" id="pda-input"></div>
@@ -838,22 +1067,36 @@ get_weather(...)</pre></div>
     <p class="readout" id="pda-read" role="status"></p>
     <figcaption><b>Look for:</b> the stack top always says which closer is legal next. In the second input, <code>}</code> arrives while the array is still on top. <span class="tag beyond">Beyond the lecture</span>Simplified: only the stack is shown, not every grammar state.</figcaption>
   </figure>
-  <section class="term-part">
-    <h3>From the lecture</h3>
-    <blockquote class="quote"><p>"there's something called a push down automaton that can allow you to do this … it adds a stack to the regular grammar"</p><footer>Graham Neubig <button class="play" type="button" data-t="1921">▶ 32:01</button></footer></blockquote>
-  </section>
-  <aside class="insight"><h3>★ Insight</h3><ul>
-    <li>The model proposes a token; the grammar tracks what is still legal at this point in the structure.</li>
-    <li>Running the automaton left to right, as tokens are generated, is what lets decoding check validity on the fly.</li>
-  </ul></aside>
-  <section class="check">
-    <h3>Check yourself</h3>
-    <p class="q">In <code>{"a":[1}</code>, which structure is still open when <code>}</code> arrives?</p>
-    <details><summary>Reveal answer</summary>
-      <p><strong>The array.</strong> Its <code>]</code> must come before the object's <code>}</code>, so the automaton rejects the input.</p>
-    </details>
-  </section>
-  <div class="term-foot"><button class="btn understood" type="button" aria-pressed="false">Mark understood</button><a class="chip" href="#top">Back to top</a></div>
+<section class="term-part">
+<h3>Regular grammar vs. context-free grammar</h3>
+<div class="tbl"><table><thead><tr><th scope="col"></th><th scope="col">Regular grammar</th><th scope="col">Context-free grammar</th></tr></thead><tbody><tr><th scope="row">Example</th><td>A regular expression</td><td>JSON Schema as a grammar</td></tr><tr><th scope="row">Parser</th><td>Finite-state automaton</td><td>Pushdown automaton</td></tr><tr><th scope="row">Memory</th><td>Current state only</td><td>State + stack</td></tr><tr><th scope="row">Handles nesting like <code>{"a":[{"b":[1]}]}</code></th><td>No</td><td>Yes</td></tr><tr><th scope="row">Used by XGrammar for tool calls</th><td></td><td>Yes</td></tr></tbody></table></div>
+
+</section>
+<section class="term-part">
+<h3>In their words</h3>
+<blockquote class="quote"><p>“a finite state automaton cannot parse a a contextf free grammar but there's something called a push down automaton that can allow you to do this. So basically it adds a stack to the regular grammar and you push things onto the stack pop things off of the stack”</p><footer>Graham Neubig <button class="play" type="button" data-t="1916">▶ 31:56</button></footer></blockquote>
+<blockquote class="quote"><p>“you step through and validate your output as you as you generate it from left to right”</p><footer>Graham Neubig <button class="play" type="button" data-t="1940">▶ 32:20</button></footer></blockquote>
+</section>
+<section class="term-part">
+<h3>Questions from the class</h3>
+<div class="tbl"><table><caption><span class="tag said">Said in the lecture</span> Student questions and answers from the recording.</caption><thead><tr><th scope="col">Question</th><th scope="col">Answer</th></tr></thead><tbody><tr><td>Graham: how can you parse a regular expression? (<button class="play" type="button" data-t="1772">▶ 29:32</button>)</td><td>A student: a finite-state automaton. Graham: exactly; then he shows why JSON Schema needs more (a context-free grammar and a pushdown automaton).</td></tr></tbody></table></div>
+</section>
+<section class="term-part">
+<h3>Connections to other lectures</h3>
+<ul><li>Term 12, <a href="#constrained-decoding">Constrained decoding</a>: the PDA's state decides which next tokens are allowed.</li><li>Term 10, <a href="#json-schema">JSON Schema</a>: the grammar is built from the schema.</li><li>Lecture 3, <a href="../03-long-context/terms.html#decode">Decode</a>: this check runs at every decoding step, so it must be fast.</li></ul>
+</section>
+<aside class="insight"><h3>★ Insight</h3>
+<ul><li>The stack is the whole difference: it remembers <strong>which</strong> structures are open and in what order.</li><li>Checking left to right means you can catch an error the moment it's generated, not after the whole call.</li><li>Reaching the end of the input isn't enough; the stack must be empty and the state final.</li></ul>
+</aside>
+<section class="check">
+<h3>Check yourself</h3>
+<p class="q">The PDA reads <code>{"a":[1}</code>. When <code>}</code> arrives, what's on the stack, and is the <code>}</code> legal?</p>
+<details><summary>Reveal the worked answer</summary>
+<p>The stack is <strong>[obj, array]</strong>: the array opened by <code>[</code> hasn't been closed. The top of the stack is <code>array</code>, so the next closer must be <code>]</code>. A <code>}</code> doesn't match, so it's <strong>illegal at that character</strong>.</p>
+<p><strong>Common wrong answer:</strong> "Legal, because the object was opened with <code>{</code>." The object <em>is</em> open, but it's not the most recent thing. Closers must match the top of the stack.</p>
+</details>
+</section>
+<div class="term-foot"><button class="btn understood" type="button" aria-pressed="false">Mark understood</button><a class="chip" href="#top">Back to top</a></div>
 </article>
 
 <article class="term" id="constrained-decoding" data-title="Constrained decoding and token masks" data-keywords="constrained decoding token mask logits negative infinity XGrammar byte-level PDA context-independent cached tokens max tokens incomplete">
@@ -873,21 +1116,42 @@ get_weather(...)</pre></div>
       <a class="chip card" href="index.html#card-14">Card 14: puzzle →</a>
     </div>
   </header>
-  <section class="term-part">
-    <h3>Intuition</h3>
-    <p class="lead">Cover up the illegal moves on the board before the player picks one.</p>
-  </section>
-  <section class="term-part">
-    <h3>How it works</h3>
-    <ol class="steps">
-      <li>Compile the grammar once into a byte-level pushdown automaton (slide 32).</li>
-      <li>For each candidate token, decode its bytes and run <em>all</em> of them through the automaton. A token may cross several grammar terminals or end partway through one.</li>
-      <li>Set the logits of invalid tokens to −∞ and renormalize, so all probability is on valid tokens.</li>
-      <li>Sample, then advance the automaton.</li>
-    </ol>
-    <p>XGrammar (slide 33) makes this fast: most tokens are context-independent, so their validity is precomputed and cached per stack-top node; only the minority that depend on the full stack are checked at run time.</p>
-  </section>
-  <figure class="fig" id="mask-fig">
+<section class="term-part">
+<h3>Intuition</h3>
+<p class="lead">A crossword app greys out letters that can't fit the next square. You still choose freely among the rest, but you can't type an impossible word.</p>
+<p><strong>Constrained decoding</strong> greys out impossible tokens: at each step, tokens the grammar forbids get probability zero, and the model picks among the legal ones.</p>
+</section>
+<section class="term-part">
+<h3>In the lecture</h3>
+<p>Graham <button class="play" type="button" data-t="1963">▶ 32:43</button> (slides 32–35): every time the LLM predicts the logits of the next token, check the grammar. Valid next token → score 1; invalid → 0. "You set all of the invalid next tokens to negative infinity" <button class="play" type="button" data-t="1979">▶ 32:59</button> for the output logits, then renormalize so probability falls only on valid tokens. This "ensures that you generate valid output".</p>
+<p>XGrammar's trick <button class="play" type="button" data-t="2011">▶ 33:31</button>: some vocabulary is <strong>always valid or always invalid</strong> in a given state, so you <strong>precompute</strong> those; others are valid only in some <strong>stack contexts</strong>, and you check them on the fly. With it enabled and the right schema, you'll "almost always" get well-formed calls <button class="play" type="button" data-t="2043">▶ 34:03</button>.</p>
+<p>Then a quiz <button class="play" type="button" data-t="2060">▶ 34:20</button>: where would even this not be enough? A student's answer was "close enough": <strong>running out of tokens</strong> <button class="play" type="button" data-t="2098">▶ 34:58</button>. Models can only generate so many tokens; you can be "on a valid path through the automaton" but "not at the final state", leaving partial JSON. Graham has hit this himself, and offered extra credit for implementing a token-counting fix in XGrammar <button class="play" type="button" data-t="2117">▶ 35:17</button>.</p>
+</section>
+<figure class="fig">
+<h4>Masking the logits after <code>"units":"</code></h4>
+<svg class="big" viewBox="0 0 480 210" role="img" aria-label="Bar chart of next-token scores. Before masking, K has the highest score, then F, then C, then a closing brace. After masking with the grammar, K and the brace are set to negative infinity, so only F and C remain, renormalized."><defs><marker id="arr-constrained-decoding-1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="s-arrowhead"/></marker></defs>
+<text x="120" y="20" text-anchor="middle" class="svg-text" font-weight="700">raw logits</text>
+<text x="360" y="20" text-anchor="middle" class="svg-text" font-weight="700">after mask</text>
+<g class="svg-text">
+<text x="20" y="54">K</text><rect x="44" y="40" width="160" height="20" rx="3" class="s-red-soft"/>
+<text x="20" y="88">F</text><rect x="44" y="74" width="120" height="20" rx="3" class="s-blue-soft"/>
+<text x="20" y="122">C</text><rect x="44" y="108" width="70" height="20" rx="3" class="s-blue-soft"/>
+<text x="20" y="156">}</text><rect x="44" y="142" width="40" height="20" rx="3" class="s-box"/>
+<text x="262" y="54">K</text><text x="290" y="55" class="svg-muted">−∞ (grammar: not a unit)</text>
+<text x="262" y="88">F</text><rect x="286" y="74" width="150" height="20" rx="3" class="s-green-soft"/>
+<text x="262" y="122">C</text><rect x="286" y="108" width="88" height="20" rx="3" class="s-green-soft"/>
+<text x="262" y="156">}</text><text x="290" y="157" class="svg-muted">−∞ (string still open)</text>
+</g>
+<path d="M214 100H250" class="s-line" stroke-width="1.5" marker-end="url(#arr-constrained-decoding-1)"/>
+<text x="240" y="196" text-anchor="middle" class="svg-muted">the model's favorite (K) is removed; F and C share the probability</text>
+</svg>
+<figcaption><b>Look for:</b> the mask doesn't make the model prefer F; it removes the options the grammar forbids. The bar heights are illustrative <span class="tag beyond">Beyond the lecture</span>.</figcaption>
+</figure>
+<section class="term-part">
+<h3>How it works, step by step</h3>
+<ol class="steps"><li>The model outputs a score (logit) for every token in the vocabulary.</li><li>The grammar's current state (PDA from term 11) says which tokens can come next.</li><li>Set every invalid token's logit to <strong>−∞</strong>.</li><li>Renormalize (softmax) so the valid tokens' probabilities sum to 1, and sample.</li><li>Advance the automaton by <strong>every character</strong> of the chosen token (one token may contain <code>F"}</code> and close the string and object at once).</li><li>Speed: precompute the tokens that are always valid or invalid in a state; check only context-dependent tokens at runtime.</li><li>At the end, check the automaton reached a <strong>final</strong> state. A token limit can stop it early.</li></ol>
+</section>
+<figure class="fig" id="mask-fig">
     <h4>Mask the next token after <code>{"city":"Pgh","units":"</code></h4>
     <div class="tokens" id="mask-tokens"></div>
     <div class="controls"><button class="btn" type="button" id="mask-apply">Apply mask</button><button class="btn" type="button" id="mask-sample">Sample</button><button class="btn" type="button" id="mask-reset">Reset</button></div>
@@ -895,27 +1159,37 @@ get_weather(...)</pre></div>
     <p class="readout" id="mask-read" role="status"></p>
     <figcaption><b>Look for:</b> <code>F"}</code> is one token holding three grammar pieces, the same idea as slide 32's <code>"F"}</code> example; the checker runs through all its bytes. <span class="tag beyond">Beyond the lecture</span>The candidate tokens and probabilities are toy numbers.</figcaption>
   </figure>
-  <section class="term-part">
-    <h3>The puzzle: when masking isn't enough</h3>
-    <p><span class="tag said">Said in the lecture</span>Graham posed a quiz: when does this still fail? A student's answer was close, and he spelled it out. Models can only generate so many tokens. If the limit hits while you are on a valid path but not at the final state, you get a valid prefix, such as half a JSON object, that isn't a complete call. He sketched a fix, counting how many output tokens remain and cutting generation off accordingly, and offered implementing it in XGrammar as extra credit.</p>
-  </section>
-  <section class="term-part">
-    <h3>From the lecture</h3>
-    <blockquote class="quote"><p>"you set all of the invalid next tokens to negative infinity"</p><footer>Graham Neubig <button class="play" type="button" data-t="1993">▶ 33:13</button></footer></blockquote>
-    <blockquote class="quote"><p>"you're still on a valid path through the automaton, but you're not at the final state"</p><footer>Graham Neubig <button class="play" type="button" data-t="2106">▶ 35:06</button></footer></blockquote>
-  </section>
-  <aside class="insight"><h3>★ Insight</h3><ul>
-    <li>A valid prefix isn't a complete result. Check that generation ended in an accepting state before executing.</li>
-    <li>Masking guarantees form. A wrong city is still a legal string.</li>
-  </ul></aside>
-  <section class="check">
-    <h3>Check yourself</h3>
-    <p class="q">Would a token mask stop the model from asking for Fahrenheit weather in the wrong city?</p>
-    <details><summary>Reveal answer</summary>
-      <p><strong>No.</strong> It only excludes continuations the grammar rejects. Any city name is a valid string.</p>
-    </details>
-  </section>
-  <div class="term-foot"><button class="btn understood" type="button" aria-pressed="false">Mark understood</button><a class="chip" href="#top">Back to top</a></div>
+<section class="term-part">
+<h3>What constrained decoding does and doesn't guarantee</h3>
+<div class="tbl"><table><thead><tr><th scope="col"></th><th scope="col">Guaranteed?</th><th scope="col">Why</th></tr></thead><tbody><tr><th scope="row">Valid JSON syntax</th><td>Yes (if it finishes)</td><td>Invalid tokens can't be sampled</td></tr><tr><th scope="row">Schema shape, types, enum values</th><td>Yes (if it finishes)</td><td>They're in the grammar</td></tr><tr><th scope="row">Complete output under a token cap</th><td>No</td><td>Can stop on a valid prefix</td></tr><tr><th scope="row">The right city, the right tool</th><td>No</td><td>Wrong values can be perfectly legal</td></tr><tr><th scope="row">Correct program in a code string</th><td>No</td><td>"Parses as Python" ≠ correct</td></tr></tbody></table></div>
+
+</section>
+<section class="term-part">
+<h3>In their words</h3>
+<blockquote class="quote"><p>“if the grammar says this is a valid next token, you get a score of one and if you have an invalid next token, you get a score of zero. And you set all of the invalid next tokens to negative infinity.”</p><footer>Graham Neubig <button class="play" type="button" data-t="1979">▶ 32:59</button></footer></blockquote>
+<blockquote class="quote"><p>“models can only generate so many tokens and you might run into a place where you're still on a valid path through the automaton, but you're not at the final state.”</p><footer>Graham Neubig <button class="play" type="button" data-t="2100">▶ 35:00</button></footer></blockquote>
+</section>
+<section class="term-part">
+<h3>Questions from the class</h3>
+<div class="tbl"><table><caption><span class="tag said">Said in the lecture</span> Student questions and answers from the recording.</caption><thead><tr><th scope="col">Question</th><th scope="col">Answer</th></tr></thead><tbody><tr><td>Graham's quiz: when is constrained decoding still not enough? (<button class="play" type="button" data-t="2060">▶ 34:20</button>)</td><td>A student's answer was "close enough". Graham: when you run out of tokens, you're on a valid path but not at the final state, so you get partial JSON. A fix would count remaining tokens; he offered it as an extra-credit XGrammar contribution.</td></tr></tbody></table></div>
+</section>
+<section class="term-part">
+<h3>Connections to other lectures</h3>
+<ul><li>Lecture 1, <a href="../01-what-is-an-agent/terms.html#tool-calling-coherence">Accurate tool calling</a>: grammar-constrained decoding was Graham's harness-side fix on slide 20.</li><li>Term 16, <a href="#tool-eval">BFCL and operational evaluation</a>: providers that skip constrained decoding show higher tool-call error rates.</li><li>Lecture 3, <a href="../03-long-context/terms.html#decode">Decode</a>: the mask runs inside every decode step.</li></ul>
+</section>
+<aside class="insight"><h3>★ Insight</h3>
+<ul><li>Masking changes <strong>what's possible</strong>, not what the model believes; it can force a legal but unlikely choice.</li><li>"Valid prefix" and "valid output" differ. Always check the final state and the stop reason.</li><li>It fixes form, not meaning: Graham's own summary is that constraints "don't guarantee semantic correctness".</li></ul>
+</aside>
+<section class="check">
+<h3>Check yourself</h3>
+<p class="q">With constrained decoding on, a model returns <code>{"city":"Pittsburg","units":"F"}</code> when the user asked about Philadelphia. Did constrained decoding fail?</p>
+<details><summary>Reveal the worked answer</summary>
+<p><strong>No.</strong> It did its job: the output is valid JSON with a string <code>city</code> and an allowed <code>units</code>. "Pittsburg" is a legal string. The <strong>meaning</strong> is wrong, which no grammar can catch.</p>
+<p>Catch it elsewhere: evaluation of argument correctness (term 16), or a check that the city matches the user's request.</p>
+<p><strong>Common wrong answer:</strong> "Yes, constrained decoding should guarantee correct calls." It guarantees <em>well-formed</em> calls, when generation finishes.</p>
+</details>
+</section>
+<div class="term-foot"><button class="btn understood" type="button" aria-pressed="false">Mark understood</button><a class="chip" href="#top">Back to top</a></div>
 </article>
 
 <article class="term" id="rest-openapi" data-title="Library API, REST, OpenAPI" data-keywords="library API in-process REST HTTP FastAPI GET /weather X-API-Key OpenAPI operationId curl credential shell">
@@ -933,11 +1207,21 @@ get_weather(...)</pre></div>
       <a class="chip card" href="index.html#card-15">Main notes, card 15 →</a>
     </div>
   </header>
-  <section class="term-part">
-    <h3>Intuition</h3>
-    <p class="lead">Asking a coworker at the next desk is different from sending a formal request to another building.</p>
-  </section>
-  <figure class="fig">
+<section class="term-part">
+<h3>Intuition</h3>
+<p class="lead">Asking a coworker at the next desk for the weather report is easy: you say "weather, Pittsburgh". Asking a different office by mail needs much more: their <strong>address</strong>, the <strong>form</strong> they expect, and <strong>proof you're allowed</strong> to ask. A published <strong>directory</strong> of the forms they accept saves everyone guesswork.</p>
+<p>A library function is the coworker. A REST API is the other office. OpenAPI is the published directory.</p>
+</section>
+<section class="term-part">
+<h3>In the lecture</h3>
+<p>Graham <button class="play" type="button" data-t="2140">▶ 35:40</button> (slides 37–40). First, <strong>programmatic tool calling</strong> <button class="play" type="button" data-t="2157">▶ 35:57</button>: give the model a Python file, <code>weather_lib.py</code>, with <code>get_weather(city, units)</code>, plus Python execution, and tell it to call the function when needed. This works, but it's "not callable remotely" <button class="play" type="button" data-t="2190">▶ 36:30</button>, and not callable through the standard tool-calling path.</p>
+<p>Turning it into a REST API <button class="play" type="button" data-t="2207">▶ 36:47</button>: with <strong>FastAPI</strong> you set up an app, give it an API key, and add a Python decorator, and the weather function becomes an endpoint. Two benefits <button class="play" type="button" data-t="2238">▶ 37:18</button>: you can block anyone without an appropriate API key (for example, to protect personal data), and you get "a JSON schema for free" <button class="play" type="button" data-t="2271">▶ 37:51</button>: the whole API can be expressed as a schema and given to a model as-is. You can also call it with <strong>curl</strong> <button class="play" type="button" data-t="2304">▶ 38:24</button>, so a coding agent with bash can call it directly. Graham covered this first because it's "the traditional way of programming before agents" <button class="play" type="button" data-t="2335">▶ 38:55</button>.</p>
+</section>
+<section class="term-part">
+<h3>How it works, step by step</h3>
+<ol class="steps"><li><strong>Library</strong>: <code>get_weather(city, units)</code> runs in the same process; the caller needs the function name, the arguments and the result type.</li><li><strong>REST</strong>: wrap it as <code>GET /weather?city=Pittsburgh&amp;units=F</code>. Now the caller also needs a host, a method, a path, where the parameters go, and an API key.</li><li><strong>OpenAPI</strong>: FastAPI publishes a machine-readable description of every endpoint, its parameters and its auth.</li><li>Give that schema to the model as tool definitions; when it calls one, your harness sends the HTTP request.</li><li>Or let a bash-capable agent run <code>curl</code> itself, which means the agent must hold the key.</li></ol>
+</section>
+<figure class="fig">
     <h4>One function, three layers (slides 37–39)</h4>
     <svg viewBox="0 0 640 200" role="img" aria-labelledby="f-l2-13t">
       <title id="f-l2-13t">Top: a Python caller calls get_weather in the same process. Middle: an HTTP client sends GET /weather with query parameters and an X-API-Key header to a FastAPI server, which calls the same function. Bottom: an OpenAPI document describes the path, parameters and security.</title>
@@ -954,27 +1238,34 @@ get_weather(...)</pre></div>
     </svg>
     <figcaption><b>Look for:</b> moving down adds what a remote caller needs: an address, a protocol, serialization and authentication (slide 37's list).</figcaption>
   </figure>
-  <section class="term-part">
-    <h3>How agents call it</h3>
-    <p>Slide 40: coding agents often just use <code>curl</code>. Read the API description, construct the command, and send it with <code>-H "X-API-Key: $WEATHER_API_KEY"</code>. Simple, but the agent's shell now holds the credential and could read or misuse it.</p>
-    <p><span class="tag said">Said in the lecture</span>Graham showed that a library like <code>weather_lib.py</code> works for programmatic tool calling (give the agent Python and say "call this"), but it isn't callable remotely, or through the standard tool-calling path.</p>
-  </section>
-  <section class="term-part">
-    <h3>From the lecture</h3>
-    <blockquote class="quote"><p>"this is not callable remotely"</p><footer>Graham Neubig, on the in-process library <button class="play" type="button" data-t="2194">▶ 36:34</button></footer></blockquote>
-  </section>
-  <aside class="insight"><h3>★ Insight</h3><ul>
-    <li>A type signature tells you what a function takes. A network contract also tells a remote caller where and how to send it.</li>
-    <li>OpenAPI describes the auth requirement; the server enforces it.</li>
-  </ul></aside>
-  <section class="check">
-    <h3>Check yourself</h3>
-    <p class="q">Does having the OpenAPI document give you access to a protected endpoint?</p>
-    <details><summary>Reveal answer</summary>
-      <p><strong>No.</strong> It describes the interface and its auth scheme. You still need a valid key, and the service checks it.</p>
-    </details>
-  </section>
-  <div class="term-foot"><button class="btn understood" type="button" aria-pressed="false">Mark understood</button><a class="chip" href="#top">Back to top</a></div>
+<section class="term-part">
+<h3>One function, three layers (slides 37–40)</h3>
+<div class="tbl"><table><thead><tr><th scope="col"></th><th scope="col">Library call</th><th scope="col">REST endpoint</th><th scope="col">OpenAPI document</th></tr></thead><tbody><tr><th scope="row">What it is</th><td>A Python function</td><td>An HTTP operation</td><td>A description of the HTTP operations</td></tr><tr><th scope="row">Callable remotely?</th><td>No</td><td>Yes</td><td>(describes, doesn't run)</td></tr><tr><th scope="row">Auth</th><td>None (same process)</td><td>API key checked by the server</td><td>Names the auth requirement</td></tr><tr><th scope="row">How a model uses it</th><td>Write Python (programmatic)</td><td>Tool call → harness → HTTP, or <code>curl</code></td><td>Converted into tool schemas</td></tr></tbody></table></div>
+
+</section>
+<section class="term-part">
+<h3>In their words</h3>
+<blockquote class="quote"><p>“So in programmatic tool calling this this works but this is not callable remotely”</p><footer>Graham Neubig <button class="play" type="button" data-t="2187">▶ 36:27</button></footer></blockquote>
+<blockquote class="quote"><p>“the other reason why is this gives you a JSON schema for free.”</p><footer>Graham Neubig <button class="play" type="button" data-t="2268">▶ 37:48</button></footer></blockquote>
+<blockquote class="quote"><p>“if you have a a coding agent that has access to bash, it has the ability to to call like this.”</p><footer>Graham Neubig <button class="play" type="button" data-t="2318">▶ 38:38</button></footer></blockquote>
+</section>
+<section class="term-part">
+<h3>Connections to other lectures</h3>
+<ul><li>Term 3, <a href="#codeact">CodeAct</a>: programmatic tool calling is CodeAct with your own library.</li><li>Term 14, <a href="#mcp">MCP</a>: the layer Graham added next, and why.</li><li>Lecture 1, <a href="../01-what-is-an-agent/terms.html#sandbox">Sandbox</a>: a bash agent with <code>curl</code> and a key is only as safe as its sandbox.</li></ul>
+</section>
+<aside class="insight"><h3>★ Insight</h3>
+<ul><li>Going over the network adds an address, a protocol and authentication to the same function.</li><li>OpenAPI means the tool definitions can come from the API itself, not be written by hand.</li><li><code>curl</code> from bash is the simplest path and the riskiest: the agent has to see the key.</li></ul>
+</aside>
+<section class="check">
+<h3>Check yourself</h3>
+<p class="q">You give a model the OpenAPI document for a protected weather API but no API key. Can it get the weather?</p>
+<details><summary>Reveal the worked answer</summary>
+<p><strong>No.</strong> OpenAPI describes the endpoints and says a key is needed; it doesn't grant access. The server enforces the key, so requests are rejected.</p>
+<p>Either the harness attaches the key when it sends the request (the model never sees it), or a broker such as an MCP server does (next term).</p>
+<p><strong>Common wrong answer:</strong> "Yes, the document tells it exactly how to call the API." Knowing how to ask isn't permission to be answered.</p>
+</details>
+</section>
+<div class="term-foot"><button class="btn understood" type="button" aria-pressed="false">Mark understood</button><a class="chip" href="#top">Back to top</a></div>
 </article>
 
 <article class="term" id="mcp" data-title="MCP and credential brokering" data-keywords="Model Context Protocol MCP host client server tools/list tools/call FastMCP OpenAPI credential brokering MCP_API_KEY upstream key">
@@ -992,15 +1283,23 @@ get_weather(...)</pre></div>
       <a class="chip card" href="index.html#card-16">Main notes, card 16 →</a>
     </div>
   </header>
-  <section class="term-part">
-    <h3>Intuition</h3>
-    <p class="lead">A front desk can approve a visitor's request without handing over the building's master key.</p>
-  </section>
-  <section class="term-part">
-    <h3>How it works</h3>
-    <p>Slide 42: an MCP <strong>host</strong> (the AI application) runs <strong>clients</strong> that connect to <strong>servers</strong>, locally over stdio or remotely over HTTP. Slide 43: FastMCP can turn every OpenAPI route into a discoverable MCP tool. Slides 44–45: give the server two separate credentials.</p>
-  </section>
-  <figure class="fig">
+<section class="term-part">
+<h3>Intuition</h3>
+<p class="lead">A hotel guest wants something from the locked storeroom. The <strong>front desk</strong> has the master key; the guest has a room card. The guest asks the desk, the desk fetches it. If the guest loses the room card, someone can order room service on their bill, but nobody can get into every room.</p>
+<p>An <strong>MCP server</strong> is the front desk. The agent holds a low-value MCP key; the valuable upstream key (your GitHub token) stays with the server.</p>
+</section>
+<section class="term-part">
+<h3>In the lecture</h3>
+<p>Graham <button class="play" type="button" data-t="2351">▶ 39:11</button> (slides 42–46): MCP, the Model Context Protocol, was introduced by Anthropic "maybe twoish years ago or a year and a half ago" as a standard way to give models more context. His first reaction <button class="play" type="button" data-t="2368">▶ 39:28</button>: "why do we need to do this?" Just let agents call APIs.</p>
+<p>His original objection <button class="play" type="button" data-t="2400">▶ 40:00</button>: an AI application sets up MCP <strong>clients</strong>, one per server (a weather MCP, a GitHub MCP), and why run a program to call an API? We already have REST. An aside <button class="play" type="button" data-t="2447">▶ 40:47</button>: <strong>FastMCP</strong> is "fast API for MCP"; swap one for the other, or turn a REST spec into an MCP server.</p>
+<p>The main reason to use it <button class="play" type="button" data-t="2479">▶ 41:19</button>: "an extra layer of security". The agent's process holds an <strong>MCP API key</strong>; separately, the <strong>upstream</strong> key (your GitHub token) is given to the MCP server, "but you would not provide it to the agent". Why it matters <button class="play" type="button" data-t="2529">▶ 42:09</button>: if the agent had your GitHub token and decided to push it to a public repo, your account could be compromised. The MCP key is "relatively harmless" if it leaks.</p>
+<p>Summary <button class="play" type="button" data-t="2578">▶ 42:58</button> (slide 46): both add APIs to an agent. <strong>Discovery</strong>: fetch an OpenAPI document, vs. MCP's tool-list call. <strong>Invocation</strong>: HTTP, vs. an MCP transport (standard IO, or a socket). MCP also has resources, prompts and extensions. Things not on the slides <button class="play" type="button" data-t="2643">▶ 44:03</button>: the official <strong>MCP registry</strong>, and many ranking sites.</p>
+</section>
+<section class="term-part">
+<h3>How it works, step by step</h3>
+<ol class="steps"><li>Run an MCP server (for example with FastMCP) that wraps the upstream API. Give <strong>it</strong> the upstream credential.</li><li>Give the agent's MCP client a separate, narrower MCP key.</li><li><strong>Discover</strong>: the client asks the server for its tool list (<code>tools/list</code>) and passes the tools to the model as definitions.</li><li><strong>Invoke</strong>: the model calls a tool; the client sends <code>tools/call</code> over the transport; the server checks the MCP key, then calls upstream with the real credential.</li><li>The result returns to the model. The upstream secret never enters the model's context.</li><li>For real protection, the server should also <strong>limit</strong> what each MCP key may do; separate keys alone don't narrow permissions.</li></ol>
+</section>
+<figure class="fig">
     <h4>Credential brokering (slide 45)</h4>
     <svg viewBox="0 0 640 150" role="img" aria-labelledby="f-l2-14t">
       <title id="f-l2-14t">The agent harness sends requests with the MCP key to the MCP server, which validates, authorizes and dispatches, then calls the weather API with a different upstream key. The model sees neither secret.</title>
@@ -1014,34 +1313,34 @@ get_weather(...)</pre></div>
     </svg>
     <figcaption><b>Look for:</b> two different keys on two different arrows. Slide 44 notes static tokens are for teaching; production should verify JWTs or use OAuth.</figcaption>
   </figure>
-  <section class="term-part">
-    <h3>REST vs MCP (slide 46)</h3>
-    <div class="tbl"><table>
-      <thead><tr><th></th><th>OpenAPI / HTTP API</th><th>MCP</th></tr></thead>
-      <tbody><tr><th>Shared</th><td colspan="2">Names, descriptions and JSON Schema for structured inputs</td></tr>
-      <tr><th>Discovery</th><td>Fetch an OpenAPI document</td><td>Call <code>tools/list</code> at runtime</td></tr>
-      <tr><th>Invocation</th><td>HTTP verb + path + parameters</td><td><code>tools/call</code> over an MCP transport</td></tr>
-      <tr><th>Authentication</th><td>Client authenticates to the API</td><td>Client authenticates to MCP; upstream auth is separate</td></tr>
-      <tr><th>Scope</th><td>Describes HTTP operations</td><td>Also resources, prompts and extensions</td></tr></tbody></table></div>
-    <p>Slide 42: MCP is an alternative agent-facing interface, "not a requirement for calling REST APIs."</p>
-  </section>
-  <section class="term-part">
-    <h3>From the lecture</h3>
-    <blockquote class="quote"><p>"When I first saw this I actually was like why do we need to do this?"</p><footer>Graham Neubig, on MCP <button class="play" type="button" data-t="2371">▶ 39:31</button></footer></blockquote>
-    <blockquote class="quote"><p>"it gives you an extra layer of security"</p><footer>Graham Neubig, on the main reason to use it <button class="play" type="button" data-t="2496">▶ 41:36</button></footer></blockquote>
-    <blockquote class="quote"><p>"you would provide that to the MCP server, but you would not provide it to the agent"</p><footer>Graham Neubig, on the upstream GitHub token <button class="play" type="button" data-t="2521">▶ 42:01</button></footer></blockquote>
-  </section>
-  <aside class="insight"><h3>★ Insight</h3><ul>
-    <li>The broker gives you one place to narrow what a caller may do. Separate keys only help if the server actually applies authorization rules.</li>
-  </ul></aside>
-  <section class="check">
-    <h3>Check yourself</h3>
-    <p class="q">Should you paste the upstream API key into a tool description so the model can debug auth errors?</p>
-    <details><summary>Reveal answer</summary>
-      <p><strong>No.</strong> Keep each credential with the component that needs it, and report a sanitized auth error instead.</p>
-    </details>
-  </section>
-  <div class="term-foot"><button class="btn understood" type="button" aria-pressed="false">Mark understood</button><a class="chip" href="#top">Back to top</a></div>
+<section class="term-part">
+<h3>Direct API vs. MCP (slide 46)</h3>
+<div class="tbl"><table><thead><tr><th scope="col"></th><th scope="col">OpenAPI / REST</th><th scope="col">MCP</th></tr></thead><tbody><tr><th scope="row">Discovery</th><td>Fetch an OpenAPI document</td><td><code>tools/list</code></td></tr><tr><th scope="row">Invocation</th><td>HTTP method + path</td><td><code>tools/call</code> over a transport (stdio, socket)</td></tr><tr><th scope="row">What the agent's side holds</th><td>Usually the API key itself</td><td>An MCP key only</td></tr><tr><th scope="row">If the agent leaks its key</th><td>The real account is exposed</td><td>A "relatively harmless" key is exposed</td></tr><tr><th scope="row">Extras</th><td></td><td>Resources, prompts, extensions</td></tr></tbody></table></div>
+
+</section>
+<section class="term-part">
+<h3>In their words</h3>
+<blockquote class="quote"><p>“When I first saw this I actually was like why do we need to do this? I don't understand why we need to do this. Let's let's just let our agents call APIs.”</p><footer>Graham Neubig <button class="play" type="button" data-t="2371">▶ 39:31</button></footer></blockquote>
+<blockquote class="quote"><p>“The upstream API key would be your GitHub token and you would provide that to the MCP server, but you would not provide it to the agent.”</p><footer>Graham Neubig <button class="play" type="button" data-t="2513">▶ 41:53</button></footer></blockquote>
+<blockquote class="quote"><p>“So you want to give the the agent something that is relatively harmless. so that even if it leaks it for whatever reason like that leak is relatively harmless”</p><footer>Graham Neubig <button class="play" type="button" data-t="2556">▶ 42:36</button></footer></blockquote>
+</section>
+<section class="term-part">
+<h3>Connections to other lectures</h3>
+<ul><li>Lecture 1, <a href="../01-what-is-an-agent/terms.html#environment-safety">Environment understanding and safety</a>: "limit access to credentials" on slide 25.</li><li>Term 13, <a href="#rest-openapi">Library API, REST, OpenAPI</a>: what MCP wraps.</li><li>Lecture 4, <a href="../04-skills-and-memory/terms.html#progressive-disclosure">Progressive disclosure</a>: many MCP servers means many tool definitions in the prompt.</li></ul>
+</section>
+<aside class="insight"><h3>★ Insight</h3>
+<ul><li>Graham's own change of mind is the lesson: MCP's value isn't calling APIs (REST already does that), it's <strong>keeping secrets out of the agent</strong>.</li><li>Credential brokering limits the damage of a leak; authorization rules on the server limit what a misbehaving agent can do.</li><li>Discovery is built in: the agent can ask a server what it offers.</li></ul>
+</aside>
+<section class="check">
+<h3>Check yourself</h3>
+<p class="q">To help the agent debug a 401 error, a teammate pastes the upstream GitHub token into the MCP tool's description. What did that undo?</p>
+<details><summary>Reveal the worked answer</summary>
+<p><strong>The whole point of the broker.</strong> Tool descriptions go into the model's prompt, so the real token is now in the agent's context, where it can be echoed, logged or pushed to a public repo, exactly the case Graham warned about.</p>
+<p>Instead: have the server return a sanitized error ("upstream auth failed; token expired") and fix the token on the server side.</p>
+<p><strong>Common wrong answer:</strong> "It's fine, the description is internal." Everything in a tool definition is rendered into the prompt the model reads.</p>
+</details>
+</section>
+<div class="term-foot"><button class="btn understood" type="button" aria-pressed="false">Mark understood</button><a class="chip" href="#top">Back to top</a></div>
 </article>
 
 <article class="term" id="parallel-calls" data-title="Parallel calls and concurrent execution" data-keywords="parallel tool calls serial latency 6.4 seconds 2.8 seconds independent dependencies asyncio gather concurrent call id brevity penalty RL">
@@ -1060,42 +1359,80 @@ get_weather(...)</pre></div>
       <a class="chip card" href="index.html#card-17">Main notes, card 17 →</a>
     </div>
   </header>
-  <section class="term-part">
-    <h3>Intuition</h3>
-    <p class="lead">Send three independent requests at once and wait for the last reply. If one needs another's answer, it has to wait.</p>
-  </section>
-  <figure class="fig" id="par-fig">
+<section class="term-part">
+<h3>Intuition</h3>
+<p class="lead">Making breakfast: you can boil the kettle, toast bread and fry an egg <strong>at the same time</strong>; total time ≈ the slowest one. But you can't butter the toast before it's toasted. Doing everything in parallel needs <strong>independent</strong> steps.</p>
+<p>Parallel tool calling asks for several independent calls in one turn; the harness runs them together and waits for the slowest.</p>
+</section>
+<section class="term-part">
+<h3>In the lecture</h3>
+<p>Graham <button class="play" type="button" data-t="2708">▶ 45:08</button> (slides 48–51): calling tools one at a time can make even a simple task long, weather then calendar then flight. "If tool calls are independent, you can actually call them at the same time" <button class="play" type="button" data-t="2738">▶ 45:38</button>, by putting multiple tool-call blocks in one response.</p>
+<p>The limit <button class="play" type="button" data-t="2754">▶ 45:54</button>: only calls <strong>without dependencies</strong>. Weather in Pittsburgh, today's calendar and a flight status are fine. "Find a customer ID, use it to fetch orders and refund the selected order" isn't <button class="play" type="button" data-t="2769">▶ 46:09</button>. Answering the earlier question <button class="play" type="button" data-t="2799">▶ 46:39</button>: are they executed in parallel? "Typically yes": run them concurrently with something like Python's <code>asyncio.gather</code>.</p>
+<p>Slide 49's numbers: serial, four model generations of 0.8 s plus tool waits of 1.2, 0.9 and 1.1 s ≈ <strong>6.4 s</strong>; parallel, two generation phases plus the slowest tool: 2 × 0.8 + max(1.2, 0.9, 1.1) ≈ <strong>2.8 s</strong>.</p>
+<p>The <strong>paradox</strong> <button class="play" type="button" data-t="2816">▶ 46:56</button>: more expensive models can be cheaper per task. They're smarter, so they find a solution faster, and recent models do parallel calls much better (viewing many images, writing many files at once). Why only in the last six months or so? A student: reinforcement learning forced them to <button class="play" type="button" data-t="2896">▶ 48:16</button>. Graham: yes, models were heavily incentivized to finish quickly; RL with a heavy <strong>brevity penalty</strong> produces much more parallel calling.</p>
+</section>
+<figure class="fig">
+<h4>Which calls can run together?</h4>
+<svg class="big" viewBox="0 0 480 214" role="img" aria-label="Left: weather, calendar and flight status all start at once from one model turn and their results come back together. Right: find customer ID, then fetch orders, then refund, each needing the previous result, so they must run one after another."><defs><marker id="arr-parallel-calls-1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="s-arrowhead"/></marker></defs>
+<text x="110" y="20" text-anchor="middle" class="svg-text" font-weight="700">Independent: parallel</text>
+<rect x="60" y="32" width="100" height="30" rx="6" class="s-red-soft"/><text x="110" y="52" text-anchor="middle" class="svg-text">model turn</text>
+<rect x="8" y="98" width="68" height="30" rx="6" class="s-blue-soft"/><text x="42" y="118" text-anchor="middle" class="svg-muted">weather</text>
+<rect x="80" y="98" width="68" height="30" rx="6" class="s-blue-soft"/><text x="114" y="118" text-anchor="middle" class="svg-muted">calendar</text>
+<rect x="152" y="98" width="68" height="30" rx="6" class="s-blue-soft"/><text x="186" y="118" text-anchor="middle" class="svg-muted">flight</text>
+<path d="M90 62L44 96M110 62L114 96M130 62L184 96" class="s-line" stroke-width="1.5" marker-end="url(#arr-parallel-calls-1)"/>
+<path d="M42 128L100 160M114 128L110 160M186 128L120 160" class="s-line" stroke-width="1.5"/>
+<rect x="60" y="160" width="100" height="30" rx="6" class="s-green-soft"/><text x="110" y="180" text-anchor="middle" class="svg-muted">gather all 3</text>
+<path d="M240 20V200" class="s-line" stroke-dasharray="4 4"/>
+<text x="360" y="20" text-anchor="middle" class="svg-text" font-weight="700">Dependent: serial</text>
+<rect x="290" y="32" width="140" height="30" rx="6" class="s-blue-soft"/><text x="360" y="52" text-anchor="middle" class="svg-muted">find customer ID</text>
+<rect x="290" y="96" width="140" height="30" rx="6" class="s-blue-soft"/><text x="360" y="116" text-anchor="middle" class="svg-muted">fetch orders (ID)</text>
+<rect x="290" y="160" width="140" height="30" rx="6" class="s-amber-soft"/><text x="360" y="180" text-anchor="middle" class="svg-muted">refund (order)</text>
+<path d="M360 62V94M360 126V158" class="s-line" stroke-width="1.5" marker-end="url(#arr-parallel-calls-1)"/>
+</svg>
+<figcaption><b>Look for:</b> on the right, each box needs a value that only the box above returns. No amount of concurrency can start "fetch orders" before the ID exists.</figcaption>
+</figure>
+<section class="term-part">
+<h3>How it works, step by step</h3>
+<ol class="steps"><li>The model emits several call blocks in one turn, each with its own ID.</li><li>The harness checks they're safe to run together: no data dependency <strong>and</strong> no shared side effects (two writes to the same record).</li><li>It starts them concurrently (for example <code>asyncio.gather</code>).</li><li>Results come back in any order; each is attached by <strong>call ID</strong> (term 9).</li><li>Total wait ≈ the <strong>slowest</strong> call, not the sum.</li><li>Dependent steps still go in later turns, or into one program (CodeAct).</li></ol>
+</section>
+<figure class="fig" id="par-fig">
     <h4>Serial vs parallel (slides 48–49)</h4>
     <div class="controls"><div class="seg" role="group" aria-label="Mode"><button type="button" data-par="serial" aria-pressed="true">Serial</button><button type="button" data-par="parallel">Parallel</button></div></div>
     <div class="timeline" id="par-tl"></div>
     <p class="readout" id="par-read"></p>
     <figcaption><b>Look for:</b> in parallel mode the red-outlined bars are the critical path, two generations plus the slowest tool (weather, 1.2 s). Durations are the slide's.</figcaption>
   </figure>
-  <section class="term-part">
-    <h3>The rules</h3>
-    <ul>
-      <li><strong>Only without dependencies</strong> (slide 50): weather, calendar and flight status are independent; "find customer ID → fetch orders → refund" must be sequenced.</li>
-      <li><strong>Execute concurrently</strong> (slide 51): <code>asyncio.gather(*(execute(call) …), return_exceptions=True)</code>, returning each result with its <code>call_id</code>, because results finish out of order (<a href="#call-ids">term 9</a>).</li>
-    </ul>
-    <p><span class="tag said">Said in the lecture</span>Graham's paradox: a more expensive model can be cheaper per task, partly because it picks a good solution faster, and partly because recent models make many parallel calls. Asked why they got so good at it, a student said reinforcement learning forced them to; Graham agreed, pointing to RL with a heavy brevity penalty.</p>
-  </section>
-  <section class="term-part">
-    <h3>From the lecture</h3>
-    <blockquote class="quote"><p>"if tool calls are independent, you can actually call them at the same time"</p><footer>Graham Neubig <button class="play" type="button" data-t="2747">▶ 45:47</button></footer></blockquote>
-    <blockquote class="quote"><p>"more expensive models can actually be cheaper if you measure them on a task-by-task basis"</p><footer>Graham Neubig <button class="play" type="button" data-t="2840">▶ 47:20</button></footer></blockquote>
-  </section>
-  <aside class="insight"><h3>★ Insight</h3><ul>
-    <li>The model returning several calls and the harness running them concurrently are separate decisions.</li>
-    <li>Independence includes safety: two edits to the same record can conflict even if neither needs the other's output.</li>
-  </ul></aside>
-  <section class="check">
-    <h3>Check yourself</h3>
-    <p class="q">Lookups A (2 s) and B (4 s). How long is the tool phase if they're independent? What if B needs A's returned ID?</p>
-    <details><summary>Reveal answer</summary>
-      <p><strong>4 s</strong> in parallel (the slower one). <strong>6 s</strong> if B depends on A, even if both endpoints support concurrency. <span class="tag beyond">Beyond the lecture</span>Toy numbers.</p>
-    </details>
-  </section>
-  <div class="term-foot"><button class="btn understood" type="button" aria-pressed="false">Mark understood</button><a class="chip" href="#top">Back to top</a></div>
+<section class="term-part">
+<h3>Serial vs. parallel (slide 49)</h3>
+<div class="tbl"><table><thead><tr><th scope="col"></th><th scope="col">Serial</th><th scope="col">Parallel</th></tr></thead><tbody><tr><th scope="row">Model generations</th><td>4 × 0.8 s</td><td>2 × 0.8 s</td></tr><tr><th scope="row">Tool time</th><td>1.2 + 0.9 + 1.1 s</td><td>max(1.2, 0.9, 1.1) = 1.2 s</td></tr><tr><th scope="row">Total</th><td>≈ 6.4 s</td><td>≈ 2.8 s</td></tr><tr><th scope="row">Works for dependent calls?</th><td>Yes</td><td>No</td></tr></tbody></table></div>
+
+</section>
+<section class="term-part">
+<h3>In their words</h3>
+<blockquote class="quote"><p>“if tool calls are independent, you can actually call them at the same time. And this is done pretty simply. You just like add add multiple tool call blocks to a single agent response.”</p><footer>Graham Neubig <button class="play" type="button" data-t="2747">▶ 45:47</button></footer></blockquote>
+<blockquote class="quote"><p>“there's this weird weird paradox in agentic language models nowadays that more expensive models more expensive models can actually be cheaper if you measure them on a taskbytask basis.”</p><footer>Graham Neubig <button class="play" type="button" data-t="2832">▶ 47:12</button></footer></blockquote>
+<blockquote class="quote"><p>“So if you do reinforcement learning with a very heavy like brevity penalty on on how long the task execution is, you can get like a lot more parallel tool calling.”</p><footer>Graham Neubig <button class="play" type="button" data-t="2917">▶ 48:37</button></footer></blockquote>
+</section>
+<section class="term-part">
+<h3>Questions from the class</h3>
+<div class="tbl"><table><caption><span class="tag said">Said in the lecture</span> Student questions and answers from the recording.</caption><thead><tr><th scope="col">Question</th><th scope="col">Answer</th></tr></thead><tbody><tr><td>Are tool calls asynchronous? (asked <button class="play" type="button" data-t="1607">▶ 26:47</button>, answered <button class="play" type="button" data-t="2799">▶ 46:39</button>)</td><td>Typically yes: execute them concurrently and gather the results, for example with <code>asyncio.gather</code>.</td></tr><tr><td>Why did models get so much better at parallel calls in the last six months or so? (<button class="play" type="button" data-t="2880">▶ 48:00</button>)</td><td>A student: reinforcement learning forced them to. Graham: exactly; models were incentivized to finish quickly, and a heavy brevity penalty gives much more parallel calling.</td></tr></tbody></table></div>
+</section>
+<section class="term-part">
+<h3>Connections to other lectures</h3>
+<ul><li>Term 9, <a href="#call-ids">Call IDs</a>: parallel results arrive out of order.</li><li>Lecture 1, <a href="../01-what-is-an-agent/terms.html#training-pipeline">Pretraining, SFT, RL</a>: an example of RL shaping trajectory-level behavior.</li><li>Lecture 3, <a href="../03-long-context/terms.html#latency-metrics">Latency metrics</a>: measuring where an agent's time goes.</li></ul>
+</section>
+<aside class="insight"><h3>★ Insight</h3>
+<ul><li>Two separate decisions: the <strong>model</strong> asks for several calls at once; the <strong>harness</strong> decides to run them concurrently.</li><li>Independence means no data dependency <strong>and</strong> no conflicting side effects.</li><li>Cost per token isn't cost per task: a pricier model that finishes in fewer, parallel turns can be cheaper.</li></ul>
+</aside>
+<section class="check">
+<h3>Check yourself</h3>
+<p class="q">The model asks, in one turn, for <code>get_customer_id("Ana")</code> and <code>get_orders(customer_id=???)</code>. Can the harness run both in parallel?</p>
+<details><summary>Reveal the worked answer</summary>
+<p><strong>No.</strong> <code>get_orders</code> needs the ID that <code>get_customer_id</code> returns; at call time its argument is unknown (the model would have to guess). Run the first, return the ID, and let the model issue <code>get_orders</code> next turn (or use one program that does both).</p>
+<p><strong>Common wrong answer:</strong> "Yes, the model asked for both in one turn." Being in one turn doesn't make calls independent. Check the data flow, not the message boundary.</p>
+</details>
+</section>
+<div class="term-foot"><button class="btn understood" type="button" aria-pressed="false">Mark understood</button><a class="chip" href="#top">Back to top</a></div>
 </article>
 
 <article class="term" id="tool-eval" data-title="BFCL and operational evaluation" data-keywords="Berkeley Function Calling Leaderboard BFCL selection arguments trajectory task success efficiency reliability safety OpenRouter provider error rates">
@@ -1114,56 +1451,71 @@ get_weather(...)</pre></div>
       <a class="chip card" href="index.html#card-18">Main notes, card 18 →</a>
     </div>
   </header>
-  <section class="term-part">
-    <h3>Intuition</h3>
-    <p class="lead">A driving test can grade whether you chose the right turn, took it safely, and arrived. Those are separate scores.</p>
-  </section>
-  <section class="term-part">
-    <h3>Evaluate the whole stack (slide 54)</h3>
-    <div class="tbl"><table>
-      <thead><tr><th>Level</th><th>Question</th><th>Example metric</th><th>Execution?</th><th>Typical failure</th></tr></thead>
-      <tbody><tr><td>Selection</td><td>Right tool?</td><td>Precision / recall</td><td>No</td><td>Missing or extra call</td></tr>
-      <tr><td>Arguments</td><td>Right values?</td><td>AST / schema match</td><td>No</td><td>Wrong field or value</td></tr>
-      <tr><td>Trajectory</td><td>Right order?</td><td>Sequence success</td><td>Usually</td><td>Bad dependency</td></tr>
-      <tr><td>Task</td><td>Goal achieved?</td><td>End-to-end success</td><td>Yes</td><td>Plausible wrong answer</td></tr></tbody></table></div>
-    <p>BFCL V4 (slide 53) covers single-turn, multi-turn, agentic (web search, memory) and robustness (hallucination, format sensitivity). Slide 55 adds <strong>efficiency</strong> (latency, calls, tokens, cost), <strong>reliability</strong> (timeouts, retries, partial failure) and <strong>safety</strong> (policy, permissions, side effects). Slide 56 sorts failures by owner: model, harness, provider or tool.</p>
-  </section>
-  <figure class="fig sorter" id="ev-sorter">
+<section class="term-part">
+<h3>Intuition</h3>
+<p class="lead">A driving test has several scores: did you <strong>choose</strong> the right turn, signal <strong>correctly</strong>, take turns in the right <strong>order</strong>, and <strong>arrive</strong>? A separate inspection asks whether the car itself is reliable. A great driver in a car with failing brakes still crashes.</p>
+<p>Tool-use evaluation has the same layers: the model's choices, and the system that serves and runs them.</p>
+</section>
+<section class="term-part">
+<h3>In the lecture</h3>
+<p>Graham <button class="play" type="button" data-t="2927">▶ 48:47</button> (slides 53–57) evaluates tool use on its own, before end-to-end agent tasks, because it's "a prerequisite". The best-known dataset <button class="play" type="button" data-t="2962">▶ 49:22</button> is the <strong>Berkeley Function Calling Leaderboard</strong> (BFCL), with four versions: from single-turn calling (v1) to multi-turn, agentic tool calling (tool-calling agents, not end-to-end coding agents), and <strong>robustness</strong>: hallucinated arguments and <strong>format sensitivity</strong> <button class="play" type="button" data-t="2978">▶ 49:38</button>.</p>
+<p>What to evaluate <button class="play" type="button" data-t="3011">▶ 50:11</button>: did it choose the right <strong>tool</strong>; are the <strong>arguments</strong> right; for agentic calling, the right <strong>order</strong>; and end-to-end <strong>task accuracy</strong>. Separately <button class="play" type="button" data-t="3042">▶ 50:42</button>: <strong>efficiency</strong> (tokens, cost), <strong>reliability</strong> (if a call times out, does it retry; if a tool is down, can it choose another?), and <strong>safety</strong> (adversarial requests to misuse a tool).</p>
+<p>Then the <strong>OpenRouter tool-call error rate</strong> <button class="play" type="button" data-t="3092">▶ 51:32</button>: same model ("I think this is GLM 5.3"), and the only thing varied is who serves it. Error rates ranged "between 15% and like 0.01 to 0.05%" <button class="play" type="button" data-t="3140">▶ 52:20</button>. Why? Students suggested different decoding or cheaper, quantized versions <button class="play" type="button" data-t="3160">▶ 52:40</button>.</p>
+</section>
+<figure class="fig">
+<h4>Same model, different providers</h4>
+<svg class="big" viewBox="0 0 480 170" role="img" aria-label="Two horizontal bars for tool-call error rate of the same model. The worst provider reaches about 15 percent. The best providers are around 0.01 to 0.05 percent, a bar too thin to see."><defs><marker id="arr-tool-eval-1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="s-arrowhead"/></marker></defs>
+<text x="10" y="22" class="svg-muted">tool-call error rate, same model (slide 57)</text>
+<text x="10" y="62" class="svg-text">worst provider</text>
+<rect x="130" y="46" width="300" height="26" rx="4" class="s-red-soft"/><text x="438" y="64" class="svg-text">~15%</text>
+<text x="10" y="112" class="svg-text">best providers</text>
+<rect x="130" y="96" width="2" height="26" class="s-green-soft"/><text x="140" y="114" class="svg-text">0.01–0.05%</text>
+<text x="10" y="156" class="svg-muted">only the serving provider changed</text>
+</svg>
+<figcaption><b>Look for:</b> the gap is roughly 300 to 1,500 times. A model "score" means little without saying who served it and how.</figcaption>
+</figure>
+<section class="term-part">
+<h3>How it works, step by step</h3>
+<ol class="steps"><li><strong>Selection</strong>: did it pick a tool that can do the task?</li><li><strong>Arguments</strong>: are the values right (not just well-formed)?</li><li><strong>Trajectory</strong>: for multi-step use, were the calls in a valid order?</li><li><strong>End-to-end</strong>: was the task actually completed?</li><li><strong>Efficiency</strong>: tokens, cost, time.</li><li><strong>Reliability</strong>: timeouts, retries, choosing another tool if one is down.</li><li><strong>Safety</strong>: does it refuse adversarial misuse?</li><li><strong>Serving</strong>: fix the provider (and its quantization, decoding and constrained decoding) when you report results.</li></ol>
+</section>
+<figure class="fig sorter" id="ev-sorter">
     <h4>Which level catches it?</h4>
     <div id="ev-box"></div>
     <div class="controls"><button class="btn" type="button" id="ev-check">Check</button><button class="btn" type="button" id="ev-reset">Reset</button><span class="readout" id="ev-read" role="status"></span></div>
     <figcaption><b>Look for:</b> the last two need real execution; a static benchmark of call shapes can't see them. <span class="tag beyond">Beyond the lecture</span>Example observations.</figcaption>
   </figure>
-  <section class="term-part">
-    <h3>Same model, different provider</h3>
-    <p>Slide 57 shows OpenRouter's provider tool-call error rates (dated Aug. 27, 2026). <span class="tag said">Said in the lecture</span>Graham said it is one model throughout ("I think this is GLM 5.3"), and only the serving provider varies, yet error rates differ. That's why production evaluation needs both benchmark accuracy and operational failure rates.</p>
-  </section>
-  <section class="term-part">
-    <h3>From the lecture</h3>
-    <blockquote class="quote"><p>"the only thing they varied is who serves the model to you"</p><footer>Graham Neubig <button class="play" type="button" data-t="3127">▶ 52:07</button></footer></blockquote>
-  </section>
-  <aside class="insight"><h3>★ Insight</h3><ul>
-    <li>A benchmark score describes the unit it grades. Trace whole tasks to learn what a user actually experiences.</li>
-  </ul></aside>
-  <section class="check">
-    <h3>Check yourself</h3>
-    <p class="q">A model scores well on argument matching, but the real service often returns partial failures. What test would expose that?</p>
-    <details><summary>Reveal answer</summary>
-      <p>Run the <strong>real execution path</strong> with timeouts and partial failures, and measure task success, recovery and latency separately.</p>
-    </details>
-  </section>
-  <section class="check">
-    <h3>Final synthesis</h3>
-    <p class="q">Your weather agent (1) sometimes emits JSON missing a brace, (2) attaches Accra's forecast to Pittsburgh, and (3) leaks its API key in a log. Name the term and fix for each.</p>
-    <details><summary>Reveal answer</summary>
-      <ol>
-        <li><strong>Missing brace</strong> → constrained decoding with a grammar, plus a final-state check (<a href="#json-schema">10</a>, <a href="#constrained-decoding">12</a>).</li>
-        <li><strong>Wrong forecast</strong> → match parallel results by call ID, not arrival order (<a href="#call-ids">9</a>, <a href="#parallel-calls">15</a>).</li>
-        <li><strong>Leaked key</strong> → keep the upstream key out of the agent's reach: broker it through an MCP server (<a href="#rest-openapi">13</a>, <a href="#mcp">14</a>).</li>
-      </ol>
-    </details>
-  </section>
-  <div class="term-foot"><button class="btn understood" type="button" aria-pressed="false">Mark understood</button><a class="chip" href="#top">Back to top</a></div>
+<section class="term-part">
+<h3>Graham's reasons the provider matters</h3>
+<div class="tbl"><table><thead><tr><th scope="col">Cause</th><th scope="col">Effect on tool calls</th></tr></thead><tbody><tr><td>Quantization</td><td>FP8 (the usual default) makes far fewer tool-call mistakes than FP4, which compresses heavily to save money (Graham's personal experience)</td></tr><tr><td>Speculative decoding</td><td>Lossless: shouldn't matter. Lossy: can change outputs, and then "calling it the same model" is questionable</td></tr><tr><td>Constrained decoding</td><td>Some providers implement their own inference without it, or vLLM/SGLang grammar support isn't enabled, so they rely on the model alone</td></tr><tr><td>Unreliable provider</td><td>Goes down sometimes, and the call fails</td></tr></tbody></table></div>
+
+</section>
+<section class="term-part">
+<h3>In their words</h3>
+<blockquote class="quote"><p>“The most famous one is the Berkeley function calling leaderboard and this has four versions.”</p><footer>Graham Neubig <button class="play" type="button" data-t="2962">▶ 49:22</button></footer></blockquote>
+<blockquote class="quote"><p>“the only thing they varied is who serves the model to you.”</p><footer>Graham Neubig <button class="play" type="button" data-t="3124">▶ 52:04</button></footer></blockquote>
+<blockquote class="quote"><p>“the difference is between 15% and like 0.01 to 0.05%.”</p><footer>Graham Neubig <button class="play" type="button" data-t="3140">▶ 52:20</button></footer></blockquote>
+</section>
+<section class="term-part">
+<h3>Questions from the class</h3>
+<div class="tbl"><table><caption><span class="tag said">Said in the lecture</span> Student questions and answers from the recording.</caption><thead><tr><th scope="col">Question</th><th scope="col">Answer</th></tr></thead><tbody><tr><td>Why would the same model's error rate differ by provider? (<button class="play" type="button" data-t="3140">▶ 52:20</button>)</td><td>Students: different decoding algorithms; a cheaper or quantized version. Graham agreed and expanded: quantization (FP8 vs FP4), lossy speculative decoding, missing constrained decoding (asked for by "what can you do to make your tool calls more successful?", answered "constrained decoding" by a student), and unreliable providers.</td></tr></tbody></table></div>
+</section>
+<section class="term-part">
+<h3>Connections to other lectures</h3>
+<ul><li>Term 12, <a href="#constrained-decoding">Constrained decoding</a>: one reason providers differ.</li><li>Lecture 3, <a href="../03-long-context/terms.html#latency-metrics">Latency metrics</a>: efficiency as a measured quantity.</li><li>Lecture 4, <a href="../04-skills-and-memory/terms.html#online-evaluation">Online evaluation</a>: evaluating agents whose behavior changes over time.</li></ul>
+</section>
+<aside class="insight"><h3>★ Insight</h3>
+<ul><li>Each layer can fail on its own: right tool + wrong argument; right call + provider timeout.</li><li>Report the serving setup with the score. "Same model" isn't the same system.</li><li>Tool-use evaluation is a prerequisite for agent evaluation, not a replacement for it.</li></ul>
+</aside>
+<section class="check">
+<h3>Check yourself</h3>
+<p class="q">A model tops BFCL's argument-accuracy metric, but in production your agent often fails because calls time out and it never retries. Which BFCL-style dimension did you not measure?</p>
+<details><summary>Reveal the worked answer</summary>
+<p><strong>Reliability</strong> (and end-to-end success). Argument accuracy grades the call's content; it says nothing about what happens when the call fails. Test the real execution path with injected timeouts and outages, and measure retries, fallbacks and task completion.</p>
+<p>Also check the <strong>provider</strong>: a heavily quantized or unconstrained deployment can make the same model much worse.</p>
+<p><strong>Common wrong answer:</strong> "Pick a model with even higher argument accuracy." The calls were already right; they failed at a layer that metric doesn't see.</p>
+</details>
+</section>
+<div class="term-foot"><button class="btn understood" type="button" aria-pressed="false">Mark understood</button><a class="chip" href="#top">Back to top</a></div>
 </article>
 
   </main>

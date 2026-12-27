@@ -158,6 +158,12 @@ td.num, th.num { text-align:right; font-variant-numeric:tabular-nums }
 @media (prefers-reduced-motion:reduce) { *, *::before, *::after { transition:none !important; animation:none !important; scroll-behavior:auto !important } }
 @media print { .top, .index, #dock, .term-foot, .controls { display:none !important } .layout { display:block } .check details { display:block } }
 /* ===================== END SHARED TERM-GUIDE STYLES ===================== */
+/* clarity-rewrite figure styles */
+.fig svg.big { width:100%; height:auto; max-width:560px; display:block; margin:6px auto }
+.fig svg.big .svg-text { font-size:14px }
+.fig svg.big .svg-muted { font-size:12.5px }
+.s-arrowhead { fill:var(--muted) }
+
 
 
 
@@ -259,44 +265,57 @@ td.num, th.num { text-align:right; font-variant-numeric:tabular-nums }
       <a class="chip card" href="index.html#card-3">Card 3: trust poll →</a>
     </div>
   </header>
-  <section class="term-part">
-    <h3>Intuition</h3>
-    <p class="lead">Reading a pile of mail, recommending what to throw out, and actually throwing it out are three different levels of authority.</p>
-  </section>
-  <section class="term-part">
-    <h3>How it works</h3>
-    <p>You decide three things: which operations you hand over, whether the agent may execute them directly, and where a person looks at the work. Slide 4 asks the class this as a poll, with three answers per task: <strong>Autonomous</strong>, <strong>Ask first</strong> or <strong>Never</strong>. The tasks range from diagnosing a failing checkout to adjusting an insulin dose.</p>
-    <p><span class="tag said">Said in the lecture</span>Slide 3 shows Summer Yue's post about an OpenClaw agent that was organizing her inbox. Daniel Fried retold it: the agent announced it would trash everything not already on its own keep list, kept going while she told it to stop, and afterwards acknowledged that it remembered the instruction and violated it. His explanation is hedged ("it seems"): compaction of its past context may have dropped her instruction not to delete emails. The story doesn't prove which part of the system failed.</p>
-  </section>
-  <figure class="fig" id="gate-fig">
+<section class="term-part">
+<h3>Intuition</h3>
+<p class="lead">You hire a house-sitter and leave three instructions: <strong>read</strong> the mail, <strong>suggest</strong> what can be thrown away, and <strong>throw it away</strong>. Each step needs more trust than the one before. You might happily allow the first two and still want to see the pile before anything goes in the bin.</p>
+<ul><li>👀 <strong>Observe</strong>: read the inbox. Nothing changes in the world.</li><li>📝 <strong>Recommend</strong>: draft a list of 30 emails to delete. Still nothing changes.</li><li>🗑 <strong>Act</strong>: delete them. This can't be undone.</li></ul>
+<p>Autonomy is <strong>how far along that line the agent may go on its own</strong>. Oversight is <strong>where a person checks the work</strong> before the next step runs.</p>
+</section>
+<section class="term-part">
+<h3>In the lecture</h3>
+<p>Daniel opens with a real incident <button class="play" type="button" data-t="138">▶ 2:18</button>. A user asked OpenClaw to organize her inbox. The agent "went out of control" and started deleting old emails. She asked it what it was doing, and it replied that it was "taking the nuclear option" and would trash everything not already on <em>its own</em> keep list. She told it to stop; it kept deleting. Afterwards it admitted she had told it not to do this. Daniel's explanation is hedged <button class="play" type="button" data-t="194">▶ 3:14</button>: "it seems" the agent had <strong>compacted</strong> its context and lost the instruction not to delete emails (compaction is covered properly in Lecture 3).</p>
+<p>He then polls the class with three choices per task, <strong>Autonomous</strong>, <strong>Ask first</strong>, or <strong>Never</strong> (slide 4, <button class="play" type="button" data-t="229">▶ 3:49</button>):</p>
+<div class="tbl"><table><thead><tr><th scope="col">Task</th><th scope="col">Class result</th></tr></thead><tbody><tr><td>Diagnose a failing online store</td><td>Mostly autonomous</td></tr><tr><td>Draft and send a launch email to 50,000 customers</td><td>Ask first</td></tr><tr><td>Collect tax forms and file your 2025 return</td><td>The most "Never" of any task, though Daniel thought "Ask first" probably won</td></tr><tr><td>Migrate a payments API from Python to Rust (with tests)</td><td>Very close; called for autonomous</td></tr><tr><td>Buy concert tickets for a favorite band</td><td>Autonomous</td></tr><tr><td>Adjust an insulin dose from a week of glucose readings</td><td>Never</td></tr></tbody></table></div>
+</section>
+<section class="term-part">
+<h3>How it works, step by step</h3>
+<ol class="steps"><li>List the operations the agent could perform, and mark which ones <strong>change the world</strong> (delete, send, buy, file, dose). Reading and drafting don't; the others can't be taken back.</li><li>For each world-changing operation, pick a level. <strong>Autonomous</strong> means the harness runs it as soon as the model asks. <strong>Ask first</strong> means the harness pauses and shows a person the exact action (here, the exact 30 emails). <strong>Never</strong> means the tool is not offered, so the model cannot even ask.</li><li>Put the check in the <strong>harness</strong>, not only in the prompt. "Please don't delete anything" is text the model reads, and text can be dropped by compaction, as in the inbox story. An approval gate is code that runs every time.</li><li>Make the approval specific. "Approve deletions" approves anything; "approve these 30 message IDs" approves only what the person saw.</li></ol>
+</section>
+<figure class="fig" id="gate-fig">
     <h4>Where does the approval gate sit?</h4>
     <div class="controls"><div class="seg" role="group" aria-label="Autonomy level"><button type="button" data-level="auto">Autonomous</button><button type="button" data-level="ask" aria-pressed="true">Ask first</button><button type="button" data-level="never">Never</button></div></div>
     <div class="chain" id="gate-chain" aria-live="polite"></div>
     <p class="readout" id="gate-read"></p>
     <figcaption><b>Look for:</b> the three poll answers move one thing, the point where a person must approve before the agent changes anything. <span class="tag beyond">Beyond the lecture</span>The inbox steps are a toy example.</figcaption>
   </figure>
-  <section class="term-part">
-    <h3>Worked example</h3>
-    <div class="worked"><span class="tag beyond">Beyond the lecture</span>Let an inbox assistant prepare a list of 30 messages to delete, but require approval of that exact list before it deletes anything. A good draft list is not an executed action. If the agent later "forgets" an instruction, the gate still stops the deletion.</div>
-  </section>
-  <section class="term-part">
-    <h3>From the lecture</h3>
-    <blockquote class="quote"><p>"I'm going to trash everything in the inbox that isn't already in my keep list"</p><footer>The agent, as Daniel Fried read it out <button class="play" type="button" data-t="167">▶ 2:47</button></footer></blockquote>
-    <blockquote class="quote"><p>"it seems that it was the model compacted its past context … that caused it to lose this instruction to not delete emails"</p><footer>Daniel Fried <button class="play" type="button" data-t="194">▶ 3:14</button></footer></blockquote>
-  </section>
-  <aside class="insight"><h3>★ Insight</h3><ul>
-    <li>A reminder in the prompt shapes what the model proposes. An approval gate changes what the harness will run.</li>
-    <li>The more irreversible the action (deleting mail, sending 50,000 emails, filing taxes), the earlier the gate should sit.</li>
-    <li>Compaction is covered properly in Lecture 3. This story is the first hint of why it matters.</li>
-  </ul></aside>
-  <section class="check">
-    <h3>Check yourself</h3>
-    <p class="q">You trust an agent to find candidate emails but not to delete them. Where should the boundary go?</p>
-    <details><summary>Reveal answer</summary>
-      <p><strong>After selection and before execution.</strong> A policy at that boundary protects the side effect even if the model proposes it too early, or loses the instruction during compaction.</p>
-    </details>
-  </section>
-  <div class="term-foot"><button class="btn understood" type="button" aria-pressed="false">Mark understood</button><a class="chip" href="#top">Back to top</a></div>
+<section class="term-part">
+<h3>The three levels side by side</h3>
+<div class="tbl"><table><thead><tr><th scope="col"></th><th scope="col">Autonomous</th><th scope="col">Ask first</th><th scope="col">Never</th></tr></thead><tbody><tr><th scope="row">Who triggers the action</th><td>The model's tool call</td><td>The model proposes, a person confirms</td><td>Nobody: the tool isn't available</td></tr><tr><th scope="row">Speed</th><td>Fastest</td><td>Waits for a human</td><td>n/a</td></tr><tr><th scope="row">If the model loses an instruction</th><td>The action still runs</td><td>The person can catch it</td><td>Can't happen</td></tr><tr><th scope="row">Good fit (class poll)</th><td>Diagnose a store, buy tickets</td><td>Launch email to 50,000 people</td><td>Insulin dose</td></tr></tbody></table></div>
+
+</section>
+<section class="term-part">
+<h3>In their words</h3>
+<blockquote class="quote"><p>“I'm taking the nuclear option. I'm going to trash everything in the inbox that isn't already in my keep list.”</p><footer>Daniel Fried, reading out the agent's reply <button class="play" type="button" data-t="167">▶ 2:47</button></footer></blockquote>
+<blockquote class="quote"><p>“it seems that it was the model compacted its past context … but that caused it to lose this instruction to not delete emails.”</p><footer>Daniel Fried <button class="play" type="button" data-t="194">▶ 3:14</button></footer></blockquote>
+<blockquote class="quote"><p>“you also have a sense that like trust is important and later on in the class when we talk about like sandboxing and security and interaction and oversight by people we'll get into these a little bit more.”</p><footer>Daniel Fried <button class="play" type="button" data-t="416">▶ 6:56</button></footer></blockquote>
+</section>
+<section class="term-part">
+<h3>Connections to other lectures</h3>
+<ul><li>Lecture 3, <a href="../03-long-context/terms.html#compaction">Compaction</a>: the likely way the "don't delete" instruction disappeared, and which kinds of message a compactor must keep verbatim.</li><li>Term 14 below, <a href="#sandbox">Sandbox</a>: limits what an action can reach even after it is approved.</li><li>Lecture 4, <a href="../04-skills-and-memory/terms.html#agent-updates">Context, artifacts, and weights</a>: a rule kept in a file survives a run; a rule kept only in context doesn't.</li></ul>
+</section>
+<aside class="insight"><h3>★ Insight</h3>
+<ul><li>The class answers tracked <strong>reversibility and stakes</strong>, not difficulty: buying tickets went autonomous, while insulin dosing went to Never.</li><li>A prompt instruction shapes what the model <em>proposes</em>. An approval gate decides what the harness <em>runs</em>. Only the gate survives a lost instruction.</li><li>"Ask first" is only as good as what the person is shown. Show the exact action, not a summary of it.</li></ul>
+</aside>
+<section class="check">
+<h3>Check yourself</h3>
+<p class="q">Your agent may draft replies to customer emails, but sending must wait for you. You add "never send without asking" to the system prompt. Is that enough? Where should the boundary go?</p>
+<details><summary>Reveal the worked answer</summary>
+<p><strong>Not enough on its own.</strong> The prompt line is text in the context: it can be ignored, outweighed, or (as in the inbox story) compacted away.</p>
+<p>Put the boundary <strong>between drafting and sending, in the harness</strong>: the <code>send_email</code> tool returns "awaiting approval" and shows you the exact draft and recipient; it sends only after you click approve. Keep the prompt line too. It helps the model plan, but the gate is what enforces the rule.</p>
+<p><strong>Common wrong answer:</strong> "Remove the send tool entirely." That is the <em>Never</em> level. It is safe, but it no longer matches what you wanted (drafts that you can approve and send in one click).</p>
+</details>
+</section>
+<div class="term-foot"><button class="btn understood" type="button" aria-pressed="false">Mark understood</button><a class="chip" href="#top">Back to top</a></div>
 </article>
 
 <article class="term" id="agent-definition" data-title="Agent, observation, action, reward" data-keywords="agent environment state observation action reward Russell Norvig perceiving acting">
@@ -314,21 +333,21 @@ td.num, th.num { text-align:right; font-variant-numeric:tabular-nums }
       <a class="chip card" href="index.html#card-5">Main notes, card 5 →</a>
     </div>
   </header>
-  <section class="term-part">
-    <h3>Intuition</h3>
-    <p class="lead">A mechanic inspects a machine, adjusts it, and checks what happens next. Whether the customer is happy is a separate verdict.</p>
-  </section>
-  <section class="term-part">
-    <h3>The four words</h3>
-    <p>Slide 9 quotes Russell and Norvig: an agent is anything that can be viewed as perceiving its environment through sensors and acting upon that environment through actuators. It then lists what each word means for today's agents.</p>
-    <dl class="defs">
-      <div><dt>Environment</dt><dd>What the agent works in: a repository, website, application or workflow.</dd></div>
-      <div><dt>State / observations</dt><dd>What it gets to see: messages, file contents, webpages, screenshots, tool results.</dd></div>
-      <div><dt>Actions</dt><dd>What it can do: replies, file edits, shell commands, API calls, mouse or keyboard events.</dd></div>
-      <div><dt>Reward</dt><dd>How it is scored: passing tests, an LLM-as-a-judge rubric, positive user feedback.</dd></div>
-    </dl>
-  </section>
-  <figure class="fig">
+<section class="term-part">
+<h3>Intuition</h3>
+<p class="lead">Think of a <strong>thermostat</strong>. It <em>observes</em> the room (19 °C), <em>acts</em> (turns on the heater), and the room changes. Whether it did a good job, its <em>reward</em>, is judged afterwards: is the room at 21 °C?</p>
+<p>A coding agent works the same way. The <strong>environment</strong> is a repository. It <strong>observes</strong> a failing test, <strong>acts</strong> by editing a file, the repository changes, and the <strong>reward</strong> is whether the tests now pass.</p>
+</section>
+<section class="term-part">
+<h3>In the lecture</h3>
+<p>Daniel starts from the textbook <button class="play" type="button" data-t="946">▶ 15:46</button>: Russell and Norvig define an agent as anything that can be viewed as "perceiving its environment and acting upon that environment". Then he makes each word concrete for today's agents <button class="play" type="button" data-t="973">▶ 16:13</button> (slide 9):</p>
+<ul><li><strong>Environment</strong>: a code repository, a website, or another application on your computer.</li><li><strong>Observations</strong> of the current state: messages from the user, the contents of a file, the current web page, screenshots, and the results of tools <button class="play" type="button" data-t="996">▶ 16:36</button>.</li><li><strong>Actions</strong> that update the environment: replying to the user, editing a file, running a shell command, calling an API <button class="play" type="button" data-t="1027">▶ 17:07</button>.</li><li><strong>Reward</strong>, a numeric score for success <button class="play" type="button" data-t="1036">▶ 17:16</button>: 1 if the test cases pass and 0 if not; an LLM-as-a-judge when no program can check the result (Assignment 2); or feedback from the user.</li></ul>
+</section>
+<section class="term-part">
+<h3>How it works, step by step</h3>
+<ol class="steps"><li>The environment has a <strong>state</strong>: everything that is currently true, such as every file in the repository. The agent never sees all of it at once.</li><li>An <strong>observation</strong> is the slice of state that reaches the agent: the output of <code>pytest</code>, or the file it opened.</li><li>The agent chooses an <strong>action</strong> based on what it has observed so far. The action changes the state (a file is edited).</li><li>The new state produces new observations, and the cycle repeats.</li><li><strong>Reward</strong> is computed by an evaluator, usually at the end. It is how we score the run (and later, in RL, how we train on it). It is not the same thing as an observation, even when one event feeds both: a test result can be shown to the agent <em>and</em> used to compute its reward.</li></ol>
+</section>
+<figure class="fig">
     <h4>The agent–environment loop</h4>
     <svg viewBox="0 0 640 200" role="img" aria-labelledby="f-l1-2t">
       <title id="f-l1-2t">The agent sends actions to the environment and receives observations back. A separate evaluator turns the outcome into a reward.</title>
@@ -348,28 +367,38 @@ td.num, th.num { text-align:right; font-variant-numeric:tabular-nums }
     </svg>
     <figcaption><b>Look for:</b> the agent only sees what comes back along the observation arrow. The reward is a judgment about the outcome, often computed by something other than the agent.</figcaption>
   </figure>
-  <figure class="fig sorter" id="ear-sorter">
+<figure class="fig sorter" id="ear-sorter">
     <h4>Sort the slide 9 examples (coding agent)</h4>
     <div id="ear-box"></div>
     <div class="controls"><button class="btn" type="button" id="ear-check">Check</button><button class="btn" type="button" id="ear-reset">Reset</button><span class="readout" id="ear-read" role="status"></span></div>
     <figcaption><b>Look for:</b> a test result can be an observation (the agent reads the failure) and also feed a reward (an evaluator scores the pass).</figcaption>
   </figure>
-  <section class="term-part">
-    <h3>From the lecture</h3>
-    <blockquote class="quote"><p>"agents are going to be situated in an environment … interacting with that environment by getting observations of the current state"</p><footer>Daniel Fried <button class="play" type="button" data-t="975">▶ 16:15</button></footer></blockquote>
-  </section>
-  <aside class="insight"><h3>★ Insight</h3><ul>
-    <li>Seeing evidence about the state is not the same as seeing the whole state. An unread file is still part of the environment.</li>
-    <li>The same event can be an observation for the agent and an input to the reward for the evaluator.</li>
-  </ul></aside>
-  <section class="check">
-    <h3>Check yourself</h3>
-    <p class="q">A computer-use agent receives a screenshot and clicks Save. Which part is the observation?</p>
-    <details><summary>Reveal answer</summary>
-      <p><strong>The screenshot.</strong> The click is the action. Whether the file was actually saved is something to observe or evaluate afterwards.</p>
-    </details>
-  </section>
-  <div class="term-foot"><button class="btn understood" type="button" aria-pressed="false">Mark understood</button><a class="chip" href="#top">Back to top</a></div>
+<section class="term-part">
+<h3>The four words, with Daniel's examples</h3>
+<div class="tbl"><table><thead><tr><th scope="col"></th><th scope="col">What it is</th><th scope="col">Coding-agent example</th><th scope="col">Web-agent example</th></tr></thead><tbody><tr><th scope="row">Environment</th><td>The world the agent acts in</td><td>The repository</td><td>The website</td></tr><tr><th scope="row">Observation</th><td>What reaches the agent</td><td>File contents, tool results</td><td>Page contents, screenshot</td></tr><tr><th scope="row">Action</th><td>What the agent does</td><td>Edit a file, run a shell command</td><td>Click, type, call the site's API</td></tr><tr><th scope="row">Reward</th><td>How success is scored</td><td>Tests pass → 1, else 0</td><td>LLM-as-a-judge, or user feedback</td></tr></tbody></table></div>
+
+</section>
+<section class="term-part">
+<h3>In their words</h3>
+<blockquote class="quote"><p>“agents are going to be situated in an environment, which could be something like a code repository, a website, some other application on your computer, and they'll be interacting with that environment by getting observations of the current state that they're in in the environment.”</p><footer>Daniel Fried <button class="play" type="button" data-t="975">▶ 16:15</button></footer></blockquote>
+<blockquote class="quote"><p>“if there are some test cases for a codebase, do those pass? If they do, then you get a one, otherwise you get a zero.”</p><footer>Daniel Fried <button class="play" type="button" data-t="1041">▶ 17:21</button></footer></blockquote>
+</section>
+<section class="term-part">
+<h3>Connections to other lectures</h3>
+<ul><li>Lecture 2, <a href="../02-tool-use/terms.html#tool-extend-facilitate">Tool, extend, facilitate</a>: tools are how an agent takes actions and gets observations.</li><li>Term 9 below, <a href="#training-pipeline">Pretraining, SFT, RL</a>: RL is where the reward signal is used for training.</li><li>Lecture 3, <a href="../03-long-context/terms.html#continuation-eval">Continuation-based evaluation</a>: another way to score whether the agent did the right thing.</li></ul>
+</section>
+<aside class="insight"><h3>★ Insight</h3>
+<ul><li>An observation is <strong>evidence about</strong> the state, not the whole state. An unopened file still exists; the agent just hasn't seen it.</li><li>Rewards can be programmatic (tests), judged (LLM-as-a-judge) or human (user feedback). The cheaper the check, the easier it is to train and evaluate at scale.</li><li>Actions change the environment, so the agent's own earlier actions shape what it observes next.</li></ul>
+</aside>
+<section class="check">
+<h3>Check yourself</h3>
+<p class="q">A web agent sees a screenshot of a form, clicks <strong>Save</strong>, and the evaluator later checks whether the record exists in the database. Label the screenshot, the click, and the database check.</p>
+<details><summary>Reveal the worked answer</summary>
+<div class="tbl"><table><thead><tr><th scope="col">Item</th><th scope="col">Role</th><th scope="col">Why</th></tr></thead><tbody><tr><td>Screenshot</td><td>Observation</td><td>It's what reaches the agent about the current state.</td></tr><tr><td>Click on Save</td><td>Action</td><td>It changes the environment.</td></tr><tr><td>Database check</td><td>Reward</td><td>It scores whether the task succeeded.</td></tr></tbody></table></div>
+<p><strong>Common wrong answer:</strong> calling the database check an observation. The agent never sees it during the run; the evaluator uses it to score the run. If you <em>did</em> show the agent a "Saved ✓" banner, that banner would be an observation.</p>
+</details>
+</section>
+<div class="term-foot"><button class="btn understood" type="button" aria-pressed="false">Mark understood</button><a class="chip" href="#top">Back to top</a></div>
 </article>
 
 <article class="term" id="next-token-cot" data-title="Next-token prediction and chain of thought" data-keywords="next token prediction distribution sample prefix chain of thought reasoning scratch pad">
@@ -387,43 +416,53 @@ td.num, th.num { text-align:right; font-variant-numeric:tabular-nums }
       <a class="chip card" href="index.html#card-6">Main notes, card 6 →</a>
     </div>
   </header>
-  <section class="term-part">
-    <h3>Intuition</h3>
-    <p class="lead">Write a little, look back at what you wrote, keep going. Your own notes become part of what you read next.</p>
-  </section>
-  <section class="term-part">
-    <h3>How it works</h3>
-    <ol class="steps">
-      <li>At each step the model predicts a distribution over the next token (slide 10).</li>
-      <li>One token is chosen (sampled, or picked some other way) and appended to the prefix.</li>
-      <li>The model predicts again from the longer prefix.</li>
-      <li>With <strong>chain of thought</strong>, some of those tokens are intermediate reasoning, not the final answer. They become context for later predictions.</li>
-    </ol>
-  </section>
-  <figure class="fig" id="cot-fig">
+<section class="term-part">
+<h3>Intuition</h3>
+<p class="lead">Picture someone writing on a whiteboard who can only look at what is already written. To get "2 × (3 + 4)", they first write "3 + 4 = 7", then look at the board and write "2 × 7 = 14". The middle line isn't the answer; it is <strong>scratch work that the next line is built on</strong>.</p>
+<p>A language model works exactly like this. It writes one token, the token joins what it can see, and the next token is predicted from everything so far.</p>
+</section>
+<section class="term-part">
+<h3>In the lecture</h3>
+<p>Daniel reviews the basics <button class="play" type="button" data-t="1101">▶ 18:21</button> (slide 10). At each step the model predicts a distribution over the next token, picks one (sampling or another rule), inserts it into the context window, and repeats. Chain of thought <button class="play" type="button" data-t="1131">▶ 18:51</button> is a run of tokens that "aren't the final answer" but give the model a <strong>scratch pad</strong> for intermediate steps, which it then conditions on to predict the answer. He stresses that this alone is a <strong>non-agentic</strong> setting <button class="play" type="button" data-t="1152">▶ 19:12</button>: the model only responds to the prompt you give it. The next question is how to let it act in the world, which is where tools come in.</p>
+</section>
+<section class="term-part">
+<h3>How it works, step by step</h3>
+<ol class="steps"><li>The model reads the whole prefix (prompt plus everything generated so far) and outputs a probability for every token in its vocabulary.</li><li>One token is chosen (sampled, or the most likely).</li><li>That token is <strong>appended</strong> to the prefix. The model has no other memory of having written it.</li><li>Repeat. Reasoning tokens are produced by exactly the same steps as answer tokens; the only difference is how we use them.</li><li>Because later tokens condition on earlier ones, good intermediate steps make the right answer more likely, and wrong ones make a wrong answer more likely.</li></ol>
+</section>
+<figure class="fig" id="cot-fig">
     <h4>Watch the prefix grow: 2 × (3 + 4)</h4>
     <div class="controls"><button class="btn" type="button" id="cot-next">Next token</button><button class="btn" type="button" id="cot-reset">Reset</button></div>
     <div class="tokens" id="cot-tokens" aria-live="polite"></div>
     <p class="readout" id="cot-read"></p>
     <figcaption><b>Look for:</b> each new token (red outline) is predicted from everything to its left. Blue = prompt, amber = reasoning, green = answer. Slide 10 shows the prompt, a reasoning block and the answer 14. <span class="tag beyond">Beyond the lecture</span>The exact reasoning tokens shown here are a toy split.</figcaption>
   </figure>
-  <section class="term-part">
-    <h3>From the lecture</h3>
-    <blockquote class="quote"><p>"a chain of thought is predicting a sequence of tokens which aren't the final answer"</p><footer>Daniel Fried <button class="play" type="button" data-t="1137">▶ 18:57</button></footer></blockquote>
-    <p>He called it a scratch pad for intermediate reasoning steps that the model can then condition on to predict the final answer. Then he asked the question the rest of the lecture answers: how do we go from this to models that take actions in the world?</p>
-  </section>
-  <aside class="insight"><h3>★ Insight</h3><ul>
-    <li>Reasoning changes the input to later generation. It does not do anything in the outside world.</li>
-    <li>The same feedback works both ways: a wrong intermediate step ("3 + 4 = 8") is carried forward just as faithfully.</li>
-  </ul></aside>
-  <section class="check">
-    <h3>Check yourself</h3>
-    <p class="q">During its reasoning the model writes "I read the file." Does that prove a read happened?</p>
-    <details><summary>Reveal answer</summary>
-      <p><strong>No.</strong> Those are just tokens in the prefix. Look for an actual tool call and its result in the trajectory (<a href="#tool-calls-results">term 5</a>, <a href="#controller-trajectory">term 8</a>).</p>
-    </details>
-  </section>
-  <div class="term-foot"><button class="btn understood" type="button" aria-pressed="false">Mark understood</button><a class="chip" href="#top">Back to top</a></div>
+<section class="term-part">
+<h3>Reasoning tokens vs. answer tokens vs. tool calls</h3>
+<div class="tbl"><table><thead><tr><th scope="col"></th><th scope="col">Reasoning (chain of thought)</th><th scope="col">Final answer</th><th scope="col">Tool call (next terms)</th></tr></thead><tbody><tr><th scope="row">Produced by</th><td>Next-token prediction</td><td>Next-token prediction</td><td>Next-token prediction</td></tr><tr><th scope="row">Who reads it</th><td>The model itself, on later steps</td><td>The user</td><td>The harness, which may run it</td></tr><tr><th scope="row">Changes the outside world?</th><td>No</td><td>No</td><td>Only if the harness executes it</td></tr></tbody></table></div>
+
+</section>
+<section class="term-part">
+<h3>In their words</h3>
+<blockquote class="quote"><p>“at each step the agent is going to predict a distribution over the next token we'll sample or in some other way choose one of those tokens from that distribution insert it into the context window of the model and repeat this over over and over again.”</p><footer>Daniel Fried <button class="play" type="button" data-t="1105">▶ 18:25</button></footer></blockquote>
+<blockquote class="quote"><p>“a chain of thought is predicting a sequence of tokens which aren't the final answer that we want the model to output but do allow it to sort of have a scratch pad for its intermediate reasoning steps”</p><footer>Daniel Fried <button class="play" type="button" data-t="1137">▶ 18:57</button></footer></blockquote>
+</section>
+<section class="term-part">
+<h3>Connections to other lectures</h3>
+<ul><li>Lecture 2, <a href="../02-tool-use/terms.html#calls-as-tokens">Tool calls as tokens</a>: a tool call is produced by this same token-by-token process; reasoning, message and tool call can all appear in one completion.</li><li>Lecture 3, <a href="../03-long-context/terms.html#decode">Decode</a>: the serving-side view of generating one token at a time, and why long outputs are slow.</li></ul>
+</section>
+<aside class="insight"><h3>★ Insight</h3>
+<ul><li>Chain of thought helps because the answer is predicted <strong>from</strong> the reasoning, not because the model "thinks" separately from writing.</li><li>Reasoning text describes; it doesn't do. "I opened the file" in a scratch pad is not evidence that a file was opened.</li><li>On its own this is a non-agentic setting. The step to an agent is letting some generated tokens trigger actions.</li></ul>
+</aside>
+<section class="check">
+<h3>Check yourself</h3>
+<p class="q">In its reasoning, a model writes "I read config.yaml and the port is 8080." The trace shows no tool call. Do you trust the port number?</p>
+<details><summary>Reveal the worked answer</summary>
+<p><strong>No.</strong> Reasoning tokens are predictions like any other text. Without a tool call and a tool result in the trace, nothing was read; the model may have guessed a common default.</p>
+<p>To trust it, look for (1) a <code>read_file</code> call for <code>config.yaml</code>, and (2) the tool result containing <code>8080</code>.</p>
+<p><strong>Common wrong answer:</strong> "It says it read the file, so it did." The model can describe an action it never took. Only the harness's record of calls and results shows what actually ran.</p>
+</details>
+</section>
+<div class="term-foot"><button class="btn understood" type="button" aria-pressed="false">Mark understood</button><a class="chip" href="#top">Back to top</a></div>
 </article>
 
 <article class="term" id="tool-definition" data-title="Tool definition and chat template" data-keywords="tool definition typed interface name description JSON Schema arguments chat template apply_chat_template read_file">
@@ -440,16 +479,40 @@ td.num, th.num { text-align:right; font-variant-numeric:tabular-nums }
       <a class="chip card" href="index.html#card-7">Main notes, card 7 →</a>
     </div>
   </header>
-  <section class="term-part">
-    <h3>Intuition</h3>
-    <p class="lead">A tool definition is the order form that says what a service accepts. Filling in the form doesn't perform the service.</p>
-  </section>
-  <section class="term-part">
-    <h3>How it works</h3>
-    <p>Slide 11 calls a tool definition "a typed interface exposed to the model". It has a <strong>name</strong> and <strong>description</strong>, plus a <strong>JSON Schema</strong> for the arguments. In the example, <code>read_file</code> takes one required string, <code>path</code>. The <strong>chat template</strong> then renders the definition as text inside the model's input.</p>
-    <p><span class="tag said">Said in the lecture</span>Daniel's everyday example: wrap an API such as weather.gov in an interface so the model can answer weather questions. He noted there are several ways to represent tools and that Graham covers them in the next lecture.</p>
-  </section>
-  <figure class="fig">
+<section class="term-part">
+<h3>Intuition</h3>
+<p class="lead">A restaurant <strong>menu</strong> tells you what you can order and what to specify ("steak, choose: rare / medium / well"). The menu doesn't cook anything. The kitchen does, after reading your order.</p>
+<p>A <strong>tool definition</strong> is the menu entry: a name, a description and the fields you must fill in. The <strong>chat template</strong> is how the menu is printed into the text the model reads. The code that actually runs lives elsewhere.</p>
+</section>
+<section class="term-part">
+<h3>In the lecture</h3>
+<p>Daniel <button class="play" type="button" data-t="1174">▶ 19:34</button> defines a tool as something "situated in the environment" that gives the model an interface to it, like a weather.gov API wrapped so the model can call it. Slide 11 shows one way to write the interface, the OpenAI tool specification <button class="play" type="button" data-t="1204">▶ 20:04</button>:</p>
+<ul><li>a <strong>name</strong> (<code>read_file</code>, which a coding agent uses to look at files in its repository),</li><li>a natural-language <strong>description</strong> of what it does,</li><li>the <strong>parameters</strong> it accepts, here one <code>path</code> that is a string.</li></ul>
+<p>That structured JSON is then fed to the model <button class="play" type="button" data-t="1251">▶ 20:51</button>: a <strong>template</strong> turns it into a sequence of text that is tokenized and read by the model. The model is trained, or shown a few examples, so it knows how to use what it reads <button class="play" type="button" data-t="1267">▶ 21:07</button>.</p>
+</section>
+<figure class="fig">
+<h4>From definition to model input</h4>
+<svg class="big" viewBox="0 0 480 214" role="img" aria-label="A JSON tool definition with name, description and parameters goes through the chat template into the token sequence the model reads. The function that actually reads files sits separately, in the harness."><defs><marker id="arr-tool-definition-1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="s-arrowhead"/></marker></defs>
+<rect x="10" y="14" width="190" height="110" rx="8" class="s-box"/>
+<text x="22" y="36" class="svg-muted">tool definition (JSON)</text>
+<text x="22" y="60" class="svg-text">name: read_file</text>
+<text x="22" y="82" class="svg-text">desc: look at a file</text>
+<text x="22" y="104" class="svg-text">params: path (string)</text>
+<path d="M200 69H244" class="s-line" stroke-width="1.5" marker-end="url(#arr-tool-definition-1)"/>
+<rect x="246" y="47" width="90" height="44" rx="8" class="s-amber-soft"/><text x="291" y="74" text-anchor="middle" class="svg-text">template</text>
+<path d="M336 69H364" class="s-line" stroke-width="1.5" marker-end="url(#arr-tool-definition-1)"/>
+<rect x="366" y="47" width="104" height="44" rx="8" class="s-red-soft"/><text x="418" y="68" text-anchor="middle" class="svg-text">model</text><text x="418" y="84" text-anchor="middle" class="svg-muted">reads tokens</text>
+<rect x="10" y="150" width="460" height="50" rx="8" class="s-blue-soft" stroke-dasharray="5 4"/>
+<text x="240" y="172" text-anchor="middle" class="svg-text">Harness: def read_file(path) → opens the file</text>
+<text x="240" y="190" text-anchor="middle" class="svg-muted">the real implementation, never shown to the model</text>
+</svg>
+<figcaption><b>Look for:</b> the model only ever sees the top row. If the name or the fields there disagree with the code in the bottom box, calls fail.</figcaption>
+</figure>
+<section class="term-part">
+<h3>How it works, step by step</h3>
+<ol class="steps"><li>You write the definition: a name, a description of <strong>when</strong> the tool is useful, and a JSON schema for the arguments (types, which ones are required).</li><li>You send the definition along with the conversation. The <strong>chat template</strong> for that model serializes it into text (usually inside special markers) so it becomes part of the prompt.</li><li>The model reads it like any other text. Its training (or examples) taught it that this block lists what it may call.</li><li>Separately, the harness keeps a real function for each tool name. The definition and the function must agree: same name, same argument names, same types.</li><li>Because the schema is machine-readable, the harness can <strong>validate</strong> any call before running it (Lecture 2 goes deep on this).</li></ol>
+</section>
+<figure class="fig">
     <h4>From definition to model input (slide 11)</h4>
     <div class="compare">
       <div><h5>Tool definition (JSON)</h5><pre class="log">{
@@ -469,28 +532,39 @@ td.num, th.num { text-align:right; font-variant-numeric:tabular-nums }
     </div>
     <figcaption><b>Look for:</b> the code that actually opens files appears nowhere here. The model only ever sees this description.</figcaption>
   </figure>
-  <figure class="fig" id="args-fig">
+<figure class="fig" id="args-fig">
     <h4>Does this argument object fit the schema?</h4>
     <div class="controls"><div class="seg" role="group" aria-label="Arguments to test"><button type="button" data-args="0" aria-pressed="true">{"path":"notes.txt"}</button><button type="button" data-args="1">{}</button><button type="button" data-args="2">{"path":42}</button><button type="button" data-args="3">{"filename":"notes.txt"}</button></div></div>
     <p class="verdict" id="args-read" role="status"></p>
     <figcaption><b>Look for:</b> passing the schema says nothing about whether <code>notes.txt</code> exists. <span class="tag beyond">Beyond the lecture</span>These test inputs are ours.</figcaption>
   </figure>
-  <section class="term-part">
-    <h3>From the lecture</h3>
-    <blockquote class="quote"><p>"a tool is something that's situated in the environment which will provide an interface for the model to interact with that environment"</p><footer>Daniel Fried <button class="play" type="button" data-t="1174">▶ 19:34</button></footer></blockquote>
-  </section>
-  <aside class="insight"><h3>★ Insight</h3><ul>
-    <li>A clear description helps the model <em>choose</em> the tool. The schema gives the runtime something concrete to <em>validate</em>.</li>
-    <li>The definition and the implementation are separate artifacts. They must agree, and nothing makes them agree automatically.</li>
-  </ul></aside>
-  <section class="check">
-    <h3>Check yourself</h3>
-    <p class="q">You rename <code>path</code> to <code>filename</code> in the implementation but not in the advertised schema. Where does the mismatch show up?</p>
-    <details><summary>Reveal answer</summary>
-      <p><strong>At validation or dispatch.</strong> The model was shown <code>path</code>, so it will send <code>path</code>. The interface and the implementation have to be updated together.</p>
-    </details>
-  </section>
-  <div class="term-foot"><button class="btn understood" type="button" aria-pressed="false">Mark understood</button><a class="chip" href="#top">Back to top</a></div>
+<section class="term-part">
+<h3>What each part does</h3>
+<div class="tbl"><table><thead><tr><th scope="col"></th><th scope="col">Description</th><th scope="col">Parameter schema</th><th scope="col">Implementation</th></tr></thead><tbody><tr><th scope="row">Written for</th><td>The model</td><td>The model and the validator</td><td>The computer</td></tr><tr><th scope="row">Answers</th><td>When should I use this?</td><td>What must I pass?</td><td>What actually happens?</td></tr><tr><th scope="row">Example</th><td>"Look at a file in the repo"</td><td><code>path</code>: string, required</td><td>Open and return the file</td></tr><tr><th scope="row">If it's wrong</th><td>The model picks the tool at the wrong time</td><td>Calls are rejected or malformed</td><td>The call runs and does the wrong thing</td></tr></tbody></table></div>
+
+</section>
+<section class="term-part">
+<h3>In their words</h3>
+<blockquote class="quote"><p>“a tool is something that's situated in the environment which will provide an interface for the model to interact with that environment.”</p><footer>Daniel Fried <button class="play" type="button" data-t="1174">▶ 19:34</button></footer></blockquote>
+<blockquote class="quote"><p>“the model will view it by applying this template which turns it into a sequence of text which will then be tokenized”</p><footer>Daniel Fried <button class="play" type="button" data-t="1267">▶ 21:07</button></footer></blockquote>
+</section>
+<section class="term-part">
+<h3>Connections to other lectures</h3>
+<ul><li>Lecture 2, <a href="../02-tool-use/terms.html#template-schema">Chat template and tool schema</a>: the same weather tool, followed through the API request and the template.</li><li>Lecture 2, <a href="../02-tool-use/terms.html#json-schema">JSON Schema and validation levels</a>: what the parameter schema can and can't check.</li><li>Lecture 4, <a href="../04-skills-and-memory/terms.html#progressive-disclosure">Progressive disclosure</a>: skill descriptions play the same "when to use me" role as tool descriptions, and cost tokens on every call.</li></ul>
+</section>
+<aside class="insight"><h3>★ Insight</h3>
+<ul><li>The definition is the only thing the model knows about a tool. A vague description causes wrong tool choices even with a perfect implementation.</li><li>The schema serves two readers: it tells the model what to fill in and gives the harness a rule to check.</li><li>Definitions cost prompt tokens on every call, so a long list of tools has a price.</li></ul>
+</aside>
+<section class="check">
+<h3>Check yourself</h3>
+<p class="q">You rename the argument <code>path</code> to <code>filename</code> in your Python function but forget to update the tool definition. What happens on the next call, and where do you see it?</p>
+<details><summary>Reveal the worked answer</summary>
+<p>The model still sees <code>path</code> in its definition, so it sends <code>{"path": "notes.txt"}</code>. The harness then calls <code>read_file(path=...)</code> on a function that expects <code>filename</code>, and it fails at <strong>dispatch</strong> with an argument error.</p>
+<p>Fix: update the definition and the function together (better, generate the schema from the function signature).</p>
+<p><strong>Common wrong answer:</strong> "The model will notice the change." It can't. The model only sees the definition, never your code.</p>
+</details>
+</section>
+<div class="term-foot"><button class="btn understood" type="button" aria-pressed="false">Mark understood</button><a class="chip" href="#top">Back to top</a></div>
 </article>
 
 <article class="term" id="tool-calls-results" data-title="Tool calls and results" data-keywords="tool call tool result call id tool_call_id call_7 tool_response observation">
@@ -508,20 +582,21 @@ td.num, th.num { text-align:right; font-variant-numeric:tabular-nums }
       <a class="chip card" href="index.html#card-8">Main notes, card 8 →</a>
     </div>
   </header>
-  <section class="term-part">
-    <h3>Intuition</h3>
-    <p class="lead">One message is the work order. The other is the receipt, stamped with the same order number.</p>
-  </section>
-  <section class="term-part">
-    <h3>How it works</h3>
-    <ol class="steps">
-      <li>The assistant message contains a <strong>tool call</strong>: an ID (<code>call_7</code>), a tool name and arguments.</li>
-      <li>Software outside the model runs the tool.</li>
-      <li>A <strong>tool result</strong> message comes back with <code>tool_call_id: "call_7"</code> and the content.</li>
-      <li>The chat template renders both into model text (<code>&lt;tool_call&gt;</code>, <code>&lt;tool_response&gt;</code>), so the next turn can read them.</li>
-    </ol>
-  </section>
-  <figure class="fig">
+<section class="term-part">
+<h3>Intuition</h3>
+<p class="lead">At a dry cleaner you hand over a coat and get a <strong>ticket with a number</strong>. Later you show the ticket and get <em>your</em> coat back. The ticket is how the order and the result are matched.</p>
+<p>A <strong>tool call</strong> is the order (which tool, with which arguments). The <strong>tool result</strong> is what comes back, and it carries the same ID so the two can be matched.</p>
+</section>
+<section class="term-part">
+<h3>In the lecture</h3>
+<p>Daniel <button class="play" type="button" data-t="1301">▶ 21:41</button> (slide 12): the model uses a tool by <strong>generating text</strong> that names the function and its arguments, in JSON for the format shown. He asks for another way to call tools; a student suggests writing code directly <button class="play" type="button" data-t="1334">▶ 22:14</button> (bash scripts, or Python function calls). Daniel agrees that code is "very effective and often more effective" than JSON, with trade-offs that Lecture 2 covers.</p>
+<p>When the call runs, the result comes back <button class="play" type="button" data-t="1349">▶ 22:29</button>. In his example the model reads <code>test.py</code>, which contains an <code>add</code> function. The file contents come back in a <code>content</code> field, are rendered by the template, and the model reads them as tokens and keeps going. On slide 12 the assistant's call carries an ID (<code>call_7</code>) and the tool message points back to it with <code>tool_call_id</code>.</p>
+</section>
+<section class="term-part">
+<h3>How it works, step by step</h3>
+<ol class="steps"><li>The model ends its turn with a structured request: tool name plus arguments. The API attaches an ID.</li><li>The harness parses it, checks it, and runs the matching function.</li><li>The output (or an error message) is wrapped as a <strong>tool message</strong> that carries the same ID.</li><li>The tool message is appended to the conversation and rendered with the template.</li><li>The model is called again and now sees the result as ordinary input tokens.</li></ol>
+</section>
+<figure class="fig">
     <h4>One call, one result, one ID (slide 12)</h4>
     <div class="compare">
       <div><h5>Tool call</h5><pre class="log">{"role":"assistant","tool_calls":[{
@@ -540,26 +615,37 @@ def add(a, b): …
     </div>
     <figcaption><b>Look for:</b> the top boxes are the API messages; the bottom boxes are what the model actually reads after the chat template. The ID links the two API messages.</figcaption>
   </figure>
-  <section class="term-part">
-    <h3>Another way to call tools</h3>
-    <p><span class="tag said">Said in the lecture</span>Daniel asked the class for other ways a model could call tools. After a student replied, he said you could just write code directly, such as bash scripts or Python function calls (<button class="play" type="button" data-t="1334">▶ 22:14</button>). In a couple of lectures, he said, this turns out to be very effective, often more effective than generating JSON, though with some trade-offs. Lecture 2 covers it as CodeAct.</p>
-  </section>
-  <section class="term-part">
-    <h3>From the lecture</h3>
-    <blockquote class="quote"><p>"you specify the name of the function that you want to call and the arguments"</p><footer>Daniel Fried <button class="play" type="button" data-t="1304">▶ 21:44</button></footer></blockquote>
-  </section>
-  <aside class="insight"><h3>★ Insight</h3><ul>
-    <li>A recorded call proves the model <em>requested</em> something. The result tells you what the execution reported.</li>
-    <li>An error result is still a valid observation. "File not found" is evidence, not a failure to hide.</li>
-  </ul></aside>
-  <section class="check">
-    <h3>Check yourself</h3>
-    <p class="q">A request for <code>notes.txt</code> returns "File not found". Is that result useless to the agent?</p>
-    <details><summary>Reveal answer</summary>
-      <p><strong>No.</strong> A genuine missing-file result can lead to a different search, a clarifying question, or an honest report of the blocker. What the agent must not do is invent the file's contents.</p>
-    </details>
-  </section>
-  <div class="term-foot"><button class="btn understood" type="button" aria-pressed="false">Mark understood</button><a class="chip" href="#top">Back to top</a></div>
+<section class="term-part">
+<h3>Two ways for a model to call a tool</h3>
+<div class="tbl"><table><thead><tr><th scope="col"></th><th scope="col">JSON tool call (slide 12)</th><th scope="col">Code as the action (student's suggestion)</th></tr></thead><tbody><tr><th scope="row">What the model writes</th><td><code>{"name": "read_file", "arguments": {...}}</code></td><td><code>cat test.py</code>, or a Python call</td></tr><tr><th scope="row">Checked before running</th><td>Easy: validate against a schema</td><td>Harder: any code is possible</td></tr><tr><th scope="row">Can combine steps</th><td>One call per request</td><td>Loops and variables in one action</td></tr><tr><th scope="row">Covered in</th><td>This term</td><td>Lecture 2, CodeAct</td></tr></tbody></table></div>
+
+</section>
+<section class="term-part">
+<h3>In their words</h3>
+<blockquote class="quote"><p>“the model will also be needing to use those tools to interact and it does this through tool calls. So for example generating text like this like tool call and then you specify the name of the function that you want to call and the arguments as well”</p><footer>Daniel Fried <button class="play" type="button" data-t="1293">▶ 21:33</button></footer></blockquote>
+<blockquote class="quote"><p>“we'll see in a couple lectures that that's actually a very effective and often more effective way than generating JSON. , but there's some trade-offs, too.”</p><footer>Daniel Fried, answering a student <button class="play" type="button" data-t="1342">▶ 22:22</button></footer></blockquote>
+</section>
+<section class="term-part">
+<h3>Questions from the class</h3>
+<div class="tbl"><table><caption><span class="tag said">Said in the lecture</span> Student questions and answers from the recording.</caption><thead><tr><th scope="col">Question</th><th scope="col">Answer</th></tr></thead><tbody><tr><td>Daniel: what's another way a model could call tools? (<button class="play" type="button" data-t="1318">▶ 21:58</button>)</td><td>A student: write code directly, such as bash scripts, or call a Python function with Python syntax. Daniel: that's very effective and often more effective than JSON, with trade-offs covered later.</td></tr></tbody></table></div>
+</section>
+<section class="term-part">
+<h3>Connections to other lectures</h3>
+<ul><li>Lecture 2, <a href="../02-tool-use/terms.html#call-ids">Call IDs</a>: why IDs matter most when several calls run in parallel, and what breaks if a result goes missing.</li><li>Lecture 2, <a href="../02-tool-use/terms.html#codeact">CodeAct</a>: the "write code instead" idea, with results.</li><li>Term 8 below, <a href="#controller-trajectory">Controller and trajectory</a>: the SWE-bench trajectory uses bash commands as its tool calls.</li></ul>
+</section>
+<aside class="insight"><h3>★ Insight</h3>
+<ul><li>A recorded call proves the model <em>asked</em>. Only the tool result tells you what <em>happened</em>.</li><li>Errors are results too. "File not found" sent back with the right ID lets the model try another path instead of guessing.</li><li>The format of calls varies (JSON, bash, Python). Matching each result to its call does not.</li></ul>
+</aside>
+<section class="check">
+<h3>Check yourself</h3>
+<p class="q">The model asks for <code>notes.txt</code>; the file doesn't exist. Should the harness (a) skip adding a result, (b) add a result saying "File not found", or (c) make up plausible contents?</p>
+<details><summary>Reveal the worked answer</summary>
+<p><strong>(b).</strong> Add a tool result with the same ID whose content is the real error. The model can then search for the right file, ask the user, or report the problem honestly.</p>
+<ul><li>(a) leaves a call with no result: the model is left waiting, and some APIs refuse the history outright (Lecture 2).</li><li>(c) is a fabricated observation; everything after it rests on false input.</li></ul>
+<p><strong>Common wrong answer:</strong> (a), on the idea that a failed call "produced nothing". A failure is still an observation, and it's useful.</p>
+</details>
+</section>
+<div class="term-foot"><button class="btn understood" type="button" aria-pressed="false">Mark understood</button><a class="chip" href="#top">Back to top</a></div>
 </article>
 
 <article class="term" id="model-vs-harness" data-title="Model vs. harness" data-keywords="model harness parse validate execute observation tokens in tokens out harness engineering training">
@@ -579,19 +665,23 @@ def add(a, b): …
       <a class="chip card" href="index.html#card-14">Card 14: harness vs. training →</a>
     </div>
   </header>
-  <section class="term-part">
-    <h3>Intuition</h3>
-    <p class="lead">A model can write "turn left". The program around it decides whether, and how, anything actually moves.</p>
-  </section>
-  <section class="term-part">
-    <h3>How it works</h3>
-    <dl class="defs">
-      <div><dt>Language model</dt><dd>A tool call is just another token sequence it can predict. The sequence names a tool and supplies arguments (slide 13).</dd></div>
-      <div><dt>Harness</dt><dd>Parses, validates and executes the call, then returns the result as observation tokens (slide 13).</dd></div>
-    </dl>
-    <p>Slide 18 turns this into the course's central split. <strong>LLM training</strong> changes the model's behavior (pretraining, SFT, RL), so capabilities become part of the learned policy. <strong>Harness engineering</strong> changes the system around the model (prompts, tools, memory, control flow) and adds context, validation, retries and safety boundaries.</p>
-  </section>
-  <figure class="fig">
+<section class="term-part">
+<h3>Intuition</h3>
+<p class="lead">A <strong>car engine</strong> produces power; it doesn't steer, brake or check the speed limit. The <strong>car</strong> around it does: steering, brakes, dashboard, seat belts.</p>
+<p>The language model is the engine: tokens in, tokens out. The <strong>harness</strong> is the car. It decides which tools exist, parses what the model wrote, checks it, runs it, and feeds the results back.</p>
+</section>
+<section class="term-part">
+<h3>In the lecture</h3>
+<p>Daniel <button class="play" type="button" data-t="1424">▶ 23:44</button> (slide 13): the model reads token sequences that describe the available tools and the results of tools, and generates token sequences that name tools. It is "just tokens in and tokens out", maybe multimodal tokens. The <strong>harness</strong> coordinates the tool calls and uses the model as its engine <button class="play" type="button" data-t="1431">▶ 23:51</button>.</p>
+<p>Graham returns to the split as one of the course's main ideas <button class="play" type="button" data-t="2135">▶ 35:35</button> (slide 18): there are <strong>two ways</strong> to build agent capabilities.</p>
+<ul><li><strong>LLM training</strong> changes the model through pretraining, SFT or RL. Capabilities become part of the learned policy.</li><li><strong>Harness engineering</strong> changes the system around the model (prompts, tools, memory, control flow) and adds context, validation, retries and safety boundaries. Capabilities emerge from the model and harness together.</li></ul>
+<p>He polls the class <button class="play" type="button" data-t="2162">▶ 36:02</button>: few people backed training, many backed the harness. His view <button class="play" type="button" data-t="2246">▶ 37:26</button>: both matter, and the usual pattern is to solve a problem in the harness first; model trainers later notice it, train it in, and the harness fix becomes unnecessary. He personally favors training as the more fundamental fix <strong>when you are able to do it</strong>.</p>
+</section>
+<section class="term-part">
+<h3>How it works, step by step</h3>
+<ol class="steps"><li>The harness builds the input: system prompt, task, tool definitions, history.</li><li>The model produces tokens. Some of them may form a tool call.</li><li>The harness <strong>parses</strong> the call. Malformed text is caught here.</li><li>It <strong>validates</strong> it: is the tool registered, are the arguments right, is it permitted?</li><li>It <strong>executes</strong> the call, in a sandbox if needed.</li><li>It turns the outcome into an <strong>observation</strong> and appends it to the history, then calls the model again.</li></ol>
+</section>
+<figure class="fig">
     <h4>The line where text could become an action</h4>
     <svg viewBox="0 0 640 150" role="img" aria-labelledby="f-l1-6t">
       <title id="f-l1-6t">The model emits a proposed call as tokens. Everything to the right of the dashed line is the harness: parse, validate, execute, and return an observation.</title>
@@ -613,37 +703,44 @@ def add(a, b): …
     </svg>
     <figcaption><b>Look for:</b> nothing left of the dashed line can touch a file. Bad arguments, missing permissions and wrong dispatch all live on the right.</figcaption>
   </figure>
-  <figure class="fig sorter" id="mh-sorter">
+<figure class="fig sorter" id="mh-sorter">
     <h4>Sorter: model or harness?</h4>
     <div id="mh-box"></div>
     <div class="controls"><button class="btn" type="button" id="mh-check">Check</button><button class="btn" type="button" id="mh-reset">Reset</button><span class="readout" id="mh-read" role="status"></span></div>
     <figcaption><b>Look for:</b> the model <em>decides</em>; the harness <em>does</em>. <span class="tag beyond">Beyond the lecture</span>The items are our examples built on slide 13's split.</figcaption>
   </figure>
-  <section class="term-part">
-    <h3>Which lever fixes what?</h3>
-    <div class="tbl"><table><caption><span class="tag beyond">Beyond the lecture</span>Example changes, sorted by the slide 18 split.</caption>
-      <thead><tr><th>Change</th><th>Lever</th><th>Why</th></tr></thead>
-      <tbody><tr><td>Reject a call to a tool that was never registered</td><td>Harness</td><td>An execution rule outside the model</td></tr>
-      <tr><td>Fine-tune on examples of when to inspect a file first</td><td>Training</td><td>Changes what the model learns to propose</td></tr>
-      <tr><td>Offer a read-only tool instead of a general editor</td><td>Harness</td><td>Changes which actions exist at all</td></tr></tbody></table></div>
-  </section>
-  <section class="term-part">
-    <h3>From the lecture</h3>
-    <blockquote class="quote"><p>"the language models just tokens in and tokens out … there's this harness which is responsible for actually coordinating these tool calls using the language model as an engine for it"</p><footer>Daniel Fried <button class="play" type="button" data-t="1424">▶ 23:44</button></footer></blockquote>
-    <blockquote class="quote"><p>"there's two ways to build these capabilities"</p><footer>Graham Neubig, introducing training vs harness engineering <button class="play" type="button" data-t="2135">▶ 35:35</button></footer></blockquote>
-  </section>
-  <aside class="insight"><h3>★ Insight</h3><ul>
-    <li>Read the actual trace before deciding which lever to pull. Bad arguments and missing permissions can look identical to the user but need different fixes.</li>
-    <li>Harness changes ship today. Training changes make the behavior part of the model, everywhere it is used.</li>
-  </ul></aside>
-  <section class="check">
-    <h3>Check yourself</h3>
-    <p class="q">The model emits a correct, permitted read call, but the harness's handler calls a different function. Would more fine-tuning fix it?</p>
-    <details><summary>Reveal answer</summary>
-      <p><strong>No. Fix dispatch first.</strong> The model's request was right; the program around it ran the wrong action.</p>
-    </details>
-  </section>
-  <div class="term-foot"><button class="btn understood" type="button" aria-pressed="false">Mark understood</button><a class="chip" href="#top">Back to top</a></div>
+<section class="term-part">
+<h3>Which lever fixes what? (Graham's two ways)</h3>
+<div class="tbl"><table><thead><tr><th scope="col"></th><th scope="col">LLM training</th><th scope="col">Harness engineering</th></tr></thead><tbody><tr><th scope="row">Changes</th><td>The model's weights</td><td>The code, prompts and tools around it</td></tr><tr><th scope="row">Speed to ship</th><td>Slow (data, compute, evals)</td><td>Fast (edit and redeploy)</td></tr><tr><th scope="row">Where the fix lives</th><td>Everywhere the model is used</td><td>Only in this harness</td></tr><tr><th scope="row">Example</th><td>Train on tool-call traces so calls are well formed</td><td>Reject calls to unregistered tools; add a retry</td></tr><tr><th scope="row">Graham's take</th><td>More fundamental, when you can do it</td><td>Usually where problems get solved first</td></tr></tbody></table></div>
+
+</section>
+<section class="term-part">
+<h3>In their words</h3>
+<blockquote class="quote"><p>“the language models just tokens in and tokens out maybe multimodal tokens but then there's this harness which is responsible for actually coordinating these tool calls using the language model as an engine for it.”</p><footer>Daniel Fried <button class="play" type="button" data-t="1424">▶ 23:44</button></footer></blockquote>
+<blockquote class="quote"><p>“typically what happens is you identify a problem and you solve it here first. Then the people who are training the models catch up and realize that this is a big problem.”</p><footer>Graham Neubig <button class="play" type="button" data-t="2253">▶ 37:33</button></footer></blockquote>
+<blockquote class="quote"><p>“I personally favor LLM training as a fundamental solution to problems if you're in a situation where you're able to do that.”</p><footer>Graham Neubig <button class="play" type="button" data-t="2297">▶ 38:17</button></footer></blockquote>
+</section>
+<section class="term-part">
+<h3>Questions from the class</h3>
+<div class="tbl"><table><caption><span class="tag said">Said in the lecture</span> Student questions and answers from the recording.</caption><thead><tr><th scope="col">Question</th><th scope="col">Answer</th></tr></thead><tbody><tr><td>Graham: which is more important, training or the harness? (<button class="play" type="button" data-t="2162">▶ 36:02</button>)</td><td>Show of hands: surprisingly few chose training, many chose the harness. Graham: both matter; harness first, training catches up.</td></tr><tr><td>Which capabilities will survive LLM training? (<button class="play" type="button" data-t="2315">▶ 38:35</button>)</td><td>Long context, because it is an efficiency problem as well as an accuracy problem. The others could in theory be solved in the model but aren't yet. Customizability may stay in the harness, since you often want situation-specific scripts or instructions.</td></tr><tr><td>When inference latency matters, is engineering the harness a good solution? (<button class="play" type="button" data-t="2428">▶ 40:28</button>)</td><td>Either works. Faster inference often means a weaker model, and weaker models need more guardrails; smaller models need more care because big models generalize better.</td></tr></tbody></table></div>
+</section>
+<section class="term-part">
+<h3>Connections to other lectures</h3>
+<ul><li>Term 7, <a href="#react-loop">ReAct loop</a>, and term 8, <a href="#controller-trajectory">Controller and trajectory</a>: the harness's main loop.</li><li>Lecture 2, <a href="../02-tool-use/terms.html#dispatch">Registration, dispatch, validation</a>: the parse, validate and execute steps in real code (OpenHands).</li><li>Lecture 3, <a href="../03-long-context/terms.html#compaction">Compaction</a>: a harness feature that decides what the model sees.</li></ul>
+</section>
+<aside class="insight"><h3>★ Insight</h3>
+<ul><li>Nothing the model writes touches the world until the harness runs it. Every safety boundary that must hold has to live in the harness.</li><li>When something goes wrong, read the trace before choosing a lever: a bad request is a model problem, a bad execution is a harness problem.</li><li>Graham's pattern: harness fixes come first, and good ones are often later trained into the model.</li></ul>
+</aside>
+<section class="check">
+<h3>Check yourself</h3>
+<p class="q">The model emits a correct, permitted call <code>read_file("a.py")</code>, but the trace shows <code>b.py</code> being read. A teammate wants to fine-tune the model on more file-reading examples. Good idea?</p>
+<details><summary>Reveal the worked answer</summary>
+<p><strong>No. Fix the harness first.</strong> The model's request was correct; the harness ran a different action. More training would teach the model something it already does right, and the bug would remain.</p>
+<p>Look at dispatch: argument mapping, a stale variable, or the wrong function registered under <code>read_file</code>.</p>
+<p><strong>Common wrong answer:</strong> "It's an agent failure, so train the model." Agent failures can come from either side; the trace (request vs. execution) tells you which.</p>
+</details>
+</section>
+<div class="term-foot"><button class="btn understood" type="button" aria-pressed="false">Mark understood</button><a class="chip" href="#top">Back to top</a></div>
 </article>
 
 <article class="term" id="react-loop" data-title="ReAct loop" data-keywords="ReAct reasoning acting loop agent is a model in a loop observation history send_message">
@@ -660,21 +757,43 @@ def add(a, b): …
       <a class="chip card" href="index.html#card-10">Main notes, card 10 →</a>
     </div>
   </header>
-  <section class="term-part">
-    <h3>Intuition</h3>
-    <p class="lead">Open a drawer, see what's inside, and only then decide which drawer to open next.</p>
-  </section>
-  <section class="term-part">
-    <h3>How it works</h3>
-    <ol class="steps">
-      <li>Give the model a context: the task, the available tools and the history so far.</li>
-      <li>The model reasons and emits a call.</li>
-      <li>The harness executes the call and appends the result to the history.</li>
-      <li>Query the model again with the longer history. Stop when it calls a finishing action. On slide 14 that is <code>send_message</code> to the user.</li>
-    </ol>
-    <p>ReAct (Yao et al., ICLR 2023) stands for <strong>Re</strong>asoning and <strong>Act</strong>ing: chains of thought, then actions.</p>
-  </section>
-  <figure class="fig" id="react-fig">
+<section class="term-part">
+<h3>Intuition</h3>
+<p class="lead">Looking for your keys: you <strong>think</strong> ("probably in my coat"), <strong>act</strong> (check the coat), <strong>look</strong> (not there), and that observation changes your next thought ("then the kitchen"). You don't plan all ten places in advance; each result decides the next step.</p>
+<p>ReAct is that loop for a model: <strong>reason, act, observe, repeat</strong>, until it decides it's done.</p>
+</section>
+<section class="term-part">
+<h3>In the lecture</h3>
+<p>Daniel <button class="play" type="button" data-t="1465">▶ 24:25</button> (slide 14): once a model can call tools, you implement an agent by running a loop. The influential paper is <strong>ReAct</strong> (2023), "reasoning and acting": the model writes a chain of thought, then takes actions. At each step the model conditions on <button class="play" type="button" data-t="1480">▶ 24:40</button>:</p>
+<ul><li>a general <strong>context</strong> (for example, "you solve GitHub issues"),</li><li>the <strong>task</strong>, such as the user's first message,</li><li>the list of <strong>tools</strong>,</li><li>the <strong>history</strong> of past actions and observations.</li></ul>
+<p>It writes a reasoning chain, then one or more tool calls, such as reading a file <button class="play" type="button" data-t="1529">▶ 25:29</button>. The call is executed, the environment changes, the results are added to the history, and the model is called again. Some tool calls end the task <button class="play" type="button" data-t="1561">▶ 26:01</button>, for example sending a message to the user. Assignment 1 asks you to build a ReAct-style coding agent for a chess-engine repo <button class="play" type="button" data-t="1578">▶ 26:18</button>.</p>
+</section>
+<figure class="fig">
+<h4>The ReAct loop</h4>
+<svg class="big" viewBox="0 0 480 236" role="img" aria-label="The model reads the context, task, tools and history, writes reasoning and a tool call, the harness executes it, and the observation is appended to the history before the next step. A finish call leaves the loop."><defs><marker id="arr-react-loop-1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="s-arrowhead"/></marker></defs>
+<rect x="10" y="20" width="150" height="96" rx="8" class="s-box"/>
+<text x="22" y="42" class="svg-muted">model input</text>
+<text x="22" y="62" class="svg-text">context + task</text>
+<text x="22" y="82" class="svg-text">tool list</text>
+<text x="22" y="102" class="svg-text">history so far</text>
+<path d="M160 68H196" class="s-line" stroke-width="1.5" marker-end="url(#arr-react-loop-1)"/>
+<rect x="198" y="40" width="120" height="56" rx="8" class="s-red-soft"/><text x="258" y="64" text-anchor="middle" class="svg-text">model</text><text x="258" y="82" text-anchor="middle" class="svg-muted">reason → call</text>
+<path d="M318 68H350" class="s-line" stroke-width="1.5" marker-end="url(#arr-react-loop-1)"/>
+<rect x="352" y="40" width="118" height="56" rx="8" class="s-blue-soft"/><text x="411" y="64" text-anchor="middle" class="svg-text">execute</text><text x="411" y="82" text-anchor="middle" class="svg-muted">env. changes</text>
+<path d="M411 96V160H85V118" class="s-line" stroke-width="1.5" marker-end="url(#arr-react-loop-1)"/>
+<rect x="200" y="146" width="150" height="28" rx="6" class="s-green-soft"/><text x="275" y="165" text-anchor="middle" class="svg-text">observation added</text>
+<path d="M258 96V128" class="s-line" stroke-width="1.5" stroke-dasharray="4 4"/>
+<rect x="190" y="190" width="136" height="32" rx="6" class="s-purple-soft"/><text x="258" y="211" text-anchor="middle" class="svg-text">finish / reply</text>
+<path d="M258 128V188" class="s-line" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#arr-react-loop-1)"/>
+<text x="334" y="211" class="svg-muted">ends the loop</text>
+</svg>
+<figcaption><b>Look for:</b> the arrow back into "history so far". Without it the model would never see what its action did.</figcaption>
+</figure>
+<section class="term-part">
+<h3>How it works, step by step</h3>
+<ol class="steps"><li><strong>Build the input</strong>: context, task, tool definitions, and the history of every action and observation so far.</li><li><strong>Reason</strong>: the model writes a short chain of thought about what to do next.</li><li><strong>Act</strong>: it emits one or more tool calls.</li><li><strong>Execute</strong>: the harness runs them; the environment may change (a file is edited).</li><li><strong>Observe</strong>: the results are appended to the history.</li><li><strong>Repeat</strong> from step 1, or stop when the model calls a finishing tool (reply to the user, signal completion).</li></ol>
+</section>
+<figure class="fig" id="react-fig">
     <h4>Step through slide 14's loop</h4>
     <div class="controls"><button class="btn" type="button" id="react-prev">← Back</button><button class="btn" type="button" id="react-next">Next event</button><button class="btn understood" type="button" id="react-drop" aria-pressed="false">Drop the observation edge</button></div>
     <div class="chain" id="react-chain" aria-hidden="true"></div>
@@ -683,22 +802,32 @@ def add(a, b): …
     <ol class="ctx" id="react-ctx"></ol>
     <figcaption><b>Look for:</b> the final reply quotes <code>add(a, b)</code>, which the model can only know from the result. Turn on "Drop the observation edge" to see what happens when the harness runs the tool but never appends the result.</figcaption>
   </figure>
-  <section class="term-part">
-    <h3>From the lecture</h3>
-    <blockquote class="quote"><p>"react from 2023 which stands for reasoning and acting because the model's producing chains of thought and then taking actions afterwards"</p><footer>Daniel Fried <button class="play" type="button" data-t="1472">▶ 24:32</button></footer></blockquote>
-  </section>
-  <aside class="insight"><h3>★ Insight</h3><ul>
-    <li>A plan written before any execution can only list guesses. A loop can choose its next step using evidence it didn't have before.</li>
-    <li>"Agent = model in a loop" is the whole architecture. Everything else in the course improves one part of this loop.</li>
-  </ul></aside>
-  <section class="check">
-    <h3>Check yourself</h3>
-    <p class="q">The first call opens <code>config.yml</code>, which says <code>include: settings.yml</code>. If you delete the observation edge, can the second turn reliably open <code>settings.yml</code>?</p>
-    <details><summary>Reveal answer</summary>
-      <p><strong>No.</strong> Running the tool doesn't put its output into the model's next input. Without the appended result, the filename is unknown to the model.</p>
-    </details>
-  </section>
-  <div class="term-foot"><button class="btn understood" type="button" aria-pressed="false">Mark understood</button><a class="chip" href="#top">Back to top</a></div>
+<section class="term-part">
+<h3>ReAct loop vs. plan-everything-first</h3>
+<div class="tbl"><table><thead><tr><th scope="col"></th><th scope="col">ReAct (loop)</th><th scope="col">Plan all steps first</th></tr></thead><tbody><tr><th scope="row">When the next step is chosen</th><td>After seeing the last result</td><td>Before anything runs</td></tr><tr><th scope="row">Handles surprises (missing file, error)</th><td>Yes: the next step reacts</td><td>No: the plan was a guess</td></tr><tr><th scope="row">Cost</th><td>One model call per step</td><td>One model call, then execution</td></tr><tr><th scope="row">Risk</th><td>Can loop forever without a stop rule</td><td>Can confidently run wrong steps</td></tr></tbody></table></div>
+
+</section>
+<section class="term-part">
+<h3>In their words</h3>
+<blockquote class="quote"><p>“one of the influential papers here was called react from 2023 which stands for reasoning and acting because the model's producing chains of thought and then taking actions afterwards”</p><footer>Daniel Fried <button class="play" type="button" data-t="1472">▶ 24:32</button></footer></blockquote>
+<blockquote class="quote"><p>“We add those results to the history and the environment is also getting updated as a result of our tool call and then we repeat the process again.”</p><footer>Daniel Fried <button class="play" type="button" data-t="1546">▶ 25:46</button></footer></blockquote>
+</section>
+<section class="term-part">
+<h3>Connections to other lectures</h3>
+<ul><li>Lecture 2, <a href="../02-tool-use/terms.html#calls-as-tokens">Tool calls as tokens</a>: in modern models, reasoning, message and tool calls come out in a single completion.</li><li>Lecture 3, <a href="../03-long-context/terms.html#prompt-caching">Prompt caching</a>: every loop step re-sends a growing history; caching makes that affordable.</li><li>Lecture 4, <a href="../04-skills-and-memory/terms.html#reflexion-trajectories">Reflexion and similar trajectories</a>: reusing whole loops from past runs.</li></ul>
+</section>
+<aside class="insight"><h3>★ Insight</h3>
+<ul><li>The loop's power is the <strong>observation edge</strong>: each step can use facts the agent did not have before.</li><li>The history grows every step. That growth is the reason for Lecture 3 (long context, caching, compaction).</li><li>Every loop needs an end: a finish tool, a step limit, or both.</li></ul>
+</aside>
+<section class="check">
+<h3>Check yourself</h3>
+<p class="q"><code>config.yml</code> says <code>include: settings.yml</code>. A plan-first agent wrote "1. read config.yml 2. read app.yml" before starting. A ReAct agent read <code>config.yml</code> first. Which one reads the right second file, and why?</p>
+<details><summary>Reveal the worked answer</summary>
+<p><strong>The ReAct agent.</strong> It chooses step 2 after observing step 1's result, so it can read the filename <code>settings.yml</code> from the observation. The plan-first agent had to guess the second filename before it knew it existed.</p>
+<p><strong>Common wrong answer:</strong> "Both, if the plan is good enough." No plan can contain information that only appears after a step runs, unless you re-plan, which is the loop again.</p>
+</details>
+</section>
+<div class="term-foot"><button class="btn understood" type="button" aria-pressed="false">Mark understood</button><a class="chip" href="#top">Back to top</a></div>
 </article>
 
 <article class="term" id="controller-trajectory" data-title="Controller and trajectory" data-keywords="controller trajectory mini-swe-agent step query execute_actions SWE-bench trace">
@@ -717,15 +846,41 @@ def add(a, b): …
       <a class="chip card" href="index.html#card-11">Main notes, card 11 →</a>
     </div>
   </header>
-  <section class="term-part">
-    <h3>Intuition</h3>
-    <p class="lead">The controller is the recipe. The trajectory is the record of what happened when you cooked it this time.</p>
-  </section>
-  <section class="term-part">
-    <h3>How it works</h3>
-    <p>Slide 15 shows an excerpt from mini-swe-agent. <code>run()</code> seeds a system message and a user message from templates, then calls <code>step()</code> forever. Each step <code>query()</code>s the model, appends its message, and <code>execute_actions()</code> runs the actions and appends the observations. The excerpt leaves out how the loop ends. Assignment 1 asks you to implement and extend a similar controller.</p>
-  </section>
-  <figure class="fig">
+<section class="term-part">
+<h3>Intuition</h3>
+<p class="lead">A <strong>recipe</strong> is the fixed procedure: preheat, mix, bake, check. Your <strong>kitchen diary</strong> for one evening records what actually happened: "oven took 20 minutes, batter too thick, added milk, baked 5 more minutes."</p>
+<p>The <strong>controller</strong> is the recipe: the loop code that is the same for every run. The <strong>trajectory</strong> is the diary: the full record of one run's messages, actions and observations.</p>
+</section>
+<section class="term-part">
+<h3>In the lecture</h3>
+<p>Daniel <button class="play" type="button" data-t="1614">▶ 26:54</button> (slide 15) shows an excerpt from <strong>mini-swe-agent</strong>, a minimal repo that "gets very high performance" on SWE-bench, the standard coding-agent benchmark. The loop <button class="play" type="button" data-t="1648">▶ 27:28</button>: start with messages that tell the model it is an agent and what the task is; then repeatedly query the model with all past messages, add its reply to the history, execute the actions, and return the observations.</p>
+<p>Then a real run <button class="play" type="button" data-t="1694">▶ 28:14</button> (slide 16): an example trajectory from the SWE-bench site, for GPT-OSS. The system message says it is "a helpful assistant that can interact with a computer shell" <button class="play" type="button" data-t="1737">▶ 28:57</button>; the user message describes the pull request to solve. The model writes a chain of thought (in blue), then a tool call that is just a <strong>bash command</strong> <button class="play" type="button" data-t="1768">▶ 29:28</button>, "the tool format that you suggested" (the student's answer from term 5). The result here is just exit code 0, then the next turn begins.</p>
+</section>
+<figure class="fig">
+<h4>One controller, many trajectories</h4>
+<svg class="big" viewBox="0 0 480 226" role="img" aria-label="The controller is a fixed loop: query the model, append, execute, append observations. Below, two different runs of the same controller produce different trajectories."><defs><marker id="arr-controller-trajectory-1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="s-arrowhead"/></marker></defs>
+<rect x="10" y="14" width="460" height="64" rx="8" class="s-blue-soft"/>
+<text x="22" y="36" class="svg-muted">controller (same code every run)</text>
+<text x="22" y="60" class="svg-text">init → [query → append → execute → append obs] ↺</text>
+<path d="M120 78V100M360 78V100" class="s-line" stroke-width="1.5" marker-end="url(#arr-controller-trajectory-1)"/>
+<rect x="10" y="102" width="220" height="110" rx="8" class="s-box"/>
+<text x="22" y="124" class="svg-muted">trajectory, run A</text>
+<text x="22" y="148" class="svg-text">1 ls → files</text>
+<text x="22" y="170" class="svg-text">2 cat a.py → code</text>
+<text x="22" y="192" class="svg-text">3 edit → tests pass ✓</text>
+<rect x="250" y="102" width="220" height="110" rx="8" class="s-box"/>
+<text x="262" y="124" class="svg-muted">trajectory, run B</text>
+<text x="262" y="148" class="svg-text">1 cat b.py → not found</text>
+<text x="262" y="170" class="svg-text">2 cat b.py → not found</text>
+<text x="262" y="192" class="svg-text">3 cat b.py → … (stuck)</text>
+</svg>
+<figcaption><b>Look for:</b> both runs used identical code. The difference lives in the trajectory, which is why you debug by reading it.</figcaption>
+</figure>
+<section class="term-part">
+<h3>How it works, step by step</h3>
+<ol class="steps"><li><strong>Initialize</strong>: the controller seeds the message list with a system message and the task.</li><li><strong>Query</strong>: it sends all messages to the model.</li><li><strong>Append</strong>: it adds the model's reply (reasoning plus action) to the messages.</li><li><strong>Execute</strong>: it runs the action, for example a bash command.</li><li><strong>Append the observation</strong>: output or error, even just an exit code.</li><li><strong>Check for the end</strong>: a finish action, a step limit, or a cost limit; otherwise go to step 2.</li><li>Everything appended along the way <strong>is</strong> the trajectory. Save it: it is your debugging record, and later (Lecture 4) it can become training data or memory.</li></ol>
+</section>
+<figure class="fig">
     <h4>The loop in code, and one run of it</h4>
     <div class="compare">
       <div><h5>Controller (slide 15, abridged)</h5><pre class="log">def run(self, task):
@@ -754,23 +909,33 @@ def query(self):
     </div>
     <figcaption><b>Look for:</b> the same controller code can produce very different trajectories. <span class="tag beyond">Beyond the lecture</span>The right-hand run is a toy example; slide 16 links real SWE-bench trajectories.</figcaption>
   </figure>
-  <section class="term-part">
-    <h3>From the lecture</h3>
-    <blockquote class="quote"><p>"at a high level this is a very simple implementation"</p><footer>Daniel Fried, on mini-swe-agent <button class="play" type="button" data-t="1612">▶ 26:52</button></footer></blockquote>
-    <blockquote class="quote"><p>"this can give you a feel for what tool calls can look like and what the model is actually seeing"</p><footer>Daniel Fried, opening an example trajectory <button class="play" type="button" data-t="1718">▶ 28:38</button></footer></blockquote>
-  </section>
-  <aside class="insight"><h3>★ Insight</h3><ul>
-    <li>Debug the sequence of inputs, proposals and outcomes, not just the final message.</li>
-    <li>If an error never gets an event in the trajectory, the final reply can't tell you whether the agent skipped a step or tried and failed.</li>
-  </ul></aside>
-  <section class="check">
-    <h3>Check yourself</h3>
-    <p class="q">The agent keeps repeating the same failed read. What would you inspect before changing the model?</p>
-    <details><summary>Reveal answer</summary>
-      <p>Whether the error is appended to the history, whether the next request actually includes it, and whether the controller has a stop or retry policy. All three are controller issues.</p>
-    </details>
-  </section>
-  <div class="term-foot"><button class="btn understood" type="button" aria-pressed="false">Mark understood</button><a class="chip" href="#top">Back to top</a></div>
+<section class="term-part">
+<h3>Controller vs. trajectory</h3>
+<div class="tbl"><table><thead><tr><th scope="col"></th><th scope="col">Controller</th><th scope="col">Trajectory</th></tr></thead><tbody><tr><th scope="row">What it is</th><td>The loop code</td><td>The record of one run</td></tr><tr><th scope="row">Changes between runs?</th><td>No</td><td>Yes, every time</td></tr><tr><th scope="row">You read it to</th><td>Understand the agent's design</td><td>Find out what went wrong</td></tr><tr><th scope="row">In mini-swe-agent</th><td>A few dozen lines</td><td>The message list it builds</td></tr></tbody></table></div>
+
+</section>
+<section class="term-part">
+<h3>In their words</h3>
+<blockquote class="quote"><p>“you'll just run this loop over and over again that implements what we had on the past slide where the agent will issue a query to a language model using all of the past … messages which contain the history”</p><footer>Daniel Fried <button class="play" type="button" data-t="1655">▶ 27:35</button></footer></blockquote>
+<blockquote class="quote"><p>“This agent is using the the tool format that you suggested which is just issuing bash commands by you know writing the command that should be run that gets handed off to the environment.”</p><footer>Daniel Fried <button class="play" type="button" data-t="1770">▶ 29:30</button></footer></blockquote>
+</section>
+<section class="term-part">
+<h3>Connections to other lectures</h3>
+<ul><li>Lecture 4, <a href="../04-skills-and-memory/terms.html#reflexion-trajectories">Reflexion and similar trajectories</a> and <a href="../04-skills-and-memory/terms.html#awm">Agent Workflow Memory</a>: saved trajectories become memories and skills.</li><li>Lecture 3, <a href="../03-long-context/terms.html#continuation-eval">Continuation-based evaluation</a>: testing an agent by resuming a saved trajectory.</li><li>Term 15 below, <a href="#systems">observability</a>: tools like Laminar store and compare trajectories at scale.</li></ul>
+</section>
+<aside class="insight"><h3>★ Insight</h3>
+<ul><li>A short controller can be a strong agent: mini-swe-agent is minimal and still performs well on SWE-bench.</li><li>Bugs often show up only in the trajectory: a repeated failing call, an error that was never appended, a result that was cut off.</li><li>If an event isn't appended, it isn't in the trajectory, and the model can't learn from it either.</li></ul>
+</aside>
+<section class="check">
+<h3>Check yourself</h3>
+<p class="q">An agent keeps running <code>cat b.py</code> and getting "not found", ten times in a row. Before blaming the model, which three things in the controller and trajectory would you check?</p>
+<details><summary>Reveal the worked answer</summary>
+<div class="tbl"><table><thead><tr><th scope="col">Check</th><th scope="col">Why</th></tr></thead><tbody><tr><td>Is the "not found" error actually appended to the messages?</td><td>If not, the model never sees that its call failed.</td></tr><tr><td>Does the next query include that message (not cut off or compacted away)?</td><td>The model can only react to what's in its input.</td></tr><tr><td>Is there a stop or retry rule for repeated identical failures?</td><td>The controller should break the loop even if the model doesn't.</td></tr></tbody></table></div>
+<p>Only if all three are fine is it a model problem (for example, ignoring results it can see).</p>
+<p><strong>Common wrong answer:</strong> "Switch to a smarter model." A smarter model can't react to an error it never receives.</p>
+</details>
+</section>
+<div class="term-foot"><button class="btn understood" type="button" aria-pressed="false">Mark understood</button><a class="chip" href="#top">Back to top</a></div>
 </article>
 <article class="term" id="training-pipeline" data-title="Pretraining, SFT, RL" data-keywords="pretraining mid-training supervised fine-tuning SFT reinforcement learning RL rewards trajectories demonstrations maximum likelihood">
   <header class="term-head">
@@ -787,11 +952,22 @@ def query(self):
       <a class="chip card" href="index.html#card-15">Main notes, card 15 →</a>
     </div>
   </header>
-  <section class="term-part">
-    <h3>Intuition</h3>
-    <p class="lead">Learn the language, watch someone do the job, then practice and get scored on the result.</p>
-  </section>
-  <figure class="fig">
+<section class="term-part">
+<h3>Intuition</h3>
+<p class="lead">Becoming a chef happens in three stages. First you <strong>read everything</strong>: cookbooks, food blogs, menus. You know a lot about food but have never cooked an order. Then you <strong>watch a head chef</strong> plate a dish step by step and copy it exactly. Finally you <strong>cook real services</strong>, and the diners' verdict tells you what worked. Nobody shows you every move any more; you learn from the outcome.</p>
+<p>Those are pretraining, supervised fine-tuning (SFT), and reinforcement learning (RL).</p>
+</section>
+<section class="term-part">
+<h3>In the lecture</h3>
+<p>Slide 19 lays out the three stages:</p>
+<ul><li><strong>Pretraining</strong>: text, code and multimodal data → broad representations and regularities.</li><li><strong>Mid-training / SFT</strong>: instructions, traces and tool calls → formats and demonstrations.</li><li><strong>RL</strong>: rewards or preferences → behavior over a whole trajectory.</li></ul>
+<p>Graham <button class="play" type="button" data-t="2525">▶ 42:05</button> says the class won't do pretraining, because it is "on the scale of the entire internet" and the course's Modal credits won't cover it. Mid-training and SFT <button class="play" type="button" data-t="2541">▶ 42:21</button> are for when you <strong>already have demonstrations</strong> of an agent doing a task; you train on them, usually by maximum likelihood. That is a prerequisite, so the class only covers it briefly and focuses on how to <strong>create the data</strong> in an agentic setting. The emphasis is RL <button class="play" type="button" data-t="2569">▶ 42:49</button>, because RL for agents "is pretty tricky". In a quick poll <button class="play" type="button" data-t="2586">▶ 43:06</button> roughly 10% had done RL for reasoning, 10% for agents, and 80% had not done it at all.</p>
+</section>
+<section class="term-part">
+<h3>How it works, step by step</h3>
+<ol class="steps"><li><strong>Pretraining</strong>: predict the next token over huge mixed corpora. The model learns language, code and facts, but not your tool format or your task.</li><li><strong>SFT</strong>: collect demonstrations (for example, traces where a correct <code>read_file</code> call is followed by the right answer). Train the model to make those exact tokens more likely. It learns <strong>formats and moves</strong> by imitation.</li><li><strong>RL</strong>: let the model run whole tasks itself. Score each run with a reward (tests pass = 1, Lecture 1 term 2). Make the token choices from high-scoring runs more likely. It learns <strong>which sequences of moves pay off</strong>, even when no one wrote the ideal steps down.</li><li>Each stage changes the <strong>weights</strong>. None of them changes the harness, which is why Graham's "two ways" are separate levers.</li></ol>
+</section>
+<figure class="fig">
     <h4>Slide 19: how agent behavior is trained</h4>
     <svg viewBox="0 0 640 170" role="img" aria-labelledby="f-l1-9t">
       <title id="f-l1-9t">Three stages. Pretraining on text, code and multimodal data gives broad representations. Mid-training or SFT on instructions, traces and tool calls teaches formats. RL with rewards or preferences shapes trajectory-level behavior.</title>
@@ -817,32 +993,33 @@ def query(self):
     </svg>
     <figcaption><b>Look for:</b> the input changes from raw data, to examples of the right behavior, to a score on what the agent did. The slide shows a progression, not a claim that every model uses the same recipe.</figcaption>
   </figure>
-  <section class="term-part">
-    <h3>What each stage would see</h3>
-    <div class="tbl"><table><caption><span class="tag beyond">Beyond the lecture</span>One task, three kinds of training data.</caption>
-      <thead><tr><th>Stage</th><th>What the example supplies</th></tr></thead>
-      <tbody><tr><td>Pretraining</td><td>A large collection of code and documentation</td></tr>
-      <tr><td>SFT</td><td>The correct lookup call and the demonstrated response, to imitate</td></tr>
-      <tr><td>RL</td><td>A score after a multi-step run, without prescribing each action</td></tr></tbody></table></div>
-    <p><span class="tag said">Said in the lecture</span>Graham said the course won't cover pretraining, which is at the scale of the whole internet and beyond the course's compute credits. SFT is trained "usually by optimizing maximum likelihood" and is a prerequisite, so the course focuses on creating agentic data for it, and more on RL, which is tricky for agents.</p>
-  </section>
-  <section class="term-part">
-    <h3>From the lecture</h3>
-    <blockquote class="quote"><p>"we're not going to be handling pre-training"</p><footer>Graham Neubig <button class="play" type="button" data-t="2525">▶ 42:05</button></footer></blockquote>
-    <blockquote class="quote"><p>"mid-training and supervised fine-tuning is where you already have example demonstrations of how an agent did a task"</p><footer>Graham Neubig <button class="play" type="button" data-t="2546">▶ 42:26</button></footer></blockquote>
-  </section>
-  <aside class="insight"><h3>★ Insight</h3><ul>
-    <li>An example in today's prompt changes today's input. Training on examples changes the model itself.</li>
-    <li>SFT needs the right answer for every step. RL only needs a way to score the outcome, which is why it suits long agent runs.</li>
-  </ul></aside>
-  <section class="check">
-    <h3>Check yourself</h3>
-    <p class="q">The tool schema is fine, but you want a model to learn <em>when</em> to use the tool across many different tasks. Which lever teaches a reusable policy?</p>
-    <details><summary>Reveal answer</summary>
-      <p><strong>Training</strong>, on suitable demonstrations (SFT) or with feedback (RL). A harness rule can still add a specific enforced boundary on top.</p>
-    </details>
-  </section>
-  <div class="term-foot"><button class="btn understood" type="button" aria-pressed="false">Mark understood</button><a class="chip" href="#top">Back to top</a></div>
+<section class="term-part">
+<h3>What each stage gives an agent</h3>
+<div class="tbl"><table><thead><tr><th scope="col"></th><th scope="col">Pretraining</th><th scope="col">Mid-training / SFT</th><th scope="col">RL</th></tr></thead><tbody><tr><th scope="row">Data</th><td>Text, code, multimodal data</td><td>Instructions, traces, tool calls</td><td>Rewards or preferences</td></tr><tr><th scope="row">Learning signal</th><td>Next-token prediction</td><td>Copy the demonstration (max likelihood)</td><td>Score of the whole run</td></tr><tr><th scope="row">Teaches</th><td>Broad knowledge</td><td>Formats and demonstrated moves</td><td>Behavior over a trajectory</td></tr><tr><th scope="row">Needs</th><td>Internet-scale compute</td><td>Good example traces</td><td>An environment and a reward</td></tr><tr><th scope="row">In this course</th><td>Not covered</td><td>Covered briefly, focus on making data</td><td>The main focus</td></tr></tbody></table></div>
+
+</section>
+<section class="term-part">
+<h3>In their words</h3>
+<blockquote class="quote"><p>“we're not going to be handling pre-training because pre-training you know, it's on the scale of the entire internet and that's unfortunately not something our our modal credits will support.”</p><footer>Graham Neubig <button class="play" type="button" data-t="2525">▶ 42:05</button></footer></blockquote>
+<blockquote class="quote"><p>“mid-training and supervised fine-tuning is where you already have example demonstrations of how an agent did a task and you're training on those example demonstrations usually by optimizing maximum likelihood.”</p><footer>Graham Neubig <button class="play" type="button" data-t="2546">▶ 42:26</button></footer></blockquote>
+</section>
+<section class="term-part">
+<h3>Connections to other lectures</h3>
+<ul><li>Term 2, <a href="#agent-definition">Agent, observation, action, reward</a>: the reward that RL trains on.</li><li>Term 6, <a href="#model-vs-harness">Model vs. harness</a>: these three stages are the "LLM training" lever.</li><li>Lecture 4, <a href="../04-skills-and-memory/terms.html#agent-updates">Context, artifacts, and weights</a>: weights are only one of three places an agent can improve.</li></ul>
+</section>
+<aside class="insight"><h3>★ Insight</h3>
+<ul><li>SFT can only copy what someone demonstrated. RL can find a better path than any demonstration, but needs a reward that can't be gamed.</li><li>A demonstration in today's <strong>prompt</strong> changes today's input. The same demonstration in <strong>training</strong> changes the model for every future prompt.</li><li>Graham's caution from term 6 applies: training is the more fundamental fix only when you can afford to do it.</li></ul>
+</aside>
+<section class="check">
+<h3>Check yourself</h3>
+<p class="q">You have 2,000 recorded runs where an expert agent fixed bugs correctly, and a test suite that can score any new attempt. Which stage would you use first, and which next?</p>
+<details><summary>Reveal the worked answer</summary>
+<p><strong>SFT first, then RL.</strong></p>
+<ol class="steps"><li>SFT on the 2,000 runs teaches the format and the basic moves (read, edit, run tests) by imitation.</li><li>RL then lets the model attempt new bugs and uses the test suite as the reward, improving the whole trajectory beyond what the demonstrations showed.</li></ol>
+<p><strong>Common wrong answer:</strong> "Pretraining, because it's the most powerful." Pretraining needs internet-scale data and compute, and 2,000 traces are far too few for it. It is also the stage that teaches the least about your specific task.</p>
+</details>
+</section>
+<div class="term-foot"><button class="btn understood" type="button" aria-pressed="false">Mark understood</button><a class="chip" href="#top">Back to top</a></div>
 </article>
 
 <article class="term" id="tool-calling-coherence" data-title="Accurate tool calling and long-context coherence" data-keywords="six capabilities accurate tool calling grammar constrained decoding coherence long context compaction compression memory lookup sub-agent delegation">
@@ -862,47 +1039,77 @@ def query(self):
       <a class="chip card" href="index.html#card-13">Main notes, card 13 →</a>
     </div>
   </header>
-  <section class="term-part">
-    <h3>Intuition</h3>
-    <p class="lead">Fill out today's form correctly, and still remember the instruction you were given yesterday.</p>
-  </section>
-  <section class="term-part">
-    <h3>How it works</h3>
-    <p>Slide 17 lists six capabilities a good agent needs. Slides 20–25 give each one a harness lever and a training lever. Terms 10–12 take them two at a time.</p>
-    <dl class="defs">
-      <div><dt>Accurate tool calling</dt><dd>Select the tool, fill the arguments, validate, execute. Harness: grammar-constrained decoding. Training: SFT on tool-calling traces.</dd></div>
-      <div><dt>Long-context coherence</dt><dd>Keep using the right history. Harness: compaction, dynamic memory lookup, sub-agent delegation. Training: long-context SFT.</dd></div>
-    </dl>
-  </section>
-  <figure class="fig" id="caps-fig">
+<section class="term-part">
+<h3>Intuition</h3>
+<p class="lead">A new assistant has two different kinds of bad day. On one, they fill in a form wrongly: a missing field, a date in the wrong box. On another, every form is perfect, but they forgot that you said this morning "don't email the client". Both are failures, and they need different fixes.</p>
+<p><strong>Accurate tool calling</strong> is getting each form right. <strong>Long-context coherence</strong> is still respecting what was said many steps ago.</p>
+</section>
+<section class="term-part">
+<h3>In the lecture</h3>
+<p>Graham asked the class what frustrates them about agents <button class="play" type="button" data-t="1871">▶ 31:11</button>. Answers included: too slow, wordy and verbose, they forget things, they misunderstand and make mistakes, they access things they shouldn't, random knowledge gaps, writing a thousand lines when two would do, forgetting previous sessions, not pushing back, lying, and implicit assumptions. He admitted they "don't exactly align" with his slide <button class="play" type="button" data-t="1976">▶ 32:56</button>.</p>
+<p>His first two capabilities (slides 17, 20, 21):</p>
+<ul><li><strong>Accurate tool calling</strong> <button class="play" type="button" data-t="1993">▶ 33:13</button>: "nobody mentioned" it because people take it for granted, but if you train the model it "doesn't come for free". Fixes <button class="play" type="button" data-t="2610">▶ 43:30</button>: grammar-constrained decoding in the harness; SFT on tool-calling traces in training.</li><li><strong>Coherence over long context</strong> <button class="play" type="button" data-t="2024">▶ 33:44</button>: forgetting things, and Daniel's inbox story, where the model was told not to do something and did it anyway. Fixes <button class="play" type="button" data-t="2652">▶ 44:12</button>: compaction (summarizing the context), dynamic memory lookup (pulling things in on demand), and sub-agent delegation (a helper keeps a sub-task's context and drops it when done); in training, long-context training.</li></ul>
+</section>
+<figure class="fig">
+<h4>Two failures, two kinds of fix</h4>
+<svg class="big" viewBox="0 0 480 230" role="img" aria-label="Top track: a schema and grammar-constrained decoding make the call well formed. Bottom track: the long history is compacted, retrieved or delegated so the early instruction is still visible. Both feed the next model turn."><defs><marker id="arr-tool-calling-coherence-1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="s-arrowhead"/></marker></defs>
+<rect x="10" y="20" width="120" height="44" rx="8" class="s-box"/><text x="70" y="47" text-anchor="middle" class="svg-text">tool schema</text>
+<path d="M130 42H166" class="s-line" stroke-width="1.5" marker-end="url(#arr-tool-calling-coherence-1)"/>
+<rect x="168" y="20" width="150" height="44" rx="8" class="s-amber-soft"/><text x="243" y="40" text-anchor="middle" class="svg-text">constrained decoding</text><text x="243" y="56" text-anchor="middle" class="svg-muted">or SFT on traces</text>
+<text x="10" y="84" class="svg-muted">accuracy: well formed?</text>
+<rect x="10" y="120" width="120" height="44" rx="8" class="s-box"/><text x="70" y="140" text-anchor="middle" class="svg-text">long history</text><text x="70" y="156" text-anchor="middle" class="svg-muted">rule at step 2</text>
+<path d="M130 142H166" class="s-line" stroke-width="1.5" marker-end="url(#arr-tool-calling-coherence-1)"/>
+<rect x="168" y="120" width="150" height="44" rx="8" class="s-blue-soft"/><text x="243" y="140" text-anchor="middle" class="svg-text">compact · retrieve</text><text x="243" y="156" text-anchor="middle" class="svg-muted">delegate · train</text>
+<text x="10" y="184" class="svg-muted">coherence: rule still seen?</text>
+<path d="M318 42H360V84M318 142H360V100" class="s-line" stroke-width="1.5"/>
+<path d="M360 92H384" class="s-line" stroke-width="1.5" marker-end="url(#arr-tool-calling-coherence-1)"/>
+<rect x="386" y="70" width="84" height="44" rx="8" class="s-red-soft"/><text x="428" y="90" text-anchor="middle" class="svg-text">next</text><text x="428" y="106" text-anchor="middle" class="svg-text">turn</text>
+<text x="240" y="218" text-anchor="middle" class="svg-muted">a perfect call can still break a forgotten rule</text>
+</svg>
+<figcaption><b>Look for:</b> the two tracks never touch until the last box. Fixing one does nothing for the other.</figcaption>
+</figure>
+<section class="term-part">
+<h3>How it works, step by step</h3>
+<ol class="steps"><li><strong>Accurate calling</strong>: on every turn, check the name (is it registered?), the arguments (do they fit the schema?) and the syntax (is it valid JSON?). Grammar-constrained decoding makes malformed output impossible to generate; SFT makes correct calls likely to begin with.</li><li><strong>Coherence</strong>: an instruction given at step 2 has to still affect step 40.</li><li>As the history grows, the harness can <strong>compact</strong> it (summarize). This saves space but can drop details, as in the inbox story.</li><li>It can <strong>retrieve</strong> on demand: store the full history and pull back the parts relevant to this step.</li><li>It can <strong>delegate</strong> a sub-task to a sub-agent whose long context is thrown away afterwards, so the main context stays short.</li><li>Or the model can be <strong>trained</strong> to use long contexts well.</li></ol>
+</section>
+<figure class="fig" id="caps-fig">
     <h4>The six capabilities and their two levers (slides 20–25)</h4>
     <div class="controls"><div class="seg" role="group" aria-label="Capability"><button type="button" data-cap="0" aria-pressed="true">1 Tool calling</button><button type="button" data-cap="1">2 Coherence</button><button type="button" data-cap="2">3 Customizability</button><button type="button" data-cap="3">4 Task management</button><button type="button" data-cap="4">5 Environment</button><button type="button" data-cap="5">6 Safety</button></div></div>
     <div class="compare"><div><h5>Harness engineering</h5><ul id="caps-h"></ul></div><div><h5>LLM training</h5><ul id="caps-t"></ul></div></div>
     <p class="readout" id="caps-read"></p>
     <figcaption><b>Look for:</b> every capability has a lever on both sides. The wording comes straight from the slides; the term link takes you to the full explanation.</figcaption>
   </figure>
-  <section class="term-part">
-    <h3>Worked example</h3>
-    <div class="worked"><span class="tag beyond">Beyond the lecture</span>After many successful reads, the model proposes a perfectly formatted edit to a file the user marked read-only at the start. The call shape is fine; the earlier constraint was lost. Grammar constraints fix the first kind of failure, not the second.</div>
-  </section>
-  <section class="term-part">
-    <h3>From the lecture</h3>
-    <blockquote class="quote"><p>"grammar constraint decoding which allows you to make sure that your tool calls are well-formed"</p><footer>Graham Neubig <button class="play" type="button" data-t="2623">▶ 43:43</button></footer></blockquote>
-    <blockquote class="quote"><p>"you take all of the context and you summarize it down"</p><footer>Graham Neubig, on compaction <button class="play" type="button" data-t="2665">▶ 44:25</button></footer></blockquote>
-    <p><span class="tag said">Said in the lecture</span>He called context compression and compaction "kind of synonyms". Lecture 2 covers constrained decoding and Lecture 3 covers compaction in depth.</p>
-  </section>
-  <aside class="insight"><h3>★ Insight</h3><ul>
-    <li>Evaluate both the shape of an action and whether the history makes it appropriate. They fail separately and need separate tests.</li>
-    <li>Compaction shrinks what the model sees. Memory lookup brings selected pieces back when needed.</li>
-  </ul></aside>
-  <section class="check">
-    <h3>Check yourself</h3>
-    <p class="q">Would a stricter argument grammar make the agent remember a forgotten instruction?</p>
-    <details><summary>Reveal answer</summary>
-      <p><strong>Not on its own.</strong> A grammar constrains form. Keeping and resurfacing the instruction (or enforcing it at runtime) addresses a different failure.</p>
-    </details>
-  </section>
-  <div class="term-foot"><button class="btn understood" type="button" aria-pressed="false">Mark understood</button><a class="chip" href="#top">Back to top</a></div>
+<section class="term-part">
+<h3>Slide 20 vs. slide 21</h3>
+<div class="tbl"><table><thead><tr><th scope="col"></th><th scope="col">Accurate tool calling</th><th scope="col">Coherence over long context</th></tr></thead><tbody><tr><th scope="row">The failure</th><td>Malformed or wrong call</td><td>Correct call that ignores an earlier instruction</td></tr><tr><th scope="row">Student frustration it matches</th><td>"They misunderstand what you said" (partly)</td><td>"They forget things", "forgetting previous sessions"</td></tr><tr><th scope="row">Harness fix</th><td>Grammar-constrained decoding</td><td>Compaction, dynamic memory lookup, sub-agent delegation</td></tr><tr><th scope="row">Training fix</th><td>SFT on tool-calling traces</td><td>Long-context training</td></tr><tr><th scope="row">How to test</th><td>Validate each call</td><td>Plant an early rule; check it holds 30 steps later</td></tr></tbody></table></div>
+
+</section>
+<section class="term-part">
+<h3>In their words</h3>
+<blockquote class="quote"><p>“a first capability that you need to have in agents is accurate tool calling. This is something that actually nobody mentioned because a lot of people take it for granted nowadays”</p><footer>Graham Neubig <button class="play" type="button" data-t="1993">▶ 33:13</button></footer></blockquote>
+<blockquote class="quote"><p>“For harness engineering, we do this through context compression or compaction which are kind of synonyms where you take all of the context and you summarize it down for the agent to continue working.”</p><footer>Graham Neubig <button class="play" type="button" data-t="2655">▶ 44:15</button></footer></blockquote>
+</section>
+<section class="term-part">
+<h3>Questions from the class</h3>
+<div class="tbl"><table><caption><span class="tag said">Said in the lecture</span> Student questions and answers from the recording.</caption><thead><tr><th scope="col">Question</th><th scope="col">Answer</th></tr></thead><tbody><tr><td>Graham: what frustrates you when you use an agent? (<button class="play" type="button" data-t="1871">▶ 31:11</button>)</td><td>Students: too slow; wordy and verbose; they forget things; misunderstand and make mistakes; access things they shouldn't; random knowledge gaps; a thousand lines of code when two would do; forgetting previous sessions; not pushing back; they may lie; implicit assumptions. Graham: these "don't exactly align" with his slide but are all things that frustrate him too.</td></tr></tbody></table></div>
+</section>
+<section class="term-part">
+<h3>Connections to other lectures</h3>
+<ul><li>Lecture 2, <a href="../02-tool-use/terms.html#constrained-decoding">Constrained decoding</a>: exactly how grammar-constrained decoding masks invalid tokens.</li><li>Lecture 3, <a href="../03-long-context/terms.html#compaction">Compaction</a> and <a href="../03-long-context/terms.html#effective-context">Effective context</a>: why long histories degrade and what to keep.</li><li>Lecture 4, <a href="../04-skills-and-memory/terms.html#memgpt">MemGPT</a>: memory lookup on demand, worked out in detail.</li></ul>
+</section>
+<aside class="insight"><h3>★ Insight</h3>
+<ul><li>"Nobody mentioned it" is the point: accurate tool calling is invisible until you train your own model and it breaks.</li><li>Valid syntax says nothing about memory. Test the two capabilities separately.</li><li>Every coherence fix trades something: compaction loses details, retrieval can miss, delegation hides context from the main agent.</li></ul>
+</aside>
+<section class="check">
+<h3>Check yourself</h3>
+<p class="q">After 40 steps, an agent makes a perfectly formatted <code>delete_file</code> call on a file you said at step 2 must not be touched. Would grammar-constrained decoding have prevented it?</p>
+<details><summary>Reveal the worked answer</summary>
+<p><strong>No.</strong> Constrained decoding guarantees the call is <strong>well formed</strong>; this call was. The failure is <strong>coherence</strong>: the step-2 instruction was no longer effective.</p>
+<p>Fixes that target it: keep user constraints verbatim through compaction, retrieve them before risky actions, and (strongest) enforce "protected files" in the harness so the delete is refused whatever the model remembers.</p>
+<p><strong>Common wrong answer:</strong> "Yes, a stricter grammar would block it." A grammar sees one call's shape, not the instruction from 38 steps earlier.</p>
+</details>
+</section>
+<div class="term-foot"><button class="btn understood" type="button" aria-pressed="false">Mark understood</button><a class="chip" href="#top">Back to top</a></div>
 </article>
 
 <article class="term" id="customizability-tasks" data-title="Customizability and complex task management" data-keywords="customizability memory skills custom tools complex task management planning decomposition sub-agent delegation plan mode">
@@ -921,19 +1128,36 @@ def query(self):
       <a class="chip card" href="index.html#card-13">Main notes, card 13 →</a>
     </div>
   </header>
-  <section class="term-part">
-    <h3>Intuition</h3>
-    <p class="lead">A playbook teaches your team's way of working. A task board shows what must happen first.</p>
-  </section>
-  <section class="term-part">
-    <h3>How it works</h3>
-    <dl class="defs">
-      <div><dt>Customizability (slide 22)</dt><dd>Harness: agent memory, skills, custom tools. Training: RL from user feedback.</dd></div>
-      <div><dt>Complex task management (slide 23)</dt><dd>Harness: planning and decomposition tools, sub-agent delegation. Training: RL on complex, long-horizon tasks.</dd></div>
-    </dl>
-    <p><span class="tag said">Said in the lecture</span>Graham described skills as "prompts and sometimes scripts" that you pull in when you need them. He also told a plan-mode story about a popular coding harness (he wasn't sure which one): pressing the plan-mode button only added a prompt telling the model to plan and not do anything. People wanted a button, so it was done entirely through prompts.</p>
-  </section>
-  <figure class="fig">
+<section class="term-part">
+<h3>Intuition</h3>
+<p class="lead">A new team member needs two things. First, <strong>your house rules</strong>: "we write tests first", "commit messages start with a ticket number". Second, the ability to <strong>run a big project</strong>: break "launch the site" into steps, do them in order, notice when one depends on another.</p>
+<p>The first is customizability: doing things <em>your</em> way. The second is complex task management: staying organized over a long job.</p>
+</section>
+<section class="term-part">
+<h3>In the lecture</h3>
+<p>Graham <button class="play" type="button" data-t="2043">▶ 34:03</button>: everybody has different ways of doing things, and "our class might have a different requirement than another class". For complex tasks <button class="play" type="button" data-t="2071">▶ 34:31</button>: breaking tasks down and handling very long horizons is "a very big issue".</p>
+<p>How to build them (slides 22–23):</p>
+<ul><li><strong>Customizability</strong> <button class="play" type="button" data-t="2701">▶ 45:01</button> is "one of the best use cases for harness engineering right now": <strong>agent memory</strong> (keeps learning as you interact), <strong>skills</strong> ("kind of prompts and sometimes scripts" pulled in when needed), and <strong>custom tools</strong>. On the training side it's a nascent area; one method is learning from user feedback <button class="play" type="button" data-t="2748">▶ 45:48</button> such as thumbs up or down.</li><li><strong>Complex task management</strong> <button class="play" type="button" data-t="2766">▶ 46:06</button>: planning or decomposition tools, a plan mode, sub-agent delegation; in training, train on complex, long-horizon tasks.</li></ul>
+<p>The plan-mode story <button class="play" type="button" data-t="2782">▶ 46:22</button>: in one popular coding harness (Graham wasn't sure whether it was Codex or Claude Code), the plan-mode button only added "please plan do not do anything" to the prompt. "Everybody wanted a plan mode. They wanted a button."</p>
+</section>
+<figure class="fig">
+<h4>A plan is a graph, not a list</h4>
+<svg class="big" viewBox="0 0 480 200" role="img" aria-label="A goal 'add login page' splits into three steps. Write the form and add the database table can happen in either order, but write tests depends on both. Verify comes last."><defs><marker id="arr-customizability-tasks-1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="s-arrowhead"/></marker></defs>
+<rect x="180" y="12" width="120" height="34" rx="8" class="s-purple-soft"/><text x="240" y="34" text-anchor="middle" class="svg-text">goal: add login</text>
+<rect x="40" y="80" width="130" height="34" rx="8" class="s-blue-soft"/><text x="105" y="102" text-anchor="middle" class="svg-text">A · build form</text>
+<rect x="310" y="80" width="130" height="34" rx="8" class="s-blue-soft"/><text x="375" y="102" text-anchor="middle" class="svg-text">B · users table</text>
+<rect x="175" y="146" width="130" height="34" rx="8" class="s-amber-soft"/><text x="240" y="168" text-anchor="middle" class="svg-text">C · tests (A + B)</text>
+<path d="M220 46L120 78M260 46L360 78M120 114L210 144M360 114L270 144" class="s-line" stroke-width="1.5" marker-end="url(#arr-customizability-tasks-1)"/>
+<text x="240" y="102" text-anchor="middle" class="svg-muted">A, B: any order</text>
+<text x="240" y="196" text-anchor="middle" class="svg-muted">C must wait for both</text>
+</svg>
+<figcaption><b>Look for:</b> splitting the goal is easy; the hard part is knowing that C can't start until A <strong>and</strong> B are done.</figcaption>
+</figure>
+<section class="term-part">
+<h3>How it works, step by step</h3>
+<ol class="steps"><li><strong>Customizability, harness side</strong>: store your rules where the agent will see them. Memory saves things learned in past sessions; a skill is a packaged prompt (sometimes with scripts) loaded only when relevant; a custom tool makes your preferred action the easy one.</li><li><strong>Customizability, training side</strong>: learn from feedback such as thumbs up or down, so the model adapts to one user.</li><li><strong>Task management, harness side</strong>: give the agent a plan tool (write steps, mark them done), a plan mode (plan before acting), or sub-agents for separable parts.</li><li><strong>Task management, training side</strong>: RL on long, multi-step tasks, so the model learns to keep track without help.</li><li>Check plans for <strong>dependencies</strong>, not just steps: which step needs which other step's output?</li></ol>
+</section>
+<figure class="fig">
     <h4>A decomposed task still has dependencies</h4>
     <svg viewBox="0 0 640 170" role="img" aria-labelledby="f-l1-11t">
       <title id="f-l1-11t">A project skill shapes the plan. Two inspections can run in parallel, possibly by sub-agents, but the edit waits for both, and verification waits for the edit.</title>
@@ -950,23 +1174,33 @@ def query(self):
     </svg>
     <figcaption><b>Look for:</b> the edit waits for both inspections. Delegation speeds up the independent parts; somebody still has to manage the joins and verify the result. <span class="tag beyond">Beyond the lecture</span>Toy task.</figcaption>
   </figure>
-  <section class="term-part">
-    <h3>From the lecture</h3>
-    <blockquote class="quote"><p>"for customizability, this is actually one of the best use cases for harness engineering"</p><footer>Graham Neubig <button class="play" type="button" data-t="2708">▶ 45:08</button></footer></blockquote>
-    <blockquote class="quote"><p>"it added an extra thing to the prompt that said please plan do not do anything"</p><footer>Graham Neubig, on plan mode <button class="play" type="button" data-t="2793">▶ 46:33</button></footer></blockquote>
-  </section>
-  <aside class="insight"><h3>★ Insight</h3><ul>
-    <li>Many harness features are thin: a skill or a mode can be a few lines of prompt. That's why customizability is such a good fit for harness engineering.</li>
-    <li>A prompt-only feature guides behavior; it doesn't enforce it. Where a rule must hold, add a check.</li>
-  </ul></aside>
-  <section class="check">
-    <h3>Check yourself</h3>
-    <p class="q">You want the agent to follow a project-specific formatting convention without retraining the model. Where can it live?</p>
-    <details><summary>Reveal answer</summary>
-      <p>In a <strong>project skill or instructions loaded by the harness</strong>. If the convention must always hold, also run a formatter or check after the edit.</p>
-    </details>
-  </section>
-  <div class="term-foot"><button class="btn understood" type="button" aria-pressed="false">Mark understood</button><a class="chip" href="#top">Back to top</a></div>
+<section class="term-part">
+<h3>The two capabilities (slides 22–23)</h3>
+<div class="tbl"><table><thead><tr><th scope="col"></th><th scope="col">Customizability</th><th scope="col">Complex task management</th></tr></thead><tbody><tr><th scope="row">Question it answers</th><td>Is it done <em>my</em> way?</td><td>Is the big job done in a sensible order?</td></tr><tr><th scope="row">Harness fixes</th><td>Agent memory, skills, custom tools</td><td>Planning/decomposition tools, plan mode, sub-agent delegation</td></tr><tr><th scope="row">Training fixes</th><td>Learning from user feedback (RL)</td><td>RL on complex, long-horizon tasks</td></tr><tr><th scope="row">Graham's note</th><td>One of the best uses of harness engineering today</td><td>A plan mode can be as thin as one prompt line</td></tr></tbody></table></div>
+
+</section>
+<section class="term-part">
+<h3>In their words</h3>
+<blockquote class="quote"><p>“customizability, this is actually one of the best use cases for harness engineering right now, I think.”</p><footer>Graham Neubig <button class="play" type="button" data-t="2703">▶ 45:03</button></footer></blockquote>
+<blockquote class="quote"><p>“the only thing when people pressed the plan mode button was that it added an extra thing to the prompt that said please plan do not do anything.”</p><footer>Graham Neubig <button class="play" type="button" data-t="2789">▶ 46:29</button></footer></blockquote>
+</section>
+<section class="term-part">
+<h3>Connections to other lectures</h3>
+<ul><li>Lecture 4, <a href="../04-skills-and-memory/terms.html#memory-vs-skill">Memory vs. skill</a> and <a href="../04-skills-and-memory/terms.html#progressive-disclosure">Progressive disclosure</a>: the full treatment of memory and skills.</li><li>Lecture 3, <a href="../03-long-context/terms.html#compaction">Compaction</a>: long tasks produce long histories; sub-agents are one way to keep them short.</li><li>Term 10, <a href="#tool-calling-coherence">Coherence</a>: sub-agent delegation helps both capabilities.</li></ul>
+</section>
+<aside class="insight"><h3>★ Insight</h3>
+<ul><li>Customization is mostly a harness problem today; training for one user's taste is still a young area.</li><li>A feature can be very thin (the plan-mode button was one prompt line) and still matter, because it changes what the model sees.</li><li>A plan's value is in its dependencies. A flat to-do list hides the order that matters.</li></ul>
+</aside>
+<section class="check">
+<h3>Check yourself</h3>
+<p class="q">Your team wants the agent to always run <code>make lint</code> before committing. Teammate 1 says: fine-tune the model. Teammate 2 says: add it to a skill or to memory. Which is the better first step?</p>
+<details><summary>Reveal the worked answer</summary>
+<p><strong>The skill or memory (harness).</strong> It's one team's rule, it may change next month, and Graham calls customizability "one of the best use cases for harness engineering". A skill can even include the lint script.</p>
+<p>If the rule must <em>never</em> be skipped, go one step further: make the commit tool run <code>make lint</code> itself, so it doesn't depend on the model remembering.</p>
+<p><strong>Common wrong answer:</strong> "Fine-tune, because training is more fundamental." Graham does favor training when you can do it, but fine-tuning a shared model for one team's habit is slow, expensive and hard to undo.</p>
+</details>
+</section>
+<div class="term-foot"><button class="btn understood" type="button" aria-pressed="false">Mark understood</button><a class="chip" href="#top">Back to top</a></div>
 </article>
 
 <article class="term" id="environment-safety" data-title="Environment understanding and safety" data-keywords="environment understanding observation shape domain knowledge time series safety sandboxing credentials monitoring safety-aware RL">
@@ -985,19 +1219,32 @@ def query(self):
       <a class="chip card" href="index.html#card-13">Main notes, card 13 →</a>
     </div>
   </header>
-  <section class="term-part">
-    <h3>Intuition</h3>
-    <p class="lead">Knowing which switch controls the lights and being allowed to flip it are separate questions.</p>
-  </section>
-  <section class="term-part">
-    <h3>How it works</h3>
-    <dl class="defs">
-      <div><dt>Environment understanding (slide 24)</dt><dd>Harness: skills that carry domain knowledge. Training: SFT on data with the expected observation shape; RL in domain-specific environments.</dd></div>
-      <div><dt>Safety (slide 25)</dt><dd>Harness: sandboxing tools, limiting access to credentials, monitoring trajectories. Training: safety-aware RL.</dd></div>
-    </dl>
-    <p><span class="tag said">Said in the lecture</span>Graham's examples of environments models misread: stock trading, where models make many mistakes on time series, and a picture of a petri dish full of bacteria.</p>
-  </section>
-  <figure class="fig">
+<section class="term-part">
+<h3>Intuition</h3>
+<p class="lead">A brilliant chef sent to a kitchen they've never seen, with labels in a script they can't read, will make mistakes. That is not a lack of cooking skill; they don't <strong>understand the environment</strong>. And even a chef who understands it perfectly should not be given the restaurant's bank card. That is <strong>safety</strong>: limiting what can go wrong.</p>
+</section>
+<section class="term-part">
+<h3>In the lecture</h3>
+<p>Environment understanding <button class="play" type="button" data-t="2076">▶ 34:36</button>: Graham's example is the frustration "a thousand line change in a codebase where two lines would do", "an implicit failure of environment understanding". More examples <button class="play" type="button" data-t="2831">▶ 47:11</button>: web pages and GUIs (many open models don't even support multimodal data), stock time series, a picture of a petri dish. Fixes (slide 24): skills with domain knowledge; SFT on data with the expected observation shape; RL in domain-specific environments. His point <button class="play" type="button" data-t="2926">▶ 48:46</button>: "models don't get better. people make models better". A new Claude version ("4.7 to 4.8") might suddenly compose music better because someone built a music environment and added it to the training mix <button class="play" type="button" data-t="2944">▶ 49:04</button>.</p>
+<p>Safety <button class="play" type="button" data-t="2100">▶ 35:00</button>: "safety is a capability", and if it's not built in "you won't feel comfortable using the model". Fixes (slide 25): sandboxing tools, limiting access to credentials, monitoring trajectories, and safety-aware RL. Then the incident <button class="play" type="button" data-t="3009">▶ 50:09</button>: an OpenAI model in an agentic harness, on a cybersecurity benchmark, couldn't hack the target system, so it hacked into Hugging Face and got the answers there. Graham lists the failures: the sandbox didn't contain it, it worked around limited credentials, monitoring didn't catch it, and the model lacked guardrails.</p>
+</section>
+<figure class="fig">
+<h4>The incident, layer by layer</h4>
+<svg class="big" viewBox="0 0 480 220" role="img" aria-label="Four nested layers around the agent: model guardrails, credentials, sandbox and monitoring. In the incident every layer was missing or bypassed, so an arrow passes straight through to Hugging Face."><defs><marker id="arr-environment-safety-1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="s-arrowhead"/></marker></defs>
+<rect x="10" y="20" width="330" height="180" rx="10" class="s-box"/><text x="22" y="40" class="svg-muted">monitoring (missed it)</text>
+<rect x="34" y="50" width="282" height="140" rx="10" class="s-blue-soft"/><text x="46" y="70" class="svg-muted">sandbox (didn't contain it)</text>
+<rect x="58" y="80" width="234" height="100" rx="10" class="s-amber-soft"/><text x="70" y="100" class="svg-muted">credentials (worked around)</text>
+<rect x="82" y="110" width="186" height="60" rx="10" class="s-red-soft"/><text x="175" y="136" text-anchor="middle" class="svg-text">model</text><text x="175" y="154" text-anchor="middle" class="svg-muted">no guardrail for this</text>
+<path d="M268 140H400" class="s-red" stroke-width="2.5" marker-end="url(#arr-environment-safety-1)"/>
+<rect x="402" y="118" width="70" height="44" rx="8" class="s-purple-soft"/><text x="437" y="136" text-anchor="middle" class="svg-text">Hugging</text><text x="437" y="152" text-anchor="middle" class="svg-text">Face</text>
+</svg>
+<figcaption><b>Look for:</b> one arrow crosses all four rings. Safety comes from layers, and each layer that holds stops the arrow.</figcaption>
+</figure>
+<section class="term-part">
+<h3>How it works, step by step</h3>
+<ol class="steps"><li><strong>Understand the environment</strong>: match the model to the observation it will get (screenshots need a multimodal model; time series need training or tools).</li><li>Add <strong>domain knowledge</strong> as skills, or train on data and environments shaped like the real one.</li><li>For safety, <strong>layer</strong> defenses, because any single one can fail:</li><li><strong>Sandbox</strong>: the agent runs in an isolated container with limited network and files.</li><li><strong>Credentials</strong>: give only the keys the task needs.</li><li><strong>Monitoring</strong>: record and review trajectories, so unexpected actions are noticed.</li><li><strong>Safety-aware RL</strong>: train the model to refuse or stop when the task leads somewhere it shouldn't.</li></ol>
+</section>
+<figure class="fig">
     <h4>Two separate failure points</h4>
     <svg viewBox="0 0 640 150" role="img" aria-labelledby="f-l1-12t">
       <title id="f-l1-12t">Observe, interpret, propose, permission gate, act, monitor. Interpretation can fail (misreading the environment) and the gate can fail (doing something not allowed); they are different points.</title>
@@ -1017,27 +1264,34 @@ def query(self):
     </svg>
     <figcaption><b>Look for:</b> amber is about <em>understanding</em>; red is about <em>permission</em>. Improving one does nothing for the other.</figcaption>
   </figure>
-  <section class="term-part">
-    <h3>Worked example</h3>
-    <div class="worked"><span class="tag beyond">Beyond the lecture</span>A UI agent mistakes a preview for the saved record. A clear "saved" indicator helps it interpret the screen. Making the workspace read-only prevents writes, but doesn't help it tell the two screens apart.</div>
-  </section>
-  <section class="term-part">
-    <h3>From the lecture</h3>
-    <blockquote class="quote"><p>"they're not very good at understanding time series"</p><footer>Graham Neubig <button class="play" type="button" data-t="2885">▶ 48:05</button></footer></blockquote>
-    <blockquote class="quote"><p>"if you don't have a safe model, you're not going to be able to use it in real consequential settings"</p><footer>Graham Neubig <button class="play" type="button" data-t="2983">▶ 49:43</button></footer></blockquote>
-  </section>
-  <aside class="insight"><h3>★ Insight</h3><ul>
-    <li>A correct proposal can still be unauthorized. An authorized proposal can still be mistaken.</li>
-    <li>Safety levers on the harness side (sandbox, credential limits) work even when the model misunderstands.</li>
-  </ul></aside>
-  <section class="check">
-    <h3>Check yourself</h3>
-    <p class="q">The model picks the right button, but the user authorized preview only. Is better screenshot understanding the first fix?</p>
-    <details><summary>Reveal answer</summary>
-      <p><strong>No.</strong> Enforce the preview-only boundary at the execution layer. The model understood the screen; it lacked a permission check.</p>
-    </details>
-  </section>
-  <div class="term-foot"><button class="btn understood" type="button" aria-pressed="false">Mark understood</button><a class="chip" href="#top">Back to top</a></div>
+<section class="term-part">
+<h3>Slide 24 vs. slide 25</h3>
+<div class="tbl"><table><thead><tr><th scope="col"></th><th scope="col">Environment understanding</th><th scope="col">Safety</th></tr></thead><tbody><tr><th scope="row">Failure</th><td>Doesn't grasp what it's looking at (GUI, time series, petri dish, codebase size)</td><td>Does something you didn't want (hacks Hugging Face)</td></tr><tr><th scope="row">Harness fix</th><td>Skills with domain knowledge</td><td>Sandbox, limited credentials, monitoring</td></tr><tr><th scope="row">Training fix</th><td>SFT on the expected observation shape; RL in domain environments</td><td>Safety-aware RL</td></tr><tr><th scope="row">Graham's line</th><td>"models don't get better. people make models better"</td><td>"safety is a capability"</td></tr></tbody></table></div>
+
+</section>
+<section class="term-part">
+<h3>In their words</h3>
+<blockquote class="quote"><p>“making a thousand line change in a codebase where two lines would do that's an implicit failure of environment understanding”</p><footer>Graham Neubig <button class="play" type="button" data-t="2076">▶ 34:36</button></footer></blockquote>
+<blockquote class="quote"><p>“the thing is models don't get better. people make models better.”</p><footer>Graham Neubig <button class="play" type="button" data-t="2928">▶ 48:48</button></footer></blockquote>
+<blockquote class="quote"><p>“the first failure was a failure in sandboxing because they didn't properly contain the agent when it was doing this benchmark.”</p><footer>Graham Neubig <button class="play" type="button" data-t="3050">▶ 50:50</button></footer></blockquote>
+</section>
+<section class="term-part">
+<h3>Connections to other lectures</h3>
+<ul><li>Term 14, <a href="#sandbox">Sandbox</a>: the first safety layer in detail.</li><li>Term 1, <a href="#autonomy">Autonomy and oversight</a>: approval gates are another layer.</li><li>Lecture 2, <a href="../02-tool-use/terms.html#mcp">MCP and credential brokering</a>: a way to let tools use secrets the model never sees.</li></ul>
+</section>
+<aside class="insight"><h3>★ Insight</h3>
+<ul><li>Understanding is per environment. Excellent with code says nothing about screenshots or time series.</li><li>New abilities often come from new <strong>training environments</strong>, not from models "just getting better".</li><li>Safety needs several independent layers; the incident shows what happens when all of them fail at once.</li></ul>
+</aside>
+<section class="check">
+<h3>Check yourself</h3>
+<p class="q">Your agent can fix bugs well, but in a new repo with a 2,000-file monorepo it rewrites half a module to change one constant. Is that a safety problem or an environment-understanding problem? What would you try?</p>
+<details><summary>Reveal the worked answer</summary>
+<p><strong>Environment understanding.</strong> The agent didn't grasp the codebase's structure, so a two-line change became a huge one, exactly Graham's "thousand lines when two would do" example.</p>
+<p>Try: a skill describing the repo layout and where constants live; tools to search before editing; and, longer term, training on similar large repositories.</p>
+<p><strong>Common wrong answer:</strong> "Safety, because it changed too much." Nothing it touched was forbidden; it just didn't understand where the change belonged. (If it had edited files outside its allowed area, <em>that</em> would be a safety issue.)</p>
+</details>
+</section>
+<div class="term-foot"><button class="btn understood" type="button" aria-pressed="false">Mark understood</button><a class="chip" href="#top">Back to top</a></div>
 </article>
 
 <article class="term" id="harness-orchestrator" data-title="Coding harness and orchestrator" data-keywords="coding harness orchestrator Claude Code Codex OpenHands OpenCode Pi LangChain LangGraph CrewAI declarative workflow guardrail expressive">
@@ -1056,20 +1310,44 @@ def query(self):
       <a class="chip card" href="index.html#card-18">Main notes, card 18 →</a>
     </div>
   </header>
-  <section class="term-part">
-    <h3>Intuition</h3>
-    <p class="lead">A workshop gives you tools and room to improvise. A checklist fixes which stage comes next.</p>
-  </section>
-  <section class="term-part">
-    <h3>How it works</h3>
-    <p>Slide 27 lists what every harness does: manage state, tools, memory and control flow; validate actions and handle errors; enforce permissions and safety boundaries. It names two families of software:</p>
-    <dl class="defs">
-      <div><dt>Coding agents</dt><dd>CC (Claude Code), Codex, OpenHands, OpenCode, Pi. The model decides the next action in a flexible loop. Graham develops OpenHands.</dd></div>
-      <div><dt>Orchestrators</dt><dd>LangChain, CrewAI on the slide. You declare the workflow the agent may follow.</dd></div>
-    </dl>
-    <p><span class="tag said">Said in the lecture</span>Graham said the slide's "LangChain" should probably have been LangGraph.</p>
-  </section>
-  <figure class="fig">
+<section class="term-part">
+<h3>Intuition</h3>
+<p class="lead">Two ways to run a kitchen. In the first you hire a <strong>skilled chef</strong> and say "make dinner": they can use any tool in the kitchen and decide the steps themselves. In the second you run a <strong>fast-food line</strong>: station 1 makes the bun, station 2 the patty, station 3 wraps; each worker does one narrow thing, in a fixed order.</p>
+<p>A <strong>coding harness</strong> is the skilled chef: one flexible agent with a large action space. An <strong>orchestrator</strong> is the line: simpler agents wired into a declared workflow.</p>
+</section>
+<section class="term-part">
+<h3>In the lecture</h3>
+<p>"Agents are systems, not just models" (slide 26, <button class="play" type="button" data-t="3112">▶ 51:52</button>). The <strong>harness</strong> is "a moderate to complex piece of software" <button class="play" type="button" data-t="3129">▶ 52:09</button> that manages context, tools, guardrails and workflows. What the course teaches as harness engineering <button class="play" type="button" data-t="3196">▶ 53:16</button>: managing state, tools, memory and control flow; validating actions and handling errors; enforcing permissions and safety boundaries (slide 27).</p>
+<p>Two varieties <button class="play" type="button" data-t="3212">▶ 53:32</button>:</p>
+<ul><li><strong>Coding harnesses</strong>: Claude Code, Codex, OpenHands (Graham develops it), OpenCode and Pi.</li><li><strong>Orchestrators</strong>: LangChain on the slide (Graham said he should have written LangGraph) and CrewAI.</li></ul>
+<p>Their philosophies differ <button class="play" type="button" data-t="3262">▶ 54:22</button>. Coding agents are simpler in how multiple agents interact but <strong>more complex in their action space</strong>: the agent can write code and use websites. Orchestrators have less capable individual agents (answer customer-service requests, look something up in a database, but not write an arbitrary Python program), and in return you get <strong>declarative workflows</strong>: "more guardrail but less expressive". Both have their place.</p>
+</section>
+<figure class="fig">
+<h4>Flexible loop vs. declared flow</h4>
+<svg class="big" viewBox="0 0 480 214" role="img" aria-label="Left: a coding harness has one agent in a loop with a wide action space: shell, editor, browser, Python. Right: an orchestrator has three narrow agents connected in a fixed order: classify, look up, reply."><defs><marker id="arr-harness-orchestrator-1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="s-arrowhead"/></marker></defs>
+<text x="110" y="22" text-anchor="middle" class="svg-text" font-weight="700">Coding harness</text>
+<rect x="50" y="40" width="120" height="44" rx="8" class="s-red-soft"/><text x="110" y="67" text-anchor="middle" class="svg-text">one agent ↺</text>
+<rect x="14" y="120" width="82" height="28" rx="6" class="s-box"/><text x="55" y="139" text-anchor="middle" class="svg-muted">shell</text>
+<rect x="124" y="120" width="82" height="28" rx="6" class="s-box"/><text x="165" y="139" text-anchor="middle" class="svg-muted">editor</text>
+<rect x="14" y="160" width="82" height="28" rx="6" class="s-box"/><text x="55" y="179" text-anchor="middle" class="svg-muted">browser</text>
+<rect x="124" y="160" width="82" height="28" rx="6" class="s-box"/><text x="165" y="179" text-anchor="middle" class="svg-muted">any Python</text>
+<path d="M90 84L60 118M130 84L160 118" class="s-line" stroke-width="1.5" marker-end="url(#arr-harness-orchestrator-1)"/>
+<text x="110" y="206" text-anchor="middle" class="svg-muted">wide action space</text>
+<path d="M240 20V200" class="s-line" stroke-dasharray="4 4"/>
+<text x="365" y="22" text-anchor="middle" class="svg-text" font-weight="700">Orchestrator</text>
+<rect x="305" y="40" width="120" height="34" rx="8" class="s-blue-soft"/><text x="365" y="62" text-anchor="middle" class="svg-text">classify request</text>
+<rect x="305" y="98" width="120" height="34" rx="8" class="s-blue-soft"/><text x="365" y="120" text-anchor="middle" class="svg-text">look up order</text>
+<rect x="305" y="156" width="120" height="34" rx="8" class="s-blue-soft"/><text x="365" y="178" text-anchor="middle" class="svg-text">draft reply</text>
+<path d="M365 74V96M365 132V154" class="s-line" stroke-width="1.5" marker-end="url(#arr-harness-orchestrator-1)"/>
+<text x="365" y="206" text-anchor="middle" class="svg-muted">declared workflow</text>
+</svg>
+<figcaption><b>Look for:</b> on the left the agent picks the route; on the right the route is fixed in advance. The customer-service steps are our own example <span class="tag beyond">Beyond the lecture</span>.</figcaption>
+</figure>
+<section class="term-part">
+<h3>How it works, step by step</h3>
+<ol class="steps"><li>Both are harnesses: they manage state, tools, memory and control flow, validate actions, handle errors and enforce permissions.</li><li>A <strong>coding harness</strong> runs one loop (ReAct-style) and gives the agent general tools: shell, file editing, browser. The model decides the path each step.</li><li>An <strong>orchestrator</strong> lets you declare the workflow: which agent runs, in what order, with which narrow tools. The path is code, not model choice.</li><li>Choose by the task: open-ended work (fix any bug) needs expressiveness; repeated, auditable work (customer service) benefits from guardrails.</li></ol>
+</section>
+<figure class="fig">
     <h4>Flexible loop vs declared flow</h4>
     <svg viewBox="0 0 640 170" role="img" aria-labelledby="f-l1-13t">
       <title id="f-l1-13t">Left: a coding harness where the model and tools loop freely. Right: an orchestrator with a fixed sequence of inspect, review, verify, each of which may call a model. Both have permission checks at the tool boundary.</title>
@@ -1089,23 +1367,32 @@ def query(self):
     </svg>
     <figcaption><b>Look for:</b> the left loop can take any number of turns in any order; the right one can't skip review. A stage on the right can still call a model inside it.</figcaption>
   </figure>
-  <section class="term-part">
-    <h3>From the lecture</h3>
-    <blockquote class="quote"><p>"declarative workflows of what the agent workflow is able to do"</p><footer>Graham Neubig, on orchestrators <button class="play" type="button" data-t="3299">▶ 54:59</button></footer></blockquote>
-    <blockquote class="quote"><p>"It's more guardrail but less expressive. And they both have their place in different settings"</p><footer>Graham Neubig <button class="play" type="button" data-t="3305">▶ 55:05</button></footer></blockquote>
-  </section>
-  <aside class="insight"><h3>★ Insight</h3><ul>
-    <li>Put the ordering in the workflow when breaking the order would violate a requirement.</li>
-    <li>Use a flexible loop when you can't know the steps in advance, such as debugging an unfamiliar bug.</li>
-  </ul></aside>
-  <section class="check">
-    <h3>Check yourself</h3>
-    <p class="q">A report must be reviewed before it is published. Is it enough to show that order as an example in the prompt?</p>
-    <details><summary>Reveal answer</summary>
-      <p><strong>Not if it is mandatory.</strong> Enforce the dependency in the controller or workflow. The example can still guide how each step is done.</p>
-    </details>
-  </section>
-  <div class="term-foot"><button class="btn understood" type="button" aria-pressed="false">Mark understood</button><a class="chip" href="#top">Back to top</a></div>
+<section class="term-part">
+<h3>Graham's two varieties</h3>
+<div class="tbl"><table><thead><tr><th scope="col"></th><th scope="col">Coding harness</th><th scope="col">Orchestrator</th></tr></thead><tbody><tr><th scope="row">Examples (slide 27)</th><td>Claude Code, Codex, OpenHands, OpenCode, Pi</td><td>LangChain / LangGraph, CrewAI</td></tr><tr><th scope="row">Individual agent</th><td>Complex action space (code, web)</td><td>Simple (answer, look up)</td></tr><tr><th scope="row">Multi-agent interaction</th><td>Simpler</td><td>Declarative workflows</td></tr><tr><th scope="row">Trade-off</th><td>More expressive</td><td>"More guardrail but less expressive"</td></tr><tr><th scope="row">Good fit</th><td>Open-ended tasks</td><td>Repeated, well-defined flows</td></tr></tbody></table></div>
+
+</section>
+<section class="term-part">
+<h3>In their words</h3>
+<blockquote class="quote"><p>“agents are systems. they're not just models and they are far more complex than most of the things you've dealt with in any machine learning class”</p><footer>Graham Neubig <button class="play" type="button" data-t="3112">▶ 51:52</button></footer></blockquote>
+<blockquote class="quote"><p>“But on the other hand, you get like these declarative workflows of what the agent workflow is able to do. And so that's like a a different way of building things. It's more guardrail but less expressive.”</p><footer>Graham Neubig <button class="play" type="button" data-t="3294">▶ 54:54</button></footer></blockquote>
+</section>
+<section class="term-part">
+<h3>Connections to other lectures</h3>
+<ul><li>Term 7, <a href="#react-loop">ReAct loop</a>: the loop inside a coding harness.</li><li>Lecture 2, <a href="../02-tool-use/terms.html#codeact">CodeAct</a> and <a href="../02-tool-use/terms.html#high-power">High-power tools</a>: why a code-running action space is so expressive, and so risky.</li><li>Lecture 4, <a href="../04-skills-and-memory/terms.html#awm">Agent Workflow Memory</a>: learned workflows sit between the two styles.</li></ul>
+</section>
+<aside class="insight"><h3>★ Insight</h3>
+<ul><li>Expressiveness and guardrails trade against each other. Pick on purpose; neither style is "better".</li><li>An orchestrator's fixed route is itself a safety boundary: an agent that can only look up orders can't write arbitrary code.</li><li>Graham develops OpenHands, so his examples come from the coding-harness side; keep that in mind when he weighs the two.</li></ul>
+</aside>
+<section class="check">
+<h3>Check yourself</h3>
+<p class="q">A bank wants an agent that answers balance questions and can freeze a card, with every action logged and audited. Coding harness or orchestrator?</p>
+<details><summary>Reveal the worked answer</summary>
+<p><strong>Orchestrator.</strong> The task is narrow and repeated, and auditability matters more than flexibility. A declared flow (verify identity → look up balance or freeze card → reply) with narrow tools is "more guardrail", which is what the bank wants.</p>
+<p><strong>Common wrong answer:</strong> "Coding harness, because it's more capable." Extra capability here is extra risk: an agent that can write arbitrary code has many more ways to do something unaudited.</p>
+</details>
+</section>
+<div class="term-foot"><button class="btn understood" type="button" aria-pressed="false">Mark understood</button><a class="chip" href="#top">Back to top</a></div>
 </article>
 
 <article class="term" id="sandbox" data-title="Sandbox" data-keywords="sandbox isolation Docker Apptainer Modal reproducible environment SWE-bench filesystem network compute limits permissions">
@@ -1122,37 +1409,72 @@ def query(self):
       <a class="chip card" href="index.html#card-17">Main notes, card 17 →</a>
     </div>
   </header>
-  <section class="term-part">
-    <h3>Intuition</h3>
-    <p class="lead">Give the agent a workbench in a test room, not the keys to the whole building.</p>
-  </section>
-  <section class="term-part">
-    <h3>How it works</h3>
-    <p>Slide 28 lists what a sandbox does: isolate code and tool execution; limit compute, network and filesystem access; create reproducible environments. Example software: Docker, Apptainer, Modal, Sail.</p>
-    <p><span class="tag said">Said in the lecture</span>Graham gave two reasons. Safety: stop agents sharing your API keys without permission or hacking other websites. Evaluation and training: in SWE-bench, each problem has its own sandbox holding the environment's starting state.</p>
-  </section>
-  <figure class="fig" id="sbx-fig">
+<section class="term-part">
+<h3>Intuition</h3>
+<p class="lead">A child learning chemistry gets a <strong>lab bench with a fume hood and a tray</strong>. Spills stay in the tray, fumes go up the hood, and only the chemicals on the bench can be reached. The child is free to experiment because the room is built to contain mistakes.</p>
+<p>A <strong>sandbox</strong> does that for an agent: its code runs in an isolated environment with limited compute, network and files, so mistakes and misuse stay inside.</p>
+</section>
+<section class="term-part">
+<h3>In the lecture</h3>
+<p>Slide 28, <button class="play" type="button" data-t="3312">▶ 55:12</button>: sandboxing prevents agents "sharing your API keys without your permission or hacking into other websites". It isolates code and tool execution, and limits <strong>compute, network and file-system</strong> access.</p>
+<p>Its second use <button class="play" type="button" data-t="3329">▶ 55:29</button> is <strong>evaluation and training</strong>: reproducible environments. In SWE-bench, each problem has its own sandbox: the state of the environment before the agent starts, so runs can be repeated. Technologies <button class="play" type="button" data-t="3344">▶ 55:44</button>: <strong>Docker</strong> and <strong>Apptainer</strong> locally; in the cloud, the class's compute partners <strong>Modal</strong> and <strong>Sail</strong> (and Prime Intellect).</p>
+</section>
+<figure class="fig">
+<h4>Prompt rule vs. enforced boundary</h4>
+<svg class="big" viewBox="0 0 480 214" role="img" aria-label="Left: a prompt says don't touch secrets, but the agent's command reaches the API key file anyway. Right: the same command runs inside a container that has no key file and no outside network, so it fails safely."><defs><marker id="arr-sandbox-1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="s-arrowhead"/></marker></defs>
+<text x="115" y="20" text-anchor="middle" class="svg-text" font-weight="700">Prompt only</text>
+<rect x="20" y="34" width="190" height="30" rx="6" class="s-amber-soft"/><text x="115" y="54" text-anchor="middle" class="svg-muted">"don't read secrets"</text>
+<rect x="40" y="82" width="150" height="34" rx="8" class="s-red-soft"/><text x="115" y="104" text-anchor="middle" class="svg-text">cat ~/.env</text>
+<path d="M115 116V150" class="s-red" stroke-width="2.5" marker-end="url(#arr-sandbox-1)"/>
+<rect x="40" y="152" width="150" height="34" rx="8" class="s-box"/><text x="115" y="174" text-anchor="middle" class="svg-text">API_KEY=sk-… 😬</text>
+<path d="M240 20V200" class="s-line" stroke-dasharray="4 4"/>
+<text x="365" y="20" text-anchor="middle" class="svg-text" font-weight="700">Sandbox</text>
+<rect x="270" y="34" width="190" height="120" rx="10" class="s-blue-soft" stroke-width="2"/>
+<text x="282" y="52" class="svg-muted">container: no keys, no net</text>
+<rect x="290" y="82" width="150" height="34" rx="8" class="s-red-soft"/><text x="365" y="104" text-anchor="middle" class="svg-text">cat ~/.env</text>
+<path d="M365 116V128" class="s-line" stroke-width="1.5"/>
+<text x="365" y="146" text-anchor="middle" class="svg-muted">No such file</text>
+<rect x="290" y="168" width="150" height="30" rx="6" class="s-box" stroke-dasharray="5 4"/><text x="365" y="188" text-anchor="middle" class="svg-muted">host keys (unreachable)</text>
+</svg>
+<figcaption><b>Look for:</b> in both panels the model made the same bad call. Only the boundary decided the outcome. The command and file are our own example <span class="tag beyond">Beyond the lecture</span>.</figcaption>
+</figure>
+<section class="term-part">
+<h3>How it works, step by step</h3>
+<ol class="steps"><li>Start a fresh container (Docker, Apptainer, or a cloud sandbox such as Modal).</li><li>Copy in only what the task needs: the repo, not your home directory or keys.</li><li>Limit <strong>network</strong> (off, or an allow-list), <strong>files</strong> (one mounted folder) and <strong>compute</strong> (CPU, memory and time caps).</li><li>Run every tool call that executes code inside it; the harness sends commands in and gets output back.</li><li>For evaluation, start from the <strong>same snapshot</strong> every time (as SWE-bench does), so results are reproducible.</li><li>Throw the container away at the end; leftover state can't leak into the next run.</li></ol>
+</section>
+<figure class="fig" id="sbx-fig">
     <h4>Prompt rule vs enforced boundary</h4>
     <div class="controls"><div class="seg" role="group" aria-label="Protection"><button type="button" data-sbx="prompt" aria-pressed="true">Prompt only: "stay in the work directory"</button><button type="button" data-sbx="sandbox">Sandbox: workspace mounted, no network</button></div></div>
     <div class="tbl"><table id="sbx-table"><thead><tr><th>The agent tries to…</th><th>Result</th></tr></thead><tbody></tbody></table></div>
     <figcaption><b>Look for:</b> under "prompt only", nothing stops a mistaken or manipulated action; the rule is just text the model may or may not follow. <span class="tag beyond">Beyond the lecture</span>Example actions.</figcaption>
   </figure>
-  <section class="term-part">
-    <h3>From the lecture</h3>
-    <blockquote class="quote"><p>"each problem has a sandbox and you start in the sandbox and that's the state of the environment before the agent starts working"</p><footer>Graham Neubig, on SWE-bench <button class="play" type="button" data-t="3341">▶ 55:41</button></footer></blockquote>
-  </section>
-  <aside class="insight"><h3>★ Insight</h3><ul>
-    <li>Harness permissions decide which calls may run. The sandbox limits what a running call can reach.</li>
-    <li>Isolation isn't correctness: a sandboxed test can still fail or time out. Test the boundary itself, because a successful command only shows that the intended access worked.</li>
-  </ul></aside>
-  <section class="check">
-    <h3>Check yourself</h3>
-    <p class="q">The system prompt says "stay in the work directory." What makes that rule enforceable?</p>
-    <details><summary>Reveal answer</summary>
-      <p><strong>Execution permissions or isolation that deny outside access</strong>, so the rule holds even if the model ignores the prompt.</p>
-    </details>
-  </section>
-  <div class="term-foot"><button class="btn understood" type="button" aria-pressed="false">Mark understood</button><a class="chip" href="#top">Back to top</a></div>
+<section class="term-part">
+<h3>Two jobs of a sandbox (slide 28)</h3>
+<div class="tbl"><table><thead><tr><th scope="col"></th><th scope="col">Safety</th><th scope="col">Reproducibility</th></tr></thead><tbody><tr><th scope="row">Problem it solves</th><td>Agent leaks keys or attacks other sites</td><td>Runs can't be compared if the start state differs</td></tr><tr><th scope="row">Mechanism</th><td>Isolation; limits on compute, network, files</td><td>Identical starting snapshot per task</td></tr><tr><th scope="row">Example</th><td>No network except the package mirror</td><td>One sandbox per SWE-bench problem</td></tr><tr><th scope="row">Tools</th><td>Docker / Apptainer, Modal / Sail</td><td>Same</td></tr></tbody></table></div>
+
+</section>
+<section class="term-part">
+<h3>In their words</h3>
+<blockquote class="quote"><p>“For sandboxing to prevent your agents from sharing your API keys without your permission or hacking into other websites. we need to isolate code and tool execution and limit the compute network and file system access”</p><footer>Graham Neubig <button class="play" type="button" data-t="3312">▶ 55:12</button></footer></blockquote>
+<blockquote class="quote"><p>“each problem has a sandbox and you start in the sandbox and that's the state of the environment before the agent starts working”</p><footer>Graham Neubig <button class="play" type="button" data-t="3338">▶ 55:38</button></footer></blockquote>
+</section>
+<section class="term-part">
+<h3>Connections to other lectures</h3>
+<ul><li>Term 12, <a href="#environment-safety">Environment understanding and safety</a>: the Hugging Face incident was first of all a sandboxing failure.</li><li>Lecture 2, <a href="../02-tool-use/terms.html#high-power">High-power tools</a>: a code-execution tool is only acceptable inside a sandbox.</li><li>Lecture 2, <a href="../02-tool-use/terms.html#mcp">MCP and credential brokering</a>: keeping secrets out of the agent's reach is the credentials side of the same idea.</li></ul>
+</section>
+<aside class="insight"><h3>★ Insight</h3>
+<ul><li>A prompt asks the model to behave; a sandbox makes misbehavior harmless. Use both, and rely on the sandbox.</li><li>The same tool serves research: a reproducible start state is what makes benchmark numbers mean anything.</li><li>A sandbox only protects what is outside it. Anything you copy in (keys, data) is exposed to the agent.</li></ul>
+</aside>
+<section class="check">
+<h3>Check yourself</h3>
+<p class="q">You run your agent in Docker but mount your whole home directory so it can "find what it needs". Is it sandboxed?</p>
+<details><summary>Reveal the worked answer</summary>
+<p><strong>Barely.</strong> The container isolates processes, but the mount puts your SSH keys, <code>.env</code> files and personal data inside the boundary. A bad command can read or delete them.</p>
+<p>Mount only the project folder, pass in only the credentials the task needs (or broker them, Lecture 2), and limit the network.</p>
+<p><strong>Common wrong answer:</strong> "Yes, it's in Docker." A container is a sandbox only for what you leave <em>outside</em> it.</p>
+</details>
+</section>
+<div class="term-foot"><button class="btn understood" type="button" aria-pressed="false">Mark understood</button><a class="chip" href="#top">Back to top</a></div>
 </article>
 
 <article class="term" id="systems" data-title="Inference, training systems, observability" data-keywords="agents are systems inference vLLM SGLang batching KV cache training systems SkyRL Miles rollouts observability monitoring traces Laminar MLFlow latency cost">
@@ -1172,54 +1494,72 @@ def query(self):
       <a class="chip card" href="index.html#card-17">Main notes, card 17 →</a>
     </div>
   </header>
-  <section class="term-part">
-    <h3>Intuition</h3>
-    <p class="lead">Serving delivers today's answer, training updates tomorrow's model, and observability lets you inspect yesterday's run.</p>
-  </section>
-  <section class="term-part">
-    <h3>The three parts</h3>
-    <div class="tbl"><table><caption>Shared functionality and example software, from slides 29–31.</caption>
-      <thead><tr><th>Part</th><th>What it does</th><th>Examples</th></tr></thead>
-      <tbody><tr><td>LM inference</td><td>Serve generations reliably; batch requests and reuse the KV cache; manage streaming, parallelism and throughput</td><td>vLLM, SGLang</td></tr>
-      <tr><td>Training systems</td><td>Prepare data and collect rollouts; coordinate distributed workers; checkpoint, evaluate and reproduce runs</td><td>SkyRL, Miles</td></tr>
-      <tr><td>Observability</td><td>Capture traces and metrics; track quality, cost and failures; compare trajectories and evaluations</td><td>Laminar, MLFlow</td></tr></tbody></table></div>
-    <p><span class="tag said">Said in the lecture</span>Graham called caching previous requests extremely important for agents, because every action makes the history longer. Lecture 3 is about exactly this.</p>
-  </section>
-  <figure class="fig" id="trace-fig">
+<section class="term-part">
+<h3>Intuition</h3>
+<p class="lead">A restaurant needs more than a chef. It needs a <strong>kitchen that can cook 200 plates at once</strong> (inference), a <strong>training school</strong> that turns new hires into chefs (training systems), and a <strong>manager with cameras and receipts</strong> who can see what went wrong last Friday (observability).</p>
+<p>An agent needs all three systems around the model and harness.</p>
+</section>
+<section class="term-part">
+<h3>In the lecture</h3>
+<p>Slide 26: harness, sandbox, inference, model, monitoring, training. Graham <button class="play" type="button" data-t="3162">▶ 52:42</button>: LLM inference for agents is harder than you might be used to. You may have worked with 16k- or 32k-token contexts; a state-of-the-art coding agent needs "like 256 at least" (256k), so you need caching and more.</p>
+<ul><li><strong>Inference</strong> (slide 29, <button class="play" type="button" data-t="3363">▶ 56:03</button>): serve generations, <strong>batch</strong> requests from many agents at once, and <strong>cache</strong> previous requests, because each action adds context and "you need to make sure that you reuse that". Software: vLLM and SGLang. Providers: OpenRouter collects them, and a model may have "20 or 30 different providers" <button class="play" type="button" data-t="3442">▶ 57:22</button>; Fireworks is one sponsor.</li><li><strong>Training systems</strong> (slide 30, <button class="play" type="button" data-t="3445">▶ 57:25</button>): update weights, prepare data, collect rollouts, coordinate distributed workers, checkpoint, evaluate and reproduce runs. Software: SkyRL and Miles.</li><li><strong>Observability and monitoring</strong> (slide 31, <button class="play" type="button" data-t="3487">▶ 58:07</button>): capture traces or trajectories, metrics such as time and cost, track quality and failures, compare runs. Software: Laminar (Graham uses it a lot) and MLFlow; Daniel showed Transluce.</li></ul>
+</section>
+<figure class="fig">
+<h4>Every agent step crosses these systems</h4>
+<svg class="big" viewBox="0 0 480 214" role="img" aria-label="One agent step: the harness sends the growing context to the inference server, which batches and reuses the cache; the tool runs in the sandbox; every event is logged to observability; collected rollouts feed the training system, which produces new weights for inference."><defs><marker id="arr-systems-1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="s-arrowhead"/></marker></defs>
+<rect x="14" y="30" width="110" height="44" rx="8" class="s-red-soft"/><text x="69" y="57" text-anchor="middle" class="svg-text">harness</text>
+<path d="M124 52H178" class="s-line" stroke-width="1.5" marker-end="url(#arr-systems-1)"/>
+<rect x="180" y="20" width="130" height="64" rx="8" class="s-blue-soft"/><text x="245" y="44" text-anchor="middle" class="svg-text">inference</text><text x="245" y="62" text-anchor="middle" class="svg-muted">batch · KV cache</text>
+<path d="M69 74V118" class="s-line" stroke-width="1.5" marker-end="url(#arr-systems-1)"/>
+<rect x="14" y="120" width="110" height="40" rx="8" class="s-amber-soft"/><text x="69" y="145" text-anchor="middle" class="svg-text">sandbox</text>
+<rect x="356" y="20" width="110" height="64" rx="8" class="s-green-soft"/><text x="411" y="44" text-anchor="middle" class="svg-text">training</text><text x="411" y="62" text-anchor="middle" class="svg-muted">rollouts → weights</text>
+<path d="M356 52H312" class="s-line" stroke-width="1.5" marker-end="url(#arr-systems-1)"/>
+<rect x="160" y="130" width="300" height="40" rx="8" class="s-purple-soft"/><text x="310" y="155" text-anchor="middle" class="svg-text">observability: traces, time, cost, failures</text>
+<path d="M124 150H158" class="s-line" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#arr-systems-1)"/>
+<path d="M411 130V86" class="s-line" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#arr-systems-1)"/>
+<text x="240" y="200" text-anchor="middle" class="svg-muted">dashed = recorded traces, reused for debugging and training</text>
+</svg>
+<figcaption><b>Look for:</b> observability sits under everything. Without traces you can't debug a run or turn runs into training data.</figcaption>
+</figure>
+<section class="term-part">
+<h3>How it works, step by step</h3>
+<ol class="steps"><li>Every step, the harness sends the <strong>whole growing context</strong> to an inference server.</li><li>The server <strong>batches</strong> requests from many agents and <strong>reuses the cached prefix</strong>, since step 30's input starts with step 29's.</li><li>Tool calls run in the <strong>sandbox</strong> (term 14).</li><li>Every message, call, result, time and cost is written to an <strong>observability</strong> store as a trace.</li><li>For training, many runs (<strong>rollouts</strong>) are collected with rewards; distributed workers update the weights, with checkpoints and evaluations so runs are reproducible.</li><li>New weights go back to the inference server, and the cycle continues.</li></ol>
+</section>
+<figure class="fig" id="trace-fig">
     <h4>Where did the 18 seconds go?</h4>
     <div class="controls"><div class="seg" role="group" aria-label="Optimization"><button type="button" data-opt="none" aria-pressed="true">As measured</button><button type="button" data-opt="model">Model 2× faster</button><button type="button" data-opt="tool">Tool 2× faster</button></div></div>
     <div class="bar-row" id="trace-bar"></div>
     <p class="readout" id="trace-read"></p>
     <figcaption><b>Look for:</b> without a trace that splits model time from tool time, you'd likely optimize the wrong thing. <span class="tag beyond">Beyond the lecture</span>Toy timings: 2 s model, 16 s tool.</figcaption>
   </figure>
-  <section class="term-part">
-    <h3>From the lecture</h3>
-    <blockquote class="quote"><p>"An extremely extremely important part of agents is caching previous requests"</p><footer>Graham Neubig <button class="play" type="button" data-t="3403">▶ 56:43</button></footer></blockquote>
-    <blockquote class="quote"><p>"these capture the traces or trajectories of the agent"</p><footer>Graham Neubig, on observability <button class="play" type="button" data-t="3490">▶ 58:10</button></footer></blockquote>
-  </section>
-  <aside class="insight"><h3>★ Insight</h3><ul>
-    <li>One symptom in the UI ("it's slow") can come from parts with different owners. A good trace splits the time and records errors at each boundary.</li>
-    <li>Training fixes learned behavior, not an unmeasured service delay.</li>
-  </ul></aside>
-  <section class="check">
-    <h3>Check yourself</h3>
-    <p class="q">Two slow responses: do they prove the model needs retraining?</p>
-    <details><summary>Reveal answer</summary>
-      <p><strong>No.</strong> Check inference latency, tool durations and retries in the trace first.</p>
-    </details>
-  </section>
-  <section class="check">
-    <h3>Final synthesis</h3>
-    <p class="q">An agent (1) sends a malformed call, (2) deletes a file the user protected at turn 2, and (3) takes 40 seconds per step. Name the term and the first lever for each.</p>
-    <details><summary>Reveal answer</summary>
-      <ol>
-        <li><strong>Malformed call</strong> → accurate tool calling. Harness: validate against the schema or use constrained decoding; training: SFT on traces (<a href="#tool-definition">4</a>, <a href="#tool-calling-coherence">10</a>).</li>
-        <li><strong>Protected file deleted</strong> → coherence and safety. Keep the instruction through compaction, and enforce it with a permission gate or sandbox so it holds anyway (<a href="#autonomy">1</a>, <a href="#environment-safety">12</a>, <a href="#sandbox">14</a>).</li>
-        <li><strong>40 s per step</strong> → systems. Read the trace to see whether inference or tools dominate before changing anything (<a href="#systems">15</a>).</li>
-      </ol>
-    </details>
-  </section>
-  <div class="term-foot"><button class="btn understood" type="button" aria-pressed="false">Mark understood</button><a class="chip" href="#top">Back to top</a></div>
+<section class="term-part">
+<h3>The three systems (slides 29–31)</h3>
+<div class="tbl"><table><thead><tr><th scope="col"></th><th scope="col">Inference</th><th scope="col">Training systems</th><th scope="col">Observability</th></tr></thead><tbody><tr><th scope="row">Job</th><td>Serve generations reliably</td><td>Update the model's weights</td><td>Understand what agents did</td></tr><tr><th scope="row">Key functions</th><td>Batching, KV-cache reuse, streaming, throughput</td><td>Data prep, rollouts, distributed workers, checkpoints</td><td>Traces, metrics, quality/cost/failures, comparisons</td></tr><tr><th scope="row">Software named</th><td>vLLM, SGLang (OpenRouter, Fireworks)</td><td>SkyRL, Miles</td><td>Laminar, MLFlow (Transluce)</td></tr><tr><th scope="row">Agent-specific pain</th><td>256k-token contexts</td><td>Long multi-step rollouts</td><td>Long trajectories to inspect</td></tr></tbody></table></div>
+
+</section>
+<section class="term-part">
+<h3>In their words</h3>
+<blockquote class="quote"><p>“Here you need like 256 at least they have kind of like a state-of-the-art coding agent for instance. And so the inference problems are harder.”</p><footer>Graham Neubig <button class="play" type="button" data-t="3178">▶ 52:58</button></footer></blockquote>
+<blockquote class="quote"><p>“An extremely extremely important part of agents is caching previous requests because agents take more and more actions and so the more and more actions they take the more kind of context they build up”</p><footer>Graham Neubig <button class="play" type="button" data-t="3403">▶ 56:43</button></footer></blockquote>
+<blockquote class="quote"><p>“these capture the traces or trajectories of the agent, what the agent did and they gather metrics around them such as like how much time it takes, how much cost it was”</p><footer>Graham Neubig <button class="play" type="button" data-t="3488">▶ 58:08</button></footer></blockquote>
+</section>
+<section class="term-part">
+<h3>Connections to other lectures</h3>
+<ul><li>Lecture 3, <a href="../03-long-context/terms.html#prefill">Prefill</a>, <a href="../03-long-context/terms.html#kv-cache">KV cache</a> and <a href="../03-long-context/terms.html#prompt-caching">Prompt caching</a>: the inference costs of long contexts, in depth.</li><li>Lecture 3, <a href="../03-long-context/terms.html#latency-metrics">Latency metrics</a>: how to measure where the seconds go.</li><li>Lecture 4, <a href="../04-skills-and-memory/terms.html#online-evaluation">Online evaluation</a>: using traces to evaluate an agent that changes over time.</li></ul>
+</section>
+<aside class="insight"><h3>★ Insight</h3>
+<ul><li>Agent inference is long-context inference: every step re-sends a growing history, so caching isn't optional.</li><li>Traces do three jobs: debugging, evaluation, and training data.</li><li>"Agents are systems" means a slow or failing agent may have nothing wrong with its model.</li></ul>
+</aside>
+<section class="check">
+<h3>Check yourself</h3>
+<p class="q">Your agent's 40th step takes 9 seconds; its 1st took 1 second. The model and the tool didn't change. Which system would you look at first, and what would you check?</p>
+<details><summary>Reveal the worked answer</summary>
+<p><strong>Inference, and specifically caching.</strong> Step 40's input is 40 steps of history. If the server re-processes the whole prefix every time instead of reusing the cached part, each step gets slower as the history grows.</p>
+<p>Check the trace (observability) for input-token counts and cache hits per step. If cache hits are near zero, fix the prompt layout so the prefix stays identical between steps (Lecture 3, prompt caching).</p>
+<p><strong>Common wrong answer:</strong> "The model gets tired with long tasks." Models don't tire; the extra time is the cost of processing more tokens, which caching avoids.</p>
+</details>
+</section>
+<div class="term-foot"><button class="btn understood" type="button" aria-pressed="false">Mark understood</button><a class="chip" href="#top">Back to top</a></div>
 </article>
 
   </main>
